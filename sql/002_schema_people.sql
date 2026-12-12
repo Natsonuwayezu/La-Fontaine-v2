@@ -1,0 +1,2 @@
+-- sql/002_schema_people.sql
+-- Status: skeleton (empty)

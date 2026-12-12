@@ -1,0 +1,2 @@
+-- sql/020_copy_data.sql
+-- Status: skeleton (empty)

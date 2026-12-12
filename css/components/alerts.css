@@ -1,0 +1,5 @@
+.alert{display:flex;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid transparent;font-size:.9rem;align-items:flex-start}
+.alert i{margin-top:3px}
+.alert--info{background:var(--info-soft);color:var(--info)} .alert--ok{background:var(--ok-soft);color:var(--ok)}
+.alert--warn{background:var(--warn-soft);color:var(--warn)} .alert--bad{background:var(--bad-soft);color:var(--bad)}
+.alert__body{color:var(--text)} .alert__body strong{display:block}

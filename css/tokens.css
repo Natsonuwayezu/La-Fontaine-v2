@@ -1,0 +1,34 @@
+/* Design tokens. Change a colour here and it changes everywhere. */
+:root{
+  --font-ui:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Syne','DM Sans',system-ui,sans-serif;
+  --font-serif:'Cormorant Garamond',Georgia,serif;
+
+  --navy-950:#070d20; --navy-900:#0b1736; --navy-800:#101f48; --navy-700:#182a5c; --navy-600:#22366e;
+  --blue-500:#2f6bff; --blue-400:#5b8cff; --blue-100:#e4ecff;
+  --gold-400:#d9b872; --gold-500:#c9a24f;
+
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8f9fd; --border:#e3e8f2; --border-strong:#cfd7e8;
+  --text:#0f1b3d; --text-muted:#5b6784; --text-faint:#8a94ad;
+  --accent:var(--blue-500); --accent-text:#ffffff; --accent-soft:var(--blue-100);
+  --ok:#14915f; --ok-soft:#e1f5ec; --warn:#b7791f; --warn-soft:#fdf3dc; --bad:#d23a3a; --bad-soft:#fde8e8; --info:#2f6bff; --info-soft:#e4ecff;
+
+  --side-bg:var(--navy-900); --side-text:#b9c4e3; --side-text-strong:#ffffff; --side-hover:rgba(255,255,255,.06); --side-active:rgba(91,140,255,.18); --side-border:rgba(255,255,255,.08);
+  --top-bg:var(--navy-900); --top-text:#e8edf8; --top-border:rgba(255,255,255,.08);
+
+  --radius-sm:8px; --radius:12px; --radius-lg:18px;
+  --shadow-1:0 1px 2px rgba(15,27,61,.06),0 1px 3px rgba(15,27,61,.05);
+  --shadow-2:0 8px 24px rgba(15,27,61,.10);
+  --shadow-3:0 24px 60px rgba(7,13,32,.35);
+
+  --side-w:264px; --top-h:60px; --gap:20px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0a1128; --surface:#111b3a; --surface-2:#0e1731; --border:#22305a; --border-strong:#2e3f72;
+  --text:#e8edf8; --text-muted:#9aa7c7; --text-faint:#6f7ca0;
+  --accent-soft:rgba(91,140,255,.16);
+  --ok-soft:rgba(20,145,95,.18); --warn-soft:rgba(183,121,31,.2); --bad-soft:rgba(210,58,58,.2); --info-soft:rgba(91,140,255,.16);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45);
+  --side-bg:#080f24; --top-bg:#080f24;
+}

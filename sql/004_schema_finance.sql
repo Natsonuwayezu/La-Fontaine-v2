@@ -1,0 +1,2 @@
+-- sql/004_schema_finance.sql
+-- Status: skeleton (empty)

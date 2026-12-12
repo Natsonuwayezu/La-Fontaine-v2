@@ -1,0 +1,11 @@
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid transparent;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:.92rem;cursor:pointer;transition:background .15s,transform .05s,box-shadow .15s,opacity .15s;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#2159e6;text-decoration:none} .btn:active{transform:translateY(1px)}
+.btn[disabled],.btn.is-busy{opacity:.6;pointer-events:none}
+.btn--ghost{background:transparent;color:var(--text);border-color:var(--border-strong)} .btn--ghost:hover{background:var(--surface-2)}
+.btn--soft{background:var(--accent-soft);color:var(--accent)} .btn--soft:hover{background:var(--accent-soft);filter:brightness(.97)}
+.btn--danger{background:var(--bad)} .btn--danger:hover{background:#b82f2f}
+.btn--sm{height:32px;padding:0 12px;font-size:.84rem} .btn--lg{height:48px;padding:0 22px;font-size:1rem}
+.btn--block{width:100%}
+.btn--icon{width:40px;padding:0} .btn--icon.btn--sm{width:32px}
+.btn .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

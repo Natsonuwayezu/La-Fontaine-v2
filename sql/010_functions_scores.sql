@@ -1,0 +1,2 @@
+-- sql/010_functions_scores.sql
+-- Status: skeleton (empty)

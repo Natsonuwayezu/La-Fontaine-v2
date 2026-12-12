@@ -1,0 +1,2 @@
+-- sql/012_functions_finance.sql
+-- Status: skeleton (empty)

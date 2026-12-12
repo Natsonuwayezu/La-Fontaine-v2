@@ -1,0 +1,2 @@
+-- sql/003_schema_academics.sql
+-- Status: skeleton (empty)

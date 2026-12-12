@@ -1,0 +1,8 @@
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);background:var(--navy-900);color:#eaf0ff;box-shadow:var(--shadow-3);font-size:.9rem;animation:toastIn .25s var(--ease);border-left:4px solid var(--blue-400)}
+.toast--ok{border-left-color:#27c585}.toast--bad{border-left-color:#ff6b6b}.toast--warn{border-left-color:var(--gold-400)}
+.toast__body{flex:1}.toast__title{font-weight:600}
+.toast button{background:transparent;border:0;color:inherit;cursor:pointer;opacity:.8}
+.toast .toast__act{color:var(--gold-400);font-weight:600;opacity:1;padding:0;margin-top:4px}
+.toast.is-out{opacity:0;transform:translateX(12px);transition:.2s}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}}

@@ -58,5 +58,15 @@
     else { St.data = snap.data; St.settings = snap.settings; }
   };
 
+  // reload some of the loaded groups after a change (ids are step ids: 'settings','calendar','classes','subjects','grading','access')
+  St.refresh = async function(...ids){
+    const d = {};
+    for (const id of ids) { const s = St.STEPS.find(x => x.id === id); if (s) await s.run(d); }
+    if (d.settings) { St.settings = d.settings; delete d.settings; }
+    Object.assign(St.data, d);
+    const snap = await ELF.store.db.get('snapshot');
+    await ELF.store.db.set('snapshot', { userId: St.user.id, loadedAt: snap ? snap.loadedAt : Date.now(), data: St.data, settings: St.settings });
+  };
+
   St.reset = function(){ St.user = null; St.settings = {}; St.data = {}; };
 })();

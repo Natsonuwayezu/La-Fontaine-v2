@@ -64,3 +64,22 @@ Put the logo at **`assets/logo.png`** (square, 512 px or more). Without it a gol
 1. Registry entry in `js/pages/registry.js` (status `draft` while testing, `ready` when done).
 2. `js/pages/<id>.js` registering `ELF.pages['<id>'] = { render(root, ctx) {…} }`.
 3. Optional `css/pages/<id>.css`. Nothing else changes.
+
+
+---
+## Stage 1: Years & terms, Classes & subjects (clone only)
+
+Run on SCHOOL_TEST_DATABASE, in this order: `006_roles_and_policies.sql` (changed: re-run it), then `007_audit_and_calendar.sql`, then `008_classes_subjects.sql`.
+
+Upload the changed files, replacing the old ones (same folders): `index.html`, `css/components/tabs.css`, `css/components/tables.css`, `js/core/ui.js`, `js/core/state.js`, `js/core/shell.js`, `js/pages/registry.js`, and the two new pages `js/pages/years-terms.js`, `js/pages/classes-subjects.js`.
+
+Both pages are "draft", so only the super administrator sees them (Settings group).
+
+Things to try:
+1. Years & terms: New year (copy classes and profiles), fill in term dates, make it active, make Term 1 active, mark it completed, lock it with a reason, close and reopen a year.
+2. Try to break it: activate a year with no dates, overlapping dates, a reason shorter than 5 characters. Each should refuse in plain words.
+3. Classes & subjects: add a class, add a duplicate code, archive and restore, add a subject, then in Report profiles add, edit, move, remove and copy rows from another year. Totals under the table should match your maxima.
+4. A closed year must be read-only on both pages.
+5. Settings > audit: every change above writes a row to `_audit_log` (who, what, when).
+
+Not final yet: the "Before you lock a term" checks are placeholders until the marks and fees pages exist.

@@ -72,6 +72,8 @@
     Sh.startIdle();
   };
 
+  Sh.refreshTerm = function(){ const n = $('.top__term span'); if (n) n.textContent = ELF.state.termLabel(); };
+
   Sh.setActive = function(id){
     $$('.nav-item.is-active').forEach(n => n.classList.remove('is-active'));
     const a = $(`.nav-item[data-page="${id}"]`);

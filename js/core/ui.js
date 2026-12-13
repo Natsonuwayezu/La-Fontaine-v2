@@ -55,6 +55,62 @@
   ui.skeleton = (n = 4) => el('div', { class: 'page-loading' }, el('div', { class: 'skeleton', style: { height: '34px', width: '40%' } }),
     el('div', { class: 'grid grid--4' }, Array.from({ length: n }, () => el('div', { class: 'skeleton skeleton--card' }))));
 
+
+  /* ───── small building blocks used by many pages ───── */
+  ui.badge = (text, kind) => el('span', { class: 'badge' + (kind ? ' badge--' + kind : '') }, text);
+
+  // ui.field({ label, type:'text|number|date|password|textarea|select|switch', value, options:[{value,label}], hint, placeholder, min, max, step, required })
+  //   -> { wrap, input, value() }
+  let fid = 0;
+  ui.field = function(o){
+    const id = 'fld-' + (++fid); let input;
+    if (o.type === 'select') {
+      input = el('select', { class: 'select', id }, (o.options || []).map(x => el('option', { value: x.value ?? '' }, x.label)));
+      input.value = o.value == null ? '' : String(o.value);
+    } else if (o.type === 'textarea') {
+      input = el('textarea', { class: 'textarea', id, rows: o.rows || 3, placeholder: o.placeholder }); input.value = o.value || '';
+    } else if (o.type === 'switch') {
+      input = el('input', { type: 'checkbox', id }); input.checked = !!o.value;
+      const wrap = el('div', { class: 'field row' }, el('label', { class: 'switch' }, input, el('span')), el('label', { for: id, style: { fontWeight: 500, color: 'var(--text)' } }, o.label), o.hint ? el('span', { class: 'field__hint' }, o.hint) : null);
+      return { wrap, input, value: () => input.checked };
+    } else {
+      input = el('input', { class: 'input', id, type: o.type || 'text', placeholder: o.placeholder, min: o.min, max: o.max, step: o.step, autocomplete: 'off' });
+      input.value = o.value == null ? '' : o.value;
+    }
+    if (o.disabled) input.disabled = true;
+    const wrap = el('div', { class: 'field' }, el('label', { for: id }, o.label), input, o.hint ? el('span', { class: 'field__hint' }, o.hint) : null);
+    return { wrap, input, value: () => input.type === 'checkbox' ? input.checked : input.value };
+  };
+
+  // ui.tabs([{id,label,count}], activeId, onPick) -> element
+  ui.tabs = function(items, active, onPick){
+    const nav = el('div', { class: 'tabs', role: 'tablist' });
+    items.forEach(t => nav.appendChild(el('button', { class: 'tab' + (t.id === active ? ' is-active' : ''), role: 'tab', type: 'button', 'aria-selected': t.id === active ? 'true' : 'false',
+      onclick: () => onPick(t.id) }, t.label, t.count != null ? el('span', { class: 'tab__count' }, String(t.count)) : null)));
+    return nav;
+  };
+
+  // readable text for a failed call (database messages are not for parents or teachers)
+  ui.errText = function(e){
+    if (!e) return 'Something went wrong.';
+    if (e.network) return e.message;
+    if (e.code === '23505') return 'That already exists. Use a different code or name.';
+    if (e.code === '23503') return 'It is still in use, so it cannot be removed.';
+    if (e.code === '23514') return 'One of the values is not allowed.';
+    if (e.code === '42501' || e.status === 401 || e.status === 403) return 'You are not allowed to do this.';
+    return e.message || 'Something went wrong.';
+  };
+
+  // Run a change: busy button, error toast, success toast. Resolves to the result, or null if it failed.
+  ui.act = async function(btn, fn, okMsg){
+    try {
+      const r = await (btn ? ui.busy(btn, fn) : fn());
+      if (r && r.ok === false) { ui.toast(r.error || 'That did not work.', 'bad'); return null; }
+      if (okMsg) ui.toast(okMsg, 'ok');
+      return r === undefined ? true : r;
+    } catch (e) { ui.toast(ui.errText(e), 'bad'); return null; }
+  };
+
   ui.logo = function(cls = 'emblem'){
     const school = (ELF.state && ELF.state.schoolName()) || ELF.config.defaults.schoolName;
     const wrap = el('div', { class: cls }, el('span', {}, school.charAt(0)));

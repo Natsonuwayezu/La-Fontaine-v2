@@ -167,8 +167,10 @@ end $$;
 
 -- ───────── table access (row-level security then decides which rows) ─────────
 -- Granted explicitly, because new Supabase projects may not expose new tables to the API by default.
-grant select, insert, update, delete on _settings, _feature_flags, _users, _years, _terms, _classes,
-      _class_years, _subjects, _subject_profiles, _grading_scale to anon, authenticated;
+-- Years, terms and class-by-year rows are written only through checked functions (see 007), so they get read access here.
+grant select on _years, _terms, _class_years to anon, authenticated;
+grant select, insert, update, delete on _settings, _feature_flags, _users, _classes,
+      _subjects, _subject_profiles, _grading_scale to anon, authenticated;
 grant select on _audit_log to anon, authenticated;
 
 -- ───────── lock down the secret tables ─────────

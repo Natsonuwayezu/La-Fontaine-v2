@@ -32,7 +32,7 @@
     { id: 'data', title: 'Data', icon: 'server', pages: [
       p('bulk-import', 'Import', 'file-import', []), p('bulk-export', 'Export', 'file-export', []), p('backup', 'Backup & restore', 'cloud-arrow-up', []) ] },
     { id: 'settings', title: 'Settings', icon: 'gear', pages: [
-      p('years-terms', 'Years & terms', 'calendar-check', []), p('classes-subjects', 'Classes & subjects', 'layer-group', []),
+      p('years-terms', 'Years & terms', 'calendar-check', [], 'draft'), p('classes-subjects', 'Classes & subjects', 'layer-group', [], 'draft'),
       p('users-roles', 'Users & roles', 'user-shield', []), p('interface-control', 'Interface control', 'sliders', []), p('system-logs', 'System logs', 'heart-pulse', []) ] },
     { id: 'help', title: 'Help', icon: 'circle-question', pages: [ p('help-center', 'Help centre', 'life-ring', ALL) ] }
   ];

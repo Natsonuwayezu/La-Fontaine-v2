@@ -5,3 +5,4 @@
 .table tr:last-child td{border-bottom:0}
 .table tbody tr:hover{background:var(--surface-2)}
 .table .num{text-align:right;font-variant-numeric:tabular-nums}
+.table tr.is-selected td{background:var(--accent-soft)}

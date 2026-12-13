@@ -106,7 +106,7 @@
   }
 
   /* ───── report profiles ───── */
-  function profileModal(p){
+  function profileModal(p, ask){
     const name = ui.field({ label: 'Printed name', value: p ? p.display_name : '', placeholder: 'Mathematics', hint: 'How the subject is named on report cards for this year.' });
     const chosen = new Set(p ? p.source_subject_ids || [] : []);
     const boxes = (D().subjects || []).filter(s => s.is_active || chosen.has(s.id)).sort(sortBy).map(s => {
@@ -117,15 +117,23 @@
     const exam = ui.field({ label: 'Exam maximum', type: 'number', value: p ? p.exam_max : '', min: 0, step: 'any' });
     const mid = ui.field({ label: 'Midterm maximum', type: 'number', value: p ? p.midterm_max : '', min: 0, step: 'any', hint: 'Leave empty if there is no midterm mark.' });
     const core = ui.field({ type: 'switch', label: 'Core subject (appears on the midterm report)', value: p ? p.is_core : true });
-    ui.modal({ title: p ? 'Edit ' + p.display_name : `Add row · ${groupLabel(group)}`, wide: true, body: el('div', {}, name.wrap,
+    const why = ask ? ui.field({ label: 'Why is this change needed?', type: 'textarea', placeholder: 'For example: the maximum on the signed report card was different' }) : null;
+    if (ask) boxes.forEach(b => b.querySelector('input').disabled = true);
+    ui.modal({ title: ask ? 'Ask for a change · ' + p.display_name : p ? 'Edit ' + p.display_name : `Add row · ${groupLabel(group)}`, wide: true, body: el('div', {}, ask ? ui.alert('warn', year().name + ' is closed', 'Nothing is changed now. Your request goes to the super administrator, who sees the old and new values and decides.') : null, name.wrap,
       el('div', { class: 'field' }, el('label', {}, 'Subjects whose marks feed this row'), el('div', { style: { maxHeight: '170px', overflow: 'auto', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 12px' } }, boxes),
         el('span', { class: 'field__hint' }, 'Tick more than one to merge subjects into one printed row.')),
-      el('div', { class: 'grid grid--3' }, test.wrap, exam.wrap, mid.wrap), core.wrap),
-      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save row', onclick: e => {
+      el('div', { class: 'grid grid--3' }, test.wrap, exam.wrap, mid.wrap), core.wrap, why && why.wrap),
+      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: ask ? 'Send for approval' : 'Save row', onclick: async e => {
         const ids = boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
         const row = { display_name: name.value().trim(), source_subject_ids: ids, test_max: num(test.value()), exam_max: num(exam.value()), midterm_max: num(mid.value()), is_core: core.value() };
         if (!row.display_name) { ui.toast('Give the row a printed name.', 'warn'); return false; }
         if (row.test_max == null || row.exam_max == null || row.test_max < 0 || row.exam_max < 0) { ui.toast('Test and exam maxima are required and cannot be negative.', 'warn'); return false; }
+        if (ask) {
+          const changes = {}; ['display_name', 'test_max', 'exam_max', 'midterm_max', 'is_core'].forEach(k => { if (row[k] !== p[k] && !(row[k] == null && p[k] == null) && Number(row[k]) !== Number(p[k]) || (k === 'display_name' && row[k] !== p[k]) || (k === 'is_core' && row[k] !== p[k])) changes[k] = row[k]; });
+          if (!Object.keys(changes).length) { ui.toast('Nothing is different from the current row.', 'warn'); return false; }
+          const sent = await ui.act(e.currentTarget, () => ELF.edits.send('_subject_profiles', p.id, changes, why.value()), 'Sent. The super administrator will review it.');
+          return sent ? true : false;   // on an error the dialog stays open so nothing typed is lost
+        }
         const rowsInGroup = (D().subject_profiles || []).filter(x => x.year_id === yearId && x.report_group === group);
         return direct(e.currentTarget, () => p ? ELF.api.update('_subject_profiles', 'id=eq.' + p.id, row)
           : ELF.api.insert('_subject_profiles', [{ ...row, year_id: yearId, report_group: group, sort_order: Math.max(0, ...rowsInGroup.map(x => x.sort_order)) + 1 }]), 'Row saved.'); } }] });
@@ -155,7 +163,7 @@
       el('td', {}, el('div', { class: 'actions-cell' },
         btn('', 'ghost', b => rpc(b, '_move_profile', { p_id: p.id, p_dir: -1 }), 'arrow-up', { disabled: L || i === 0, 'aria-label': 'Move up' }),
         btn('', 'ghost', b => rpc(b, '_move_profile', { p_id: p.id, p_dir: 1 }), 'arrow-down', { disabled: L || i === rowsG.length - 1, 'aria-label': 'Move down' }),
-        btn('Edit', 'ghost', () => profileModal(p), 'pen', { disabled: L }),
+        L ? btn('Ask change', 'ghost', () => profileModal(p, true), 'paper-plane') : btn('Edit', 'ghost', () => profileModal(p), 'pen'),
         btn('', 'ghost', async b => { if (await ui.confirm({ title: `Remove “${p.display_name}”?`, message: `This row is removed from ${year().name}'s ${groupLabel(group)} report profile. The subject itself stays.`, confirmLabel: 'Remove', danger: true }))
           await direct(b, () => ELF.api.remove('_subject_profiles', 'id=eq.' + p.id), 'Row removed.'); }, 'trash', { disabled: L, 'aria-label': 'Remove' })))));
     const empty = ui.empty({ icon: 'table-list', title: `No ${groupLabel(group)} rows in ${year().name}`, text: 'Add rows one by one, or copy the whole profile from another year.',

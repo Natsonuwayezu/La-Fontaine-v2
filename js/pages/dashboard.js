@@ -34,5 +34,6 @@
     const note = !y ? ELF.ui.alert('warn', 'No active year', 'Set one active year in Years & terms before marks and registers can work.') : null;
     root.append(...[hero, note, el('div', { class: 'grid grid--4' }, tiles), el('div', { class: 'grid grid--2' }, session, status)].filter(Boolean));
     root.style.display = 'grid'; root.style.gap = 'var(--gap)';
+    if (u.role === 'super_admin' || u.role === 'admin') ELF.edits.pendingCount().then(n => { if (n > 0 && root.isConnected) root.insertBefore(ELF.ui.alert('warn', n + (n === 1 ? ' change is' : ' changes are') + ' waiting for approval', el('a', { href: '#/approvals' }, 'Open Approvals')), hero.nextSibling); });
   } };
 })();

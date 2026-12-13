@@ -97,8 +97,8 @@
 
   /* ── loader ── */
   L.runLoader = async function(){
-    const u = ELF.state.user || {}; const steps = ELF.state.STEPS; const C = 377;
-    const ring = el('div', { class: 'ring', html: '<svg viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#d9b872"/></linearGradient></defs><circle class="bg" cx="66" cy="66" r="60"/><circle class="fg" cx="66" cy="66" r="60"/></svg>' });
+    const u = ELF.state.user || {}; const steps = ELF.state.STEPS;
+    const ring = el('div', { class: 'ring' });   // the logo is a rectangle, so progress is the bar below, not a circle
     ring.appendChild(ELF.ui.logo('emblem'));
     const hello = el('h2', { class: 'hello', html: '' }); hello.append(greeting() + ', ', el('em', {}, firstName(u.name) || ''), '.');
     const sub = el('p', { class: 'hello-sub' }, roleLabel(u.role));
@@ -106,8 +106,7 @@
     const bar = el('div', { class: 'bar' }, el('i', {}));
     const err = el('div', {}); const actions = el('div', { class: 'actions' });
     shell(el('div', { class: 'loader' }, ring, hello, sub, list, bar, err, actions, el('span', { class: 'motto' }, S().motto())));
-    const fg = $('.ring .fg');
-    const setP = p => { fg.style.strokeDashoffset = C * (1 - p); $('.bar i').style.width = (p * 100) + '%'; };
+    const setP = p => { $('.bar i').style.width = (p * 100) + '%'; };
     const mark = (i, state, e) => { const li = list.children[i]; li.className = state; li.firstChild.innerHTML = state === 'done' ? '<i class="fa-solid fa-check"></i>' : state === 'fail' ? '<i class="fa-solid fa-xmark"></i>' : '';
       if (state === 'done') setP((i + 1) / steps.length); };
 

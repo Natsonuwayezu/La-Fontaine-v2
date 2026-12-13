@@ -12,8 +12,9 @@
 .card-e::after{content:"";position:absolute;inset:0;border-radius:24px;z-index:-1;box-shadow:0 0 60px rgba(47,107,255,.18),0 0 120px rgba(217,184,114,.06)}
 @keyframes ang{to{--ang:360deg}} @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
 
-.emblem{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:#f4ead4;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px var(--gold-500),0 0 0 7px rgba(217,184,114,.18),0 10px 30px rgba(0,0,0,.45)}
-.emblem img{width:100%;height:100%;object-fit:cover}
+/* the school logo is a rectangle: a cream plate that grows to the logo's own proportions */
+.emblem{display:flex;align-items:center;justify-content:center;width:fit-content;height:78px;min-width:78px;max-width:240px;margin:0 auto 14px;padding:8px 14px;border-radius:14px;background:#f4ead4;overflow:hidden;box-shadow:0 0 0 2px var(--gold-500),0 0 0 6px rgba(217,184,114,.16),0 10px 30px rgba(0,0,0,.45)}
+.emblem img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 .emblem span{font-family:var(--font-serif);font-size:2.2rem;font-weight:600;color:#6b4d12}
 .brand{text-align:center;margin-bottom:6px}
 .brand__name{font-family:var(--font-head);font-size:1.05rem;letter-spacing:.2em;font-weight:700;margin:0}
@@ -57,12 +58,8 @@
 
 /* loader */
 .loader{width:min(440px,100%);text-align:center;animation:rise .6s var(--ease) both}
-.ring{position:relative;width:132px;height:132px;margin:0 auto 22px}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:3}
-.ring .bg{stroke:rgba(255,255,255,.1)}
-.ring .fg{stroke:url(#ringGrad);stroke-linecap:round;stroke-dasharray:377;stroke-dashoffset:377;transition:stroke-dashoffset .5s var(--ease)}
-.ring .emblem{position:absolute;inset:14px;width:auto;height:auto;margin:0;box-shadow:0 0 0 2px var(--gold-500),0 10px 30px rgba(0,0,0,.45)}
+.ring{margin:0 auto 20px;display:flex;justify-content:center}
+.ring .emblem{height:92px;max-width:260px;margin:0}
 .hello{font-family:var(--font-serif);font-size:2.4rem;font-weight:500;margin:0 0 4px;line-height:1.1}
 .hello em{font-style:italic;color:var(--gold-400)}
 .hello-sub{color:var(--e-muted);font-size:.92rem;margin:0 0 26px;min-height:1.3em}

@@ -1,12 +1,12 @@
-(function(){
+(function () {
   const U = ELF.utils = {};
 
-  U.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  U.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // el('div', {class:'x', onclick:fn, 'data-id':1}, 'text', childNode, ...)
-  U.el = function(tag, props, ...kids){
+  U.el = function (tag, props, ...kids) {
     const n = document.createElement(tag);
-    for (const [k,v] of Object.entries(props || {})) {
+    for (const [k, v] of Object.entries(props || {})) {
       if (v == null || v === false) continue;
       if (k === 'class') n.className = v;
       else if (k === 'text') n.textContent = v;
@@ -22,24 +22,24 @@
     return n;
   };
   U.icon = (name, extra) => U.el('i', { class: `fa-solid fa-${name}${extra ? ' ' + extra : ''}`, 'aria-hidden': 'true' });
-  U.$  = (sel, root) => (root || document).querySelector(sel);
+  U.$ = (sel, root) => (root || document).querySelector(sel);
   U.$$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   U.sleep = ms => new Promise(r => setTimeout(r, ms));
   U.debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
   U.hourInKigali = () => Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: ELF.config.tz }).format(new Date())) % 24;
-  U.greeting = () => { const h = U.hourInKigali(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+  U.greeting = () => { const h = U.hourInKigali(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : h < 20 ? 'Good evening' : 'Good night'; };
   U.todayLong = () => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: ELF.config.tz }).format(new Date());
 
   // "Natson UWAYEZU" -> Natson, "UWAYO GANZA Eugene" -> Eugene, "NATSON" -> Natson
-  U.firstName = function(full){
+  U.firstName = function (full) {
     const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '';
     const mixed = parts.find(p => /[a-z]/.test(p));
     const pick = mixed || parts[parts.length - 1];
     return pick.charAt(0).toUpperCase() + pick.slice(1).toLowerCase();
   };
-  U.initials = function(full){
+  U.initials = function (full) {
     const p = String(full || '?').trim().split(/\s+/);
     return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
   };

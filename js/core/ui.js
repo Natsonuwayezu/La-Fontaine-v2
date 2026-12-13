@@ -94,6 +94,7 @@
   ui.errText = function(e){
     if (!e) return 'Something went wrong.';
     if (e.network) return e.message;
+    if (e.message && e.message.indexOf('LOCKED:') === 0) return e.message.slice(7).trim() + ' It cannot be changed directly; send a request for approval.';
     if (e.code === '23505') return 'That already exists. Use a different code or name.';
     if (e.code === '23503') return 'It is still in use, so it cannot be removed.';
     if (e.code === '23514') return 'One of the values is not allowed.';

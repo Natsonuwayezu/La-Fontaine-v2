@@ -41,7 +41,10 @@
     const side = el('aside', { class: 'app__side' }, el('div', { class: 'side' },
       el('div', { class: 'side__brand' }, ELF.ui.logo('side__logo'), el('div', { class: 'side__name' }, S.schoolName(), el('small', {}, S.location()))),
       buildNav(),
-      el('div', { class: 'side__foot' }, el('span', {}, 'v' + ELF.version.number), ELF.config.env === 'test' ? el('span', {}, 'TEST') : null)));
+      el('div', { class: 'side__foot' },
+        el('span', { class: 'avatar avatar--sm' }, initials(u.name)),
+        el('div', { class: 'side__who' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role) + (ELF.config.env === 'test' ? ' · TEST' : ''))),
+        el('button', { class: 'side__out', title: 'Sign out', 'aria-label': 'Sign out', onclick: () => ELF.auth.logout() }, icon('right-from-bracket')))));
 
     const term = el('div', { class: 'top__term', title: 'Active term' }, icon('calendar-check'), el('span', {}, S.termLabel()));
     const menu = () => {

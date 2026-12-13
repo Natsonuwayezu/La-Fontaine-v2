@@ -4,4 +4,5 @@
 .badge--bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .badge--info{background:var(--info-soft);color:var(--info);border-color:transparent}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.avatar--sm{width:32px!important;height:32px!important;font-size:.74rem!important}
 .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue-500),#7a5cff);color:#fff;font-weight:700;font-size:.82rem;flex:none}

@@ -83,3 +83,19 @@ Things to try:
 5. Settings > audit: every change above writes a row to `_audit_log` (who, what, when).
 
 Not final yet: the "Before you lock a term" checks are placeholders until the marks and fees pages exist.
+
+
+---
+## Stage 1b: locked data and Approvals (clone only)
+
+Run `sql/009_locked_edits.sql` after 006, 007 and 008. It is safe to run twice. It adds the request table, the lock rules and `_guard_locked()`, and swaps the closed-year guard on report profiles.
+
+Upload the changed files (see the zip). Things to try:
+1. Years & terms: close a year, then open Classes & subjects > Report profiles for that year. Rows now show **Ask change** instead of Edit. Change a maximum, give a reason, send.
+2. Approvals (Settings group, super administrator): the request shows who, the old and new value, why it was locked. Approve it, then look at the profile row: the new value is in, and the request moves to Decided.
+3. Refuse needs a short reason. A request on a record that changed in the meantime closes as "out of date".
+4. Dashboard shows an alert while requests are waiting.
+5. Sidebar: your name and role at the bottom, with a sign-out button (the version number is now on the Dashboard only).
+6. Logo: put a rectangular `assets/logo.png`. It shows on the sign-in card, the loading screen and the sidebar at its own proportions.
+
+Setting `allow_edit_completed_terms` (in `_settings`, default false) lets teachers still correct a completed but unlocked term.

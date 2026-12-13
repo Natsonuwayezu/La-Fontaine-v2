@@ -7,7 +7,7 @@
   const groups = [
     { id: 'overview', title: 'Overview', icon: 'gauge-high', pages: [
       p('dashboard', 'Dashboard', 'house', ALL, 'ready'),
-      p('approvals', 'Approvals', 'circle-check', [A]) ] },
+      p('approvals', 'Approvals', 'circle-check', [A], 'draft') ] },
     { id: 'people', title: 'People', icon: 'users', pages: [
       p('students', 'Students', 'user-graduate', ALL), p('families', 'Families', 'people-roof', [A, C]),
       p('enrolment', 'Enrolment', 'user-plus', [A]), p('student-archive', 'Archive', 'box-archive', [A]), p('promotion', 'Promotion', 'arrow-up-right-dots', [A]) ] },

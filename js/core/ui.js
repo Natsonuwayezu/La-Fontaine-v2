@@ -115,9 +115,15 @@
   ui.logo = function(cls = 'emblem'){
     const school = (ELF.state && ELF.state.schoolName()) || ELF.config.defaults.schoolName;
     const wrap = el('div', { class: cls }, el('span', {}, school.charAt(0)));
-    const img = new Image(); img.alt = '';
-    img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
-    img.src = 'assets/logo.png';
+    const tries = [ELF.config.logo, 'assets/logo.png'].filter((v, i, a) => v && a.indexOf(v) === i);
+    const next = () => {
+      const src = tries.shift(); if (!src) return;          // nothing found: the letter stays
+      const img = new Image(); img.alt = school;
+      img.onload = () => { wrap.replaceChildren(img); wrap.classList.add('has-img'); };
+      img.onerror = next;
+      img.src = src;
+    };
+    next();
     return wrap;
   };
 })();

@@ -52,6 +52,7 @@
       const m = el('div', { class: 'menu', id: 'user-menu' },
         el('div', { class: 'menu__head' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role) + (u.username ? ' · ' + u.username : ''))),
         el('button', { onclick: () => { closeMenu(); Sh.changePassword(); } }, icon('key'), 'Change password'),
+        u.role === 'super_admin' ? el('button', { onclick: () => { closeMenu(); ELF.devices.open(u.id, u.name, true); } }, icon('fingerprint'), 'My devices') : null,
         el('button', { onclick: () => { Sh.setTheme(Sh.theme() === 'dark' ? 'light' : 'dark'); closeMenu(); } }, icon('circle-half-stroke'), 'Switch theme'),
         el('button', { class: 'danger', onclick: () => { closeMenu(); ELF.auth.logout(); } }, icon('right-from-bracket'), 'Sign out'));
       document.body.appendChild(m);

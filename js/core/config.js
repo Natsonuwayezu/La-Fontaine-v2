@@ -7,6 +7,7 @@ ELF.config = {
   passkeyUrl: 'https://ieuhdoklbvofzqekcjnn.supabase.co/functions/v1/sms-passkey',
   tokenHeader: 'x-sms-token',
   tz: 'Africa/Kigali',
+  logo: 'assets/themes/christmas/logo.webp',    // seasonal logo; if it is missing, assets/logo.png is used. Set to '' when the season ends.
   cacheMinutes: 15,                              // reuse loaded school data for this long after a sign-in
   requestTimeoutMs: 20000,
   defaults: {                                    // used until the settings table answers

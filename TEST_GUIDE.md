@@ -99,3 +99,25 @@ Upload the changed files (see the zip). Things to try:
 6. Logo: put a rectangular `assets/logo.png`. It shows on the sign-in card, the loading screen and the sidebar at its own proportions.
 
 Setting `allow_edit_completed_terms` (in `_settings`, default false) lets teachers still correct a completed but unlocked term.
+
+
+## Stage 2 — Users & roles, several roles per person, Add another device, Christmas theme
+
+**Run on the clone only, in this order:** `sql/009_locked_edits.sql` (if not done), then `sql/010_users_roles_devices.sql`. Both are safe to run twice.
+
+**Deploy the passkey function:** replace `supabase/functions/sms-passkey/index.ts` and deploy it with JWT verification off. It is untested on a real device. `SMS_ALLOWED_ORIGINS` must list the address you open the app on.
+
+**NATSON and Ganza must not share one password.** The Administrator button finds the account by password alone, so a shared password is refused as "ambiguous".
+
+Upload the changed files (see the zip), then try:
+1. **Users & roles** (Settings group, super administrator). Add a user with the Teacher role: a temporary password appears once with a Copy button. A duplicate username is refused and the form stays open.
+2. Edit that user and tick Accountant too. The main-role list now offers both. Save. Reset their password (new temporary password; they are signed out). Deactivate them (they leave the list; "Show inactive" brings them back), then Reactivate.
+3. Your own row: the Super administrator box is locked, and there is no Deactivate button.
+4. A person with two roles signs in with either button. Only the Administrator button needs the password alone.
+5. **My devices** (user menu, super administrator): lists your fingerprint/face devices ("1 of 3"). **Make a code** shows a code like `6V5Y-2PDP`, valid 10 minutes, usable once.
+6. **On a new device:** sign in as Administrator with the password. At step 3 choose "New device? Use a code from another device", enter the code, then confirm with the fingerprint or face. Each device is tied to the web address it was registered on.
+7. The last device on an address cannot be removed.
+
+**Christmas theme.** `css/themes/christmas.css` and `assets/themes/christmas/` give the sign-in card and loading screen their background and corner ornaments. The seasonal logo is `assets/themes/christmas/logo.webp`. To end the season: delete the `<link>` to `christmas.css` in `index.html` and set `logo: ''` in `js/core/config.js` (the plain `assets/logo.png` is then used).
+
+**Logo plate.** It now takes the size of the logo (square or wide) and is always centred, on the sign-in card, the loading screen and the sidebar.

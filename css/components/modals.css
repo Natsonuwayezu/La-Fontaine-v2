@@ -7,3 +7,5 @@
 .modal__body{padding:14px 20px 4px}
 .modal__foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 18px}
 @keyframes fade{from{opacity:0}} @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.codebox{display:grid;gap:8px;justify-items:start;padding:14px 16px;border:1px dashed var(--border-strong,var(--border));border-radius:12px;background:var(--surface-2,rgba(0,0,0,.03))}
+.codebox__code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:2rem;font-weight:700;letter-spacing:.22em;color:var(--text)}

@@ -86,7 +86,22 @@
       try { await ELF.ui.busy(go, () => reg ? ELF.auth.passkey.register() : ELF.auth.passkey.verify());
         bio.classList.add('is-ok'); lead.textContent = 'Confirmed.'; await sleep(450); L.runLoader();
       } catch (e) { fail(e); } };
-    act.replaceChildren(go, el('div', {}, back())); go.focus();
+    const parts = [go];
+    if (!reg) parts.push(el('div', {}, el('button', { class: 'linkbtn', type: 'button', onclick: () => newDevice() }, icon('mobile-screen'), 'New device? Use a code from another device')));
+    parts.push(el('div', {}, back())); act.replaceChildren(...parts); go.focus();
+
+    // a device that is not registered yet: type the code that a confirmed device showed under "My devices"
+    function newDevice(){
+      const code = el('input', { class: 'input', id: 's3-code', placeholder: 'XXXX-XXXX', autocomplete: 'off', maxlength: 9, style: { textAlign: 'center', letterSpacing: '.18em', textTransform: 'uppercase' } });
+      const reg2 = el('button', { class: 'btn btn--gold btn--block', type: 'button' }, icon('fingerprint'), 'Register this device');
+      reg2.onclick = async () => { msg.replaceChildren();
+        try { await ELF.ui.busy(reg2, () => ELF.auth.passkey.register(code.value));
+          bio.classList.add('is-ok'); lead.textContent = 'This device is registered.'; await sleep(450); L.runLoader();
+        } catch (e) { fail(e); } };
+      lead.textContent = 'On a device that is already confirmed, open your name menu, then My devices, then Add another device. Type the code it shows. It works once, for 10 minutes.';
+      act.replaceChildren(el('div', { class: 'field' }, code), reg2, el('div', {}, el('button', { class: 'linkbtn', type: 'button', onclick: () => runStep3() }, icon('chevron-left'), 'Back')));
+      code.focus();
+    }
   }
 
   L.show = function(opts = {}){

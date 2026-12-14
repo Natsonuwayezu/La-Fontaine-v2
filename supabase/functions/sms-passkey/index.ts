@@ -54,38 +54,60 @@ Deno.serve(async (req: Request) => {
     const has = (keys ?? []).length > 0;
 
     const setChallenge = (challenge: string, purpose: string) => db.from('_challenges').upsert({ token_hash: hash, challenge, purpose, created_at: new Date().toISOString() });
-    const takeChallenge = async (purpose: string): Promise<string | null> => {
+    const takeChallenge = async (match: (p: string) => boolean): Promise<{ challenge: string; purpose: string } | null> => {
       const { data } = await db.from('_challenges').select('*').eq('token_hash', hash).maybeSingle();
       await db.from('_challenges').delete().eq('token_hash', hash);
-      if (!data || data.purpose !== purpose || Date.now() - new Date(data.created_at).getTime() > 5 * 60 * 1000) return null;
-      return data.challenge;
+      if (!data || !match(data.purpose) || Date.now() - new Date(data.created_at).getTime() > 5 * 60 * 1000) return null;
+      return { challenge: data.challenge, purpose: data.purpose };
     };
+    const MAX_DEVICES = 3;
+    const nowIso = () => new Date().toISOString();
 
     switch (body.action) {
       case 'status':
-        return json({ ok: true, mode: has ? 'verify' : 'register', confirmed: s.mfa_ok });
+        { const { count } = await db.from('_passkeys').select('credential_id', { count: 'exact', head: true }).eq('user_id', user.id);
+          return json({ ok: true, mode: has ? 'verify' : 'register', confirmed: s.mfa_ok, devices: count ?? 0, limit: MAX_DEVICES }); }
 
       case 'register_begin': {
-        // the first device on this address needs only the password; more devices need a confirmed session
-        if (has && !s.mfa_ok) return json({ error: 'verify_first' }, 403);
+        // the first device on this address needs only the password. A device added later needs either a confirmed
+        // session (already signed in) or the one-time code that was made on a device that is already confirmed.
+        const { count: total } = await db.from('_passkeys').select('credential_id', { count: 'exact', head: true }).eq('user_id', user.id);
+        if ((total ?? 0) >= MAX_DEVICES) return json({ error: 'device_limit' }, 400);
+        let codeId: number | null = null;
+        if (has && !s.mfa_ok) {
+          const code = String(body.code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (!code) return json({ error: 'verify_first' }, 403);
+          const who = 'devcode:' + user.id;
+          const { count: tries } = await db.from('_login_attempts').select('who', { count: 'exact', head: true }).eq('who', who).gt('at', new Date(Date.now() - 15 * 60 * 1000).toISOString());
+          if ((tries ?? 0) >= 5) return json({ error: 'locked' }, 429);
+          const { data: c } = await db.from('_device_codes').select('id').eq('user_id', user.id).is('used_at', null).gt('expires_at', nowIso()).eq('code_hash', await sha256hex(code)).maybeSingle();
+          if (!c) { await db.from('_login_attempts').insert({ who }); return json({ error: 'code_invalid' }, 400); }
+          codeId = c.id;
+        }
         const opts = await generateRegistrationOptions({
           rpName: 'Ecole La Fontaine', rpID, userID: enc.encode(String(user.id)), userName: user.username, userDisplayName: user.name,
           attestationType: 'none', excludeCredentials: (keys ?? []).map((c: any) => ({ id: c.credential_id })),
           authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
         });
-        await setChallenge(opts.challenge, 'register');
+        await setChallenge(opts.challenge, codeId ? 'register:' + codeId : 'register');
         return json({ ok: true, options: opts });
       }
 
       case 'register_finish': {
-        const challenge = await takeChallenge('register');
-        if (!challenge) return json({ error: 'challenge_expired' }, 400);
-        const v = await verifyRegistrationResponse({ response: body.response, expectedChallenge: challenge, expectedOrigin: okOrigin, expectedRPID: rpID, requireUserVerification: true });
+        const taken = await takeChallenge((p) => p === 'register' || p.startsWith('register:'));
+        if (!taken) return json({ error: 'challenge_expired' }, 400);
+        const codeId = taken.purpose.startsWith('register:') ? Number(taken.purpose.slice(9)) : null;
+        if (has && !s.mfa_ok && !codeId) return json({ error: 'verify_first' }, 403);
+        const v = await verifyRegistrationResponse({ response: body.response, expectedChallenge: taken.challenge, expectedOrigin: okOrigin, expectedRPID: rpID, requireUserVerification: true });
         if (!v.verified || !v.registrationInfo) return json({ error: 'verification_failed' }, 400);
         const info: any = v.registrationInfo;
+        if (codeId) {   // the code works once: claim it before the device is saved
+          const { data: claimed } = await db.from('_device_codes').update({ used_at: nowIso() }).eq('id', codeId).eq('user_id', user.id).is('used_at', null).gt('expires_at', nowIso()).select('id');
+          if (!claimed || !claimed.length) return json({ error: 'code_invalid' }, 400);
+        }
         await db.from('_passkeys').insert({ credential_id: asB64u(info.credentialID), user_id: user.id, rp_id: rpID, public_key: asB64u(info.credentialPublicKey), counter: info.counter, transports: body.response?.response?.transports ?? null });
         await db.from('_sessions').update({ mfa_ok: true }).eq('token_hash', hash);
-        await db.from('_audit_log').insert({ user_id: user.id, role: s.role, action: 'passkey_registered', detail: { rp_id: rpID } });
+        await db.from('_audit_log').insert({ user_id: user.id, role: s.role, action: 'passkey_registered', detail: { rp_id: rpID, via_code: !!codeId } });
         return json({ ok: true });
       }
 
@@ -97,13 +119,13 @@ Deno.serve(async (req: Request) => {
       }
 
       case 'auth_finish': {
-        const challenge = await takeChallenge('auth');
-        if (!challenge) return json({ error: 'challenge_expired' }, 400);
+        const taken = await takeChallenge((p) => p === 'auth');
+        if (!taken) return json({ error: 'challenge_expired' }, 400);
         const id = String(body.response?.id ?? '');
         const { data: k } = await db.from('_passkeys').select('*').eq('credential_id', id).eq('user_id', user.id).eq('rp_id', rpID).maybeSingle();
         if (!k) return json({ error: 'unknown_passkey' }, 400);
         const v = await verifyAuthenticationResponse({
-          response: body.response, expectedChallenge: challenge, expectedOrigin: okOrigin, expectedRPID: rpID, requireUserVerification: true,
+          response: body.response, expectedChallenge: taken.challenge, expectedOrigin: okOrigin, expectedRPID: rpID, requireUserVerification: true,
           authenticator: { credentialID: unb64u(k.credential_id), credentialPublicKey: unb64u(k.public_key), counter: Number(k.counter), transports: k.transports ?? undefined },
         });
         if (!v.verified) return json({ error: 'verification_failed' }, 400);

@@ -33,4 +33,4 @@ For super-administrator sign-in, which asks for a fingerprint or face on a regis
 2. On the new device, after the password, step 3 offers "Use a code from another device". The code lets that device register its own fingerprint or face.
 3. The user menu lists registered devices with **Remove**. Maximum 3 devices. Removing the last one is refused so the account cannot lock itself out.
 4. Everything is logged: code created, code used, device added, device removed, with who and when.
-Needs changes to the `sms-passkey` function (code table, create and redeem actions) and the sign-in screen. Not built yet.
+Built in Stage 2: `sql/010`, the `sms-passkey` function, the sign-in step 3 and the user menu. Needs a real device to test.

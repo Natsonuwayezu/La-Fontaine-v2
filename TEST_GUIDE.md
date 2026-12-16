@@ -121,3 +121,23 @@ Upload the changed files (see the zip), then try:
 **Christmas theme.** `css/themes/christmas.css` and `assets/themes/christmas/` give the sign-in card and loading screen their background and corner ornaments. The seasonal logo is `assets/themes/christmas/logo.webp`. To end the season: delete the `<link>` to `christmas.css` in `index.html` and set `logo: ''` in `js/core/config.js` (the plain `assets/logo.png` is then used).
 
 **Logo plate.** It now takes the size of the logo (square or wide) and is always centred, on the sign-in card, the loading screen and the sidebar.
+
+
+## Stage 3 — Dashboards (super admin, admin, teacher, accountant, finance)
+
+**Run on the clone only:** `sql/011_dashboards.sql`, after 009 and 010. Safe to run twice. It adds read-only functions (`_dash_school`, `_dash_teacher`, `_dash_finance`, `_dash_system`) and changes no data.
+
+Upload the changed files (see the zip), then sign in with each role and open **Dashboard**:
+1. **Super administrator:** hero, four KPI cards, class performance, grade distribution, 14-day attendance, weekday heat strip, fees by class, marks and assessments, top learners, needs attention, records to complete, recent activity, system health, quick actions. A yellow bar appears when change requests are waiting.
+2. **Administrator:** the same, without system health and the approvals bar.
+3. **Teacher:** only their classes and subjects: today's lessons, marking by subject, marks still to finish, grade spread, register status, replies to their change requests. A teacher whose username has no match in the old teachers table sees a short "not linked" message.
+4. **Accountant:** today's desk, collection rate, who to chase (overdue learners with phone links), payment methods, collection trend, latest payments.
+5. **Finance dashboard** (Finance group, administrator and accountant): the full view with Term, Class and Fee type filters and a Clear button.
+
+Things to know:
+- Every number is calculated by the database; the page draws it. Nothing is invented. "Average mark" is the mean of each learner's percentages over this term's assessments, Welcoming Tests left out. The report-card engine will replace it later.
+- Fee figures leave out waived fees (shown separately), reversed payments, archived and deleted fees.
+- Quick-action buttons for pages that do not exist yet read "soon".
+- Each dashboard has a Refresh button. The finance views also refresh every two minutes while the tab is open.
+- If a dashboard fails, it shows the reason and a Try again button. The browser console also prints a line starting `[dashboard]` with the details; send me that line.
+- Charts are drawn by the app (no outside library), follow light and dark mode, and animate once on load unless the device asks for reduced motion.

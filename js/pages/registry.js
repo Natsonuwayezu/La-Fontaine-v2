@@ -22,7 +22,7 @@
     { id: 'teaching', title: 'Teaching', icon: 'chalkboard-user', pages: [
       p('teachers', 'Teachers', 'person-chalkboard', [A]), p('teacher-assignments', 'Assignments', 'diagram-project', [A]), p('timetable', 'Timetable', 'clock', [A, T]) ] },
     { id: 'finance', title: 'Finance', icon: 'coins', pages: [
-      p('record-payment', 'Record payment', 'hand-holding-dollar', [C]), p('receipts', 'Receipts', 'receipt', [A, C]),
+      p('finance-dashboard', 'Finance dashboard', 'chart-pie', [A, C], 'ready'), p('record-payment', 'Record payment', 'hand-holding-dollar', [C]), p('receipts', 'Receipts', 'receipt', [A, C]),
       p('fee-structure', 'Fees', 'tags', [A, C]), p('fee-waivers', 'Waivers', 'ban', [A, C]), p('payment-reversals', 'Reversals', 'rotate-left', [A, C]),
       p('balances', 'Balances', 'scale-balanced', [A, C]), p('statements', 'Statements', 'file-invoice', [A, C]), p('finance-audit', 'Finance audit', 'magnifying-glass-dollar', [A]) ] },
     { id: 'holidays', title: 'Holidays', icon: 'umbrella-beach', pages: [

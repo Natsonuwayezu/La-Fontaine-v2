@@ -26,3 +26,9 @@
 .side__who small{display:block;font-size:.72rem;opacity:.75}
 .side__out{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--side-border);background:transparent;color:var(--side-text);cursor:pointer;display:grid;place-items:center}
 .side__out:hover{background:var(--side-hover);color:#fff}
+
+/* "View menu as": a note above the menu while the super administrator looks at another role's sidebar */
+.side__preview{display:flex;align-items:center;gap:9px;margin:10px 10px 0;padding:8px 10px;border-radius:10px;background:rgba(224,168,46,.14);border:1px solid rgba(224,168,46,.4);color:var(--gold-400);font-size:.78rem;line-height:1.25}
+.side__preview b{color:#fff;font-weight:600}
+.side__preview button{margin-left:auto;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:7px;padding:3px 9px;font:600 .72rem var(--font-ui);cursor:pointer}
+.side__preview button:hover{background:rgba(255,255,255,.12)}

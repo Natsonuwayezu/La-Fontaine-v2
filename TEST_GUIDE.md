@@ -141,3 +141,19 @@ Things to know:
 - Each dashboard has a Refresh button. The finance views also refresh every two minutes while the tab is open.
 - If a dashboard fails, it shows the reason and a Try again button. The browser console also prints a line starting `[dashboard]` with the details; send me that line.
 - Charts are drawn by the app (no outside library), follow light and dark mode, and animate once on load unless the device asks for reduced motion.
+
+
+## Stage 4 — Students (all roles)
+
+Run on the clone, in this order: `012_people.sql`, then look at the empty page, then `013_people_migrate.sql`.
+
+1. **012 only creates the new, empty people tables and their functions.** Nothing is copied yet. Open **People → Students**: the page works but says "No learners to show". Add one test learner to try the form.
+2. **013 copies the old people into the new tables.** It only reads the old tables and is safe to run twice. Check its report at the end: old and new learner counts must be equal, and "learners with no parent at all" should be small.
+   - The old guardian table has one father and one mother row per child. 013 merges rows that are clearly the same person (same national ID, else same relation and phone) so brothers and sisters share parents.
+   - "active learners in the SAME class in two years" lists learners who were not promoted. Check a few.
+3. **What to try as super admin / admin:** search by name, code or a parent's phone (spaces do not matter); the status chips; open a learner (Profile, Parents, Brothers & sisters, Class history); Edit a parent's phone and open a brother or sister to see it changed too; Add student with "same family as" a brother or sister; Transfer or deactivate, then make active again.
+4. **As a teacher:** only learners in your classes, and no Add button. Your classes come from the class teacher set in Classes & subjects, or the old teacher assignments matched by username.
+5. **As the accountant:** name, code, class, parent and phone only.
+6. **Super admin only:** Remove (for a record made by mistake). It hides the learner and is written to the audit log.
+
+Not done yet: Families page, import from file, photo, and the dashboards still count learners from the old tables until we switch them over.

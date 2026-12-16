@@ -1,45 +1,109 @@
-// The menu. status: 'ready' (built), 'draft' (built, being tested: super admin only), 'planned' (not built: super admin sees it dimmed).
-// roles = who may open it by default. The super admin always can, and can switch others on or off in Interface control.
+// The menu, one design per role.
+// PAGES lists every page once (title, icon, status). LAYOUT says which pages each role sees and how they are grouped,
+// so the sidebar of an administrator, a teacher and an accountant can differ in grouping, names and order.
+// A page's `roles` (who may open it) is worked out from the layouts, so the menu and the permission never disagree.
+// status: 'ready' (built), 'draft' (built, being tested: super admin only), 'planned' (not built: super admin sees it dimmed).
+// The super administrator can switch pages on or off per role later in Interface control (flags).
 (function(){
-  const S = 'super_admin', A = 'admin', T = 'teacher', C = 'accountant', ALL = [S, A, T, C];
-  const p = (id, title, icon, roles, status = 'planned') => ({ id, title, icon, roles, status });
+  const S = 'super_admin', A = 'admin', T = 'teacher', C = 'accountant';
 
-  const groups = [
-    { id: 'overview', title: 'Overview', icon: 'gauge-high', pages: [
-      p('dashboard', 'Dashboard', 'house', ALL, 'ready'),
-      p('approvals', 'Approvals', 'circle-check', [A], 'draft') ] },
-    { id: 'people', title: 'People', icon: 'users', pages: [
-      p('students', 'Students', 'user-graduate', ALL), p('families', 'Families', 'people-roof', [A, C]),
-      p('enrolment', 'Enrolment', 'user-plus', [A]), p('student-archive', 'Archive', 'box-archive', [A]), p('promotion', 'Promotion', 'arrow-up-right-dots', [A]) ] },
-    { id: 'academics', title: 'Academics', icon: 'book-open', pages: [
-      p('assessments', 'Assessments', 'clipboard-list', [T]), p('marks-entry', 'Marks entry', 'pen-to-square', [T]),
-      p('marks-database', 'Marks database', 'database', [A, T]), p('class-register', 'Class register', 'table-list', [A, T]),
-      p('annual-register', 'Annual register', 'calendar-days', [A, T]), p('report-cards', 'Report cards', 'file-lines', [A, T]),
-      p('rankings', 'Rankings', 'ranking-star', [A]), p('statistics', 'Statistics', 'chart-column', [A]),
-      p('transcripts', 'Transcripts', 'scroll', [A]), p('second-sitting', 'Second sitting', 'rotate-right', [A, T]) ] },
-    { id: 'attendance', title: 'Attendance', icon: 'clipboard-user', pages: [
-      p('attendance-entry', 'Record attendance', 'user-check', [T]), p('attendance-reports', 'Attendance reports', 'chart-line', [A, T]) ] },
-    { id: 'teaching', title: 'Teaching', icon: 'chalkboard-user', pages: [
-      p('teachers', 'Teachers', 'person-chalkboard', [A]), p('teacher-assignments', 'Assignments', 'diagram-project', [A]), p('timetable', 'Timetable', 'clock', [A, T]) ] },
-    { id: 'finance', title: 'Finance', icon: 'coins', pages: [
-      p('finance-dashboard', 'Finance dashboard', 'chart-pie', [A, C], 'ready'), p('record-payment', 'Record payment', 'hand-holding-dollar', [C]), p('receipts', 'Receipts', 'receipt', [A, C]),
-      p('fee-structure', 'Fees', 'tags', [A, C]), p('fee-waivers', 'Waivers', 'ban', [A, C]), p('payment-reversals', 'Reversals', 'rotate-left', [A, C]),
-      p('balances', 'Balances', 'scale-balanced', [A, C]), p('statements', 'Statements', 'file-invoice', [A, C]), p('finance-audit', 'Finance audit', 'magnifying-glass-dollar', [A]) ] },
-    { id: 'holidays', title: 'Holidays', icon: 'umbrella-beach', pages: [
-      p('holidays-enrolment', 'Enrolment', 'user-plus', [A]), p('holidays-marks', 'Marks', 'pen-to-square', [A, T]), p('holidays-reports', 'Reports', 'file-lines', [A, T]) ] },
-    { id: 'communication', title: 'Communication', icon: 'bullhorn', pages: [
-      p('announcements', 'Announcements', 'bullhorn', ALL), p('reminders', 'Reminders', 'bell-concierge', [A, C]), p('notifications', 'Notifications', 'bell', ALL) ] },
-    { id: 'data', title: 'Data', icon: 'server', pages: [
-      p('bulk-import', 'Import', 'file-import', []), p('bulk-export', 'Export', 'file-export', []), p('backup', 'Backup & restore', 'cloud-arrow-up', []) ] },
-    { id: 'settings', title: 'Settings', icon: 'gear', pages: [
-      p('years-terms', 'Years & terms', 'calendar-check', [], 'draft'), p('classes-subjects', 'Classes & subjects', 'layer-group', [], 'draft'),
-      p('users-roles', 'Users & roles', 'user-shield', [], 'draft'), p('interface-control', 'Interface control', 'sliders', []), p('system-logs', 'System logs', 'heart-pulse', []) ] },
-    { id: 'help', title: 'Help', icon: 'circle-question', pages: [ p('help-center', 'Help centre', 'life-ring', ALL) ] }
-  ];
+  const PAGES = {
+    // overview
+    'dashboard': ['Dashboard', 'house', 'ready'], 'approvals': ['Approvals', 'circle-check', 'draft'], 'finance-dashboard': ['Finance dashboard', 'chart-pie', 'ready'],
+    // learners
+    'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof'], 'enrolment': ['Enrolment', 'user-plus'],
+    'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots'],
+    // marks and reports
+    'assessments': ['Assessments', 'clipboard-list'], 'marks-entry': ['Marks entry', 'pen-to-square'], 'marks-database': ['Marks database', 'database'],
+    'class-register': ['Class register', 'table-list'], 'annual-register': ['Annual register', 'calendar-days'], 'report-cards': ['Report cards', 'file-lines'],
+    'rankings': ['Rankings', 'ranking-star'], 'statistics': ['Statistics', 'chart-column'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
+    // attendance
+    'attendance-entry': ['Record attendance', 'user-check'], 'attendance-reports': ['Attendance reports', 'chart-line'],
+    // teaching
+    'teachers': ['Teachers', 'person-chalkboard'], 'teacher-assignments': ['Assignments', 'diagram-project'], 'timetable': ['Timetable', 'clock'],
+    // finance
+    'record-payment': ['Record payment', 'hand-holding-dollar'], 'receipts': ['Receipts', 'receipt'], 'fee-structure': ['Fees', 'tags'], 'fee-waivers': ['Waivers', 'ban'],
+    'payment-reversals': ['Reversals', 'rotate-left'], 'balances': ['Balances', 'scale-balanced'], 'statements': ['Statements', 'file-invoice'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar'],
+    // holidays
+    'holidays-enrolment': ['Enrolment', 'user-plus'], 'holidays-marks': ['Marks', 'pen-to-square'], 'holidays-reports': ['Reports', 'file-lines'],
+    // communication
+    'announcements': ['Announcements', 'bullhorn'], 'reminders': ['Reminders', 'bell-concierge'], 'notifications': ['Notifications', 'bell'],
+    // records and system
+    'audit-log': ['Audit log', 'clock-rotate-left'], 'bulk-import': ['Import', 'file-import'], 'bulk-export': ['Export', 'file-export'], 'backup': ['Backup & restore', 'cloud-arrow-up'],
+    'years-terms': ['Years & terms', 'calendar-check', 'draft'], 'classes-subjects': ['Classes & subjects', 'layer-group', 'draft'], 'users-roles': ['Users & roles', 'user-shield', 'draft'],
+    'interface-control': ['Interface control', 'sliders'], 'system-logs': ['System logs', 'heart-pulse'], 'help-center': ['Help centre', 'life-ring']
+  };
+
+  // g(id, title, icon, [page ids]). The group id is shared between roles so the sidebar remembers which groups were open.
+  const g = (id, title, icon, pages) => ({ id, title, icon, pages });
+
+  const LAYOUT = {
+    // Everything, including settings and data tools.
+    [S]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard', 'approvals']),
+      g('people', 'People', 'users', ['students', 'families', 'enrolment', 'student-archive', 'promotion']),
+      g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
+      g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
+      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
+      g('data', 'Data', 'server', ['bulk-import', 'bulk-export', 'backup']),
+      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'interface-control', 'system-logs']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ],
+    // The supervisor: reviews and oversees, never enters marks or takes registers.
+    [A]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard']),
+      g('people', 'Learners', 'users', ['students', 'families', 'enrolment', 'student-archive', 'promotion']),
+      g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
+      g('finance', 'Finance', 'coins', ['finance-dashboard', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
+      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
+      g('records', 'Records', 'folder-open', ['audit-log']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ],
+    // Her own classes and subjects only.
+    [T]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard']),
+      g('people', 'My classes', 'chalkboard', ['students', 'timetable']),
+      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'report-cards', 'second-sitting']),
+      g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
+      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-marks', 'holidays-reports']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'notifications']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ],
+    // The finance office: money, fees and the guardians to contact.
+    [C]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard', 'finance-dashboard']),
+      g('finance', 'Payments', 'hand-holding-dollar', ['record-payment', 'receipts', 'payment-reversals']),
+      g('fees', 'Fees & balances', 'scale-balanced', ['fee-structure', 'fee-waivers', 'balances', 'statements']),
+      g('people', 'Learners', 'users', ['students', 'families']),
+      g('communication', 'Communication', 'bullhorn', ['reminders', 'announcements', 'notifications']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ]
+  };
+
+  // who may open each page = every role whose layout contains it
+  const roleOf = {};
+  for (const role of [A, T, C]) for (const grp of LAYOUT[role]) for (const id of grp.pages) (roleOf[id] = roleOf[id] || []).push(role);
+  const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [] }; };
+
+  // Layout for a role as groups of page objects.
+  const menuFor = role => (LAYOUT[role] || LAYOUT[S]).map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));
+  const groups = menuFor(S);
 
   ELF.registry = {
     groups,
-    all: () => groups.flatMap(g => g.pages.map(pg => ({ ...pg, group: g }))),
-    find: id => { for (const g of groups) { const pg = g.pages.find(x => x.id === id); if (pg) return { ...pg, group: g }; } return null; }
+    menuFor,
+    all: () => groups.flatMap(grp => grp.pages),
+    // finds a page inside the menu this person is looking at, so the breadcrumb matches the sidebar
+    find: id => {
+      const now = (ELF.shell && ELF.shell.menuRole && ELF.shell.menuRole()) || (ELF.state && ELF.state.user && ELF.state.user.role) || S;
+      for (const list of [menuFor(now), groups]) for (const grp of list) { const pg = grp.pages.find(x => x.id === id); if (pg) return pg; }
+      return PAGES[id] ? { ...page(id), group: null } : null;
+    }
   };
 })();

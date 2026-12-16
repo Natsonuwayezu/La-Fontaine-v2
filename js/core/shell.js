@@ -9,6 +9,17 @@
   const openSet = () => { try { return new Set(JSON.parse(ELF.store.pref.get('navopen', '[]'))); } catch { return new Set(); } };
   const saveOpen = s => ELF.store.pref.set('navopen', JSON.stringify([...s]));
 
+  // The super administrator can look at any role's menu ("View menu as"), to design pages for that person. Only the sidebar changes, never what the database allows.
+  const PREVIEW = ['admin', 'teacher', 'accountant'];
+  Sh.menuRole = () => {
+    const role = ELF.state.user && ELF.state.user.role;
+    if (role !== 'super_admin') return role;
+    let v = null; try { v = sessionStorage.getItem('elf.menuas'); } catch {}
+    return PREVIEW.includes(v) ? v : 'super_admin';
+  };
+  Sh.previewing = () => Sh.menuRole() !== (ELF.state.user && ELF.state.user.role);
+  Sh.setMenuAs = role => { try { role && role !== 'super_admin' ? sessionStorage.setItem('elf.menuas', role) : sessionStorage.removeItem('elf.menuas'); } catch {} Sh.refreshNav(); };
+
   function visiblePages(g){
     const sup = ELF.perm.isSuper();
     return g.pages.filter(pg => pg.status === 'ready' ? ELF.perm.canSee(pg) : sup);
@@ -16,7 +27,7 @@
 
   function buildNav(){
     const open = openSet(); const nav = el('nav', { class: 'side__nav', 'aria-label': 'Main menu' });
-    for (const g of ELF.registry.groups) {
+    for (const g of ELF.registry.menuFor(Sh.menuRole())) {
       const pages = visiblePages(g); if (!pages.length) continue;
       const single = g.id === 'overview';
       const grp = el('div', { class: 'nav-group' + (open.has(g.id) || single ? ' is-open' : ''), 'data-group': g.id });
@@ -33,6 +44,15 @@
     }
     return nav;
   }
+
+  Sh.refreshNav = function(){
+    const old = $('.side__nav'); if (!old) return;
+    old.replaceWith(buildNav());
+    const chip = $('.side__preview'); if (chip) chip.remove();
+    if (Sh.previewing()) $('.side__brand').insertAdjacentElement('afterend', el('div', { class: 'side__preview' }, icon('eye'),
+      el('span', {}, 'Viewing the ', el('b', {}, roleLabel(Sh.menuRole())), ' menu'), el('button', { type: 'button', onclick: () => Sh.setMenuAs('super_admin') }, 'Exit')));
+    const cur = (location.hash || '').replace(/^#\//, '').split(/[/?]/)[0]; if (cur) Sh.setActive(cur);
+  };
 
   function closeDrawer(){ $('.app') && $('.app').classList.remove('app--nav-open'); }
 
@@ -53,6 +73,9 @@
         el('div', { class: 'menu__head' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role) + (u.username ? ' · ' + u.username : ''))),
         el('button', { onclick: () => { closeMenu(); Sh.changePassword(); } }, icon('key'), 'Change password'),
         u.role === 'super_admin' ? el('button', { onclick: () => { closeMenu(); ELF.devices.open(u.id, u.name, true); } }, icon('fingerprint'), 'My devices') : null,
+        u.role === 'super_admin' ? el('div', { class: 'menu__sect' }, el('small', {}, 'View menu as'),
+          ...[['admin', 'user-tie'], ['teacher', 'chalkboard-user'], ['accountant', 'coins']].map(([r, ic]) => el('button', { class: Sh.menuRole() === r ? 'is-on' : '', onclick: () => { closeMenu(); Sh.setMenuAs(r); } }, icon(ic), roleLabel(r))),
+          Sh.previewing() ? el('button', { onclick: () => { closeMenu(); Sh.setMenuAs('super_admin'); } }, icon('rotate-left'), 'My own menu') : null) : null,
         el('button', { onclick: () => { Sh.setTheme(Sh.theme() === 'dark' ? 'light' : 'dark'); closeMenu(); } }, icon('circle-half-stroke'), 'Switch theme'),
         el('button', { class: 'danger', onclick: () => { closeMenu(); ELF.auth.logout(); } }, icon('right-from-bracket'), 'Sign out'));
       document.body.appendChild(m);
@@ -73,6 +96,7 @@
 
     const app = el('div', { class: 'app' }, side, top, el('main', { class: 'app__main', id: 'page-root' }), el('div', { class: 'app__scrim', onclick: closeDrawer }));
     $('#app').replaceChildren(app);
+    if (Sh.previewing()) Sh.refreshNav();
     Sh.startIdle();
   };
 

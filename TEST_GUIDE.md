@@ -157,3 +157,15 @@ Run on the clone, in this order: `012_people.sql`, then look at the empty page, 
 6. **Super admin only:** Remove (for a record made by mistake). It hides the learner and is written to the audit log.
 
 Not done yet: Families page, import from file, photo, and the dashboards still count learners from the old tables until we switch them over.
+
+
+## Stage 5a — Teachers and Assignments (admin and super admin)
+
+Run on the clone: `014_teaching.sql` (after 012). Read its report at the end: "old assignments / copied" must be equal (156 / 156 on your data).
+
+1. **Teaching → Assignments:** one card per class. The top row is the class teacher. Under it every subject of that level, with its teachers as chips. Pick a name in the box to add a teacher, press the x to remove one. Every change saves at once.
+2. **Gaps:** the page counts classes without a class teacher and subjects without a teacher. "Only subjects without a teacher" shows just those.
+3. **New year:** pick the year, then "Copy from <previous year>" adds last year's teachers to the same subjects and classes. Class teachers are not copied.
+4. **Teaching → Teachers:** one card per teacher, with phone, email, roles, last sign-in and what they teach. Accounts are still made in Users & roles.
+5. **Teacher access:** what a teacher sees on Students (and later on marks) now follows these assignments plus the class she is class teacher of. After 014, the old assignment table is no longer used for that.
+6. A closed year cannot be changed. The accountant and teachers get "not allowed".

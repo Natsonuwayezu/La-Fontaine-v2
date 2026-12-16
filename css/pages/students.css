@@ -36,8 +36,26 @@
 .stu-sec h4{margin:0;font-size:.92rem}
 @media (max-width:900px){.stu-filters{grid-template-columns:1fr 1fr}.stu-search{grid-column:1/-1}}
 @media (max-width:560px){
-  .stu-filters{grid-template-columns:1fr}
+  .stu-filters{grid-template-columns:1fr 1fr}
   .stu-head{flex-wrap:wrap}.stu-head .badge{margin-left:0}
   .table-wrap{overflow-x:auto}
   .stu-split{margin-left:0;width:100%}
+}
+
+/* phones: each learner becomes a card instead of a wide table */
+@media (max-width:640px){
+  .table--cards thead{display:none}
+  .table--cards,.table--cards tbody{display:block;width:100%}
+  .table--cards tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 12px;padding:14px 4px;border-bottom:1px solid var(--border);align-items:start}
+  .table--cards td{display:block;padding:0!important;border:0!important;background:none!important;text-align:left!important;min-width:0}
+  .table--cards td::before{content:attr(data-label);display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint,#8a93a6);margin-bottom:1px}
+  .table--cards td[data-k=who],.table--cards td[data-k=status]{grid-row:1}
+  .table--cards td[data-k=who]{grid-column:1/3}
+  .table--cards td[data-k=status]{grid-column:3;justify-self:end}
+  .table--cards td[data-k=who]::before,.table--cards td[data-k=status]::before{display:none}
+  .table--cards td[data-k=class]{grid-column:1;grid-row:2}
+  .table--cards td[data-k=gender]{grid-column:2;grid-row:2}
+  .table--cards td[data-k=age]{grid-column:3;grid-row:2}
+  .table--cards td[data-k=guardian]{grid-column:1/-1;grid-row:3}
+  .table--click tbody tr:active{background:var(--accent-soft)}
 }

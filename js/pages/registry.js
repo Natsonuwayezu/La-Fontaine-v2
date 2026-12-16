@@ -20,7 +20,7 @@
     // attendance
     'attendance-entry': ['Record attendance', 'user-check'], 'attendance-reports': ['Attendance reports', 'chart-line'],
     // teaching
-    'teachers': ['Teachers', 'person-chalkboard'], 'teacher-assignments': ['Assignments', 'diagram-project'], 'timetable': ['Timetable', 'clock'],
+    'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock'],
     // finance
     'record-payment': ['Record payment', 'hand-holding-dollar'], 'receipts': ['Receipts', 'receipt'], 'fee-structure': ['Fees', 'tags'], 'fee-waivers': ['Waivers', 'ban'],
     'payment-reversals': ['Reversals', 'rotate-left'], 'balances': ['Balances', 'scale-balanced'], 'statements': ['Statements', 'file-invoice'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar'],
@@ -41,7 +41,7 @@
     // Everything, including settings and data tools.
     [S]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard', 'approvals']),
-      g('people', 'People', 'users', ['students', 'families', 'enrolment', 'student-archive', 'promotion']),
+      g('people', 'People', 'users', ['students', 'families', 'promotion']),
       g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
@@ -55,7 +55,7 @@
     // The supervisor: reviews and oversees, never enters marks or takes registers.
     [A]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
-      g('people', 'Learners', 'users', ['students', 'families', 'enrolment', 'student-archive', 'promotion']),
+      g('people', 'Learners', 'users', ['students', 'families', 'promotion']),
       g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
@@ -69,7 +69,7 @@
     [T]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
       g('people', 'My classes', 'chalkboard', ['students', 'timetable']),
-      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'report-cards', 'second-sitting']),
+      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'notifications']),
@@ -89,7 +89,9 @@
   // who may open each page = every role whose layout contains it
   const roleOf = {};
   for (const role of [A, T, C]) for (const grp of LAYOUT[role]) for (const id of grp.pages) (roleOf[id] = roleOf[id] || []).push(role);
-  const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [] }; };
+  // Pages a teacher sees only when she is the class teacher of a class this year (her own class only).
+  const CLASS_TEACHER_ONLY = ['class-register', 'annual-register'];
+  const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [], classTeacherOnly: CLASS_TEACHER_ONLY.includes(id) }; };
 
   // Layout for a role as groups of page objects.
   const menuFor = role => (LAYOUT[role] || LAYOUT[S]).map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));

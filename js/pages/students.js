@@ -74,15 +74,15 @@
     }
     const full = opt.view === 'full', fin = opt.view === 'finance';
     const th = (t, cls) => el('th', { class: cls || '' }, t);
-    const table = el('table', { class: 'table table--click' },
+    const table = el('table', { class: 'table table--click table--cards' },
       el('thead', {}, el('tr', {}, th('Learner'), th('Class'), fin ? null : th('Gender'), fin ? null : th('Age', 'num'), th('Parent / guardian'), th('Status'))),
       el('tbody', {}, rows.map(r => el('tr', { tabindex: 0, onclick: () => profile(r.id), onkeydown: e => { if (e.key === 'Enter') profile(r.id); } },
-        el('td', {}, el('div', { class: 'stu-id' }, el('span', { class: 'avatar avatar--sm' }, initials(r.name)), el('div', {}, el('b', {}, r.name), el('div', { class: 'faint small' }, r.code)))),
-        el('td', {}, dash(r.class_name)),
-        fin ? null : el('td', {}, gLabel(r.gender)),
-        fin ? null : el('td', { class: 'num' }, r.age == null ? '—' : String(r.age)),
-        el('td', {}, el('div', {}, dash(r.guardian_name)), el('div', { class: 'small' }, phoneLink(r.guardian_phone))),
-        el('td', {}, ui.badge(r.status, KIND[r.status]))))));
+        el('td', { 'data-k': 'who' }, el('div', { class: 'stu-id' }, el('span', { class: 'avatar avatar--sm' }, initials(r.name)), el('div', {}, el('b', {}, r.name), el('div', { class: 'faint small' }, r.code)))),
+        el('td', { 'data-k': 'class', 'data-label': 'Class' }, dash(r.class_name)),
+        fin ? null : el('td', { 'data-k': 'gender', 'data-label': 'Gender' }, gLabel(r.gender)),
+        fin ? null : el('td', { class: 'num', 'data-k': 'age', 'data-label': 'Age' }, r.age == null ? '—' : String(r.age)),
+        el('td', { 'data-k': 'guardian', 'data-label': 'Parent' }, el('div', {}, dash(r.guardian_name)), el('div', { class: 'small' }, phoneLink(r.guardian_phone))),
+        el('td', { 'data-k': 'status' }, ui.badge(r.status, KIND[r.status]))))));
     const total = res.total || 0, from = F.page * SIZE + 1, to = Math.min(total, (F.page + 1) * SIZE);
     const pager = el('div', { class: 'stu-pager' }, el('span', { class: 'faint small' }, total ? `Showing ${from}–${to} of ${total}` : ''),
       el('div', { class: 'row' },
@@ -176,7 +176,7 @@
     const gender = fld('gender', 'Gender', { type: 'select', options: [{ value: '', label: 'Choose…' }, { value: 'F', label: 'Girl' }, { value: 'M', label: 'Boy' }] });
     const dob = fld('date_of_birth', 'Date of birth', { type: 'date' });
     const birthplace = fld('birthplace', 'Birthplace'), nat = fld('nationality', 'Nationality', { placeholder: 'Rwandan' });
-    const sdms = fld('sdms_code', 'SDMS code', { hint: 'Government learner number.' }), ins = fld('medical_insurance', 'Medical insurance', { placeholder: 'e.g. Mutuelle' });
+    const sdms = fld('sdms_code', 'SDMS code', { hint: 'Government learner number (12 digits).' }), ins = fld('medical_insurance', 'Medical insurance', { placeholder: 'e.g. Mutuelle' });
     const prev = fld('previous_school', 'Previous school');
     const cls = ui.field({ label: 'Class in ' + (opt.year ? opt.year.name : 'this year'), type: 'select', value: s.class_id || '', options: [{ value: '', label: yearLocked() ? 'Year is closed' : 'Choose…' }, ...(opt.classes || []).map(c => ({ value: c.id, label: c.name }))], disabled: yearLocked() });
     const enr = fld('enrollment_date', 'Joined the school', { type: 'date' });
@@ -230,10 +230,10 @@
     const sec = (t, ...c) => el('section', { class: 'stu-sec' }, el('h4', {}, t), ...c);
     const body = el('div', { class: 'stack' },
       d ? null : linkBox,
-      sec('Learner', el('div', { class: 'grid grid--2' }, first.wrap, last.wrap, gender.wrap, dob.wrap, birthplace.wrap, nat.wrap, cls.wrap, enr.wrap)),
+      sec('Learner', el('div', { class: 'grid grid--2' }, first.wrap, last.wrap, gender.wrap, dob.wrap, birthplace.wrap, nat.wrap, sdms.wrap, ins.wrap, cls.wrap, enr.wrap)),
       sec('Parents and guardians', gBox),
       sec('Address', el('div', { class: 'grid grid--2' }, prov.wrap, dist.wrap, sect.wrap, cell.wrap, vill.wrap, addr.wrap)),
-      sec('School records', el('div', { class: 'grid grid--2' }, sdms.wrap, ins.wrap, prev.wrap), notes.wrap));
+      sec('School records', el('div', { class: 'grid grid--2' }, prev.wrap), notes.wrap));
 
     async function save(btn, force){
       guards.forEach(g => g._sync && g._sync());

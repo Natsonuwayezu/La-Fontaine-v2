@@ -7,13 +7,13 @@ One menu design per role. Pages are listed once in `js/pages/registry.js`; each 
 Pages marked * are built. Every other page is planned: the super administrator sees it dimmed with "soon"; the role itself does not see it until it is built.
 
 ## Super administrator (11 groups)
-Overview: Dashboard*, Approvals* · People: Students, Families, Enrolment, Archive, Promotion · Academics: Assessments, Marks entry, Marks database, Class register, Annual register, Report cards, Rankings, Statistics, Transcripts, Second sitting · Attendance: Record, Reports · Teaching: Teachers, Assignments, Timetable · Finance: Finance dashboard*, Record payment, Receipts, Fees, Waivers, Reversals, Balances, Statements, Finance audit · Holidays: Enrolment, Marks, Reports · Communication: Announcements, Reminders, Notifications · Data: Import, Export, Backup & restore · Settings: Years & terms*, Classes & subjects*, Users & roles*, Interface control, System logs · Help.
+Overview: Dashboard*, Approvals* · People: Students, Families, Promotion · Academics: Assessments, Marks entry, Marks database, Class register, Annual register, Report cards, Rankings, Statistics, Transcripts, Second sitting · Attendance: Record, Reports · Teaching: Teachers, Assignments, Timetable · Finance: Finance dashboard*, Record payment, Receipts, Fees, Waivers, Reversals, Balances, Statements, Finance audit · Holidays: Enrolment, Marks, Reports · Communication: Announcements, Reminders, Notifications · Data: Import, Export, Backup & restore · Settings: Years & terms*, Classes & subjects*, Users & roles*, Interface control, System logs · Help.
 
 ## Administrator: the supervisor (10 groups)
 Reviews and oversees. Never enters marks or takes registers.
 ```
 Overview        Dashboard*
-Learners        Students · Families · Enrolment · Archive · Promotion (prepares; super admin confirms)
+Learners        Students · Families · Promotion (prepares; super admin confirms)
 Academics       Marks database · Class register · Annual register · Report cards · Rankings · Statistics · Transcripts · Second sitting
 Attendance      Attendance reports
 Teaching        Teachers · Assignments · Timetable
@@ -30,7 +30,7 @@ Her own classes and subjects only.
 ```
 Overview           Dashboard*
 My classes         Students (her classes) · Timetable (hers)
-Marks & reports    Assessments · Marks entry · Marks database (hers) · Class register · Annual register · Report cards (class teacher) · Second sitting
+Marks & reports    Assessments · Marks entry · Marks database (hers) · Class register (class teacher only) · Annual register (class teacher only) · Second sitting
 Attendance         Record attendance (class teacher) · Attendance reports
 Holidays           Marks · Reports
 Communication      Announcements · Notifications
@@ -55,7 +55,7 @@ Pages are built once and adapt to who opens them:
 | --- | --- | --- | --- |
 | Students | all learners, full record | only her classes | name, code, class, guardian name and phone |
 | Class register | any class, read only | her classes | not in the menu |
-| Report cards | any class, print | her class (class teacher) | not in the menu |
+| Report cards | any class, print | not in the menu | not in the menu |
 | Timetable | whole school | only her lessons | not in the menu |
 | Attendance reports | whole school | her classes | not in the menu |
 | Fees | approves | not in the menu | proposes |
@@ -65,3 +65,9 @@ Pages are built once and adapt to who opens them:
 - The Audit log is new, for the administrator.
 - Each role has its own group names and order (for example "My classes" and "Marks & reports" for teachers, "Payments" and "Fees & balances" for the accountant).
 - Teachers and accountants no longer share one list of Students and Families with everyone; the page itself limits what each role sees.
+
+
+## Changes, 15 December
+- **Teacher:** Report cards removed. Class register and Annual register show only for a teacher who is the class teacher of a class in the active year, and only for that class.
+- **Enrolment and Archive:** removed from the menus. "Add student" on the Students page is the enrolment, and the Transferred / Inactive chips are the archive. The pages stay in the registry, so they can come back.
+- **Holidays → Reports (teacher):** left as it was. Tell me if it is a report card and should go too.

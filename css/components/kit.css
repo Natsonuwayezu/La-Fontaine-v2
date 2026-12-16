@@ -1,0 +1,12 @@
+/* Small pieces shared by several pages: filter chips, search box, label/value pairs. */
+.stu-chips .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.86rem;cursor:pointer}
+.stu-chips .chip:hover{border-color:var(--blue-400)}
+.stu-chips .chip.is-on{background:var(--accent-soft);border-color:var(--blue-500);color:var(--blue-600,var(--blue-500));font-weight:600}
+.stu-chips .chip__n{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--surface-2,rgba(120,130,160,.14));font-size:.76rem;text-align:center}
+.stu-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stu-search{position:relative;display:flex;align-items:center}
+.stu-search i{position:absolute;left:12px;color:var(--text-faint,#8a93a6);pointer-events:none}
+.stu-search .input{padding-left:36px;width:100%}
+.kvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px}
+.kv__k{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint,#8a93a6);margin-bottom:2px}
+.kv__v{font-weight:500;overflow-wrap:anywhere}

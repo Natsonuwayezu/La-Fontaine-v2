@@ -1,0 +1,33 @@
+/* Whole-class tables (Marks database, Class register, and later Rankings and Statistics).
+   The learner's name column stays fixed while the rest scrolls sideways, on phones too. */
+.md-filters,.cr-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.md-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.md-stats div{background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.md-stats b{font-size:1.35rem;line-height:1.1}
+.md-stats span{font-size:.78rem;color:var(--text-faint,#8a93a6);text-transform:uppercase;letter-spacing:.04em}
+.md-wrap{overflow:auto;max-width:100%;max-height:74vh;padding:0;-webkit-overflow-scrolling:touch}
+.md-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:.92rem}
+.md-table th,.md-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;background:var(--surface,#fff)}
+.md-table thead th{position:sticky;top:0;z-index:2;font-weight:600;vertical-align:bottom;min-width:84px}
+.md-table .md-sticky{position:sticky;left:0;z-index:1;text-align:left;min-width:170px;max-width:220px;border-right:1px solid var(--border)}
+.md-table thead .md-sticky{z-index:3}
+.md-name{display:grid;gap:1px}
+.md-name b{font-weight:600;line-height:1.25}
+.md-h{display:grid;gap:3px;justify-items:center;position:relative}
+.md-h b{font-size:.88rem;line-height:1.2}
+.md-col b{display:block;font-size:.88rem;line-height:1.2}
+.md-foot td{background:var(--surface-2,rgba(120,130,160,.1));font-weight:600}
+.md-foot td span{display:block;font-weight:400}
+.md-table tr.is-off .md-name b{color:var(--text-faint,#8a93a6)}
+.md-note{margin:10px 2px}
+.md-avg{font-weight:700}
+.md-avg.is-low{color:#dc2626}
+@media (max-width:760px){
+  .md-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md-filters,.cr-filters{grid-template-columns:1fr}
+  .md-wrap{max-height:70vh;margin:0 -4px;border-radius:12px}
+  .md-table{font-size:.86rem}
+  .md-table th,.md-table td{padding:7px 8px}
+  .md-table .md-sticky{min-width:118px;max-width:132px;box-shadow:2px 0 4px -2px rgba(0,0,0,.18)}
+  .md-name b{font-size:.84rem}
+}

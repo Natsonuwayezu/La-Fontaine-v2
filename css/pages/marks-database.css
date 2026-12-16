@@ -1,0 +1,12 @@
+/* Marks database (the table itself comes from components/gridkit.css) */
+.md-lock{position:absolute;top:-2px;right:-2px;color:#b45309;font-size:.75rem}
+.md-cell{min-width:54px;padding:6px 10px;border:1px solid transparent;border-radius:10px;background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.md-cell:hover{background:var(--accent-soft);border-color:var(--blue-400)}
+.md-cell:focus-visible{outline:2px solid var(--blue-500);outline-offset:1px}
+.md-cell.is-low{color:#dc2626}
+.md-cell.is-none{color:var(--text-faint,#8a93a6);font-weight:400}
+.md-cell.is-off{color:var(--text-faint,#8a93a6);font-weight:500;font-size:.82rem}
+.md-cell.is-wait{border-color:#d97706;background:rgba(217,119,6,.1)}
+.md-cell i{font-size:.7rem;color:#b45309}
+.md-who{display:grid;gap:2px}
+@media (max-width:760px){.md-cell{min-width:44px;padding:5px 6px}}

@@ -169,3 +169,74 @@ Run on the clone: `014_teaching.sql` (after 012). Read its report at the end: "o
 4. **Teaching → Teachers:** one card per teacher, with phone, email, roles, last sign-in and what they teach. Accounts are still made in Users & roles.
 5. **Teacher access:** what a teacher sees on Students (and later on marks) now follows these assignments plus the class she is class teacher of. After 014, the old assignment table is no longer used for that.
 6. A closed year cannot be changed. The accountant and teachers get "not allowed".
+
+
+## Stage 5b — Assessments and Marks entry (teacher, super admin)
+
+Run on the clone, in this order: `015_assessments.sql`, then `016_assessments_migrate.sql` (after 014). Read the report at the end of 016:
+- "old assessments / copied" and "old marks / copied" should be close. The lines that follow list what was **not** copied and why: unknown type, mark above the maximum, Welcoming Test in a Nursery class, class not running that year, mark of a learner with no enrolment. Look at each one before going on.
+- The script only reads the old tables and is safe to run twice.
+
+1. **Teacher → Marks & reports → Assessments:** pick a term, class, subject and type. Each card shows how many learners have marks. **New assessment** offers only the classes and subjects assigned to you, and Welcoming Test appears for Primary classes only. After creating, it asks "Enter the marks now?".
+2. **Marks entry:** one assessment at a time, one learner per row. Type the mark, press Enter to go to the next learner, and tap **A** for absent. It saves by itself about a second after you stop typing. A comma works as a decimal mark. A mark above the maximum is refused and the row turns red.
+3. **Lock:** the lock button stops all changes to that assessment. Only the super admin can unlock it. A locked assessment, a closed year or a term not yet started refuses changes; corrections go through Approvals.
+4. **Phone:** the chooser shows your assessments for this term, and the sheet is built for thumbs. The summary bar stays at the bottom.
+5. **Administrator:** has no Assessments or Marks entry in the menu on purpose. Reviewing marks will be done in the Marks database page, which is built next.
+6. **Absent** is stored as a status, not as a zero, and is left out of every average.
+
+
+## Stage 5c — Marks database (teacher, administrator, super administrator)
+
+Run on the clone: `017_marks_database.sql` (after 015). It adds functions only and changes no data.
+
+1. **Marks & reports → Marks database:** choose the term, class and subject. Learners are down the side, assessments across the top, with each learner's average and the class average underneath. On a phone each learner becomes a card.
+2. **Colours:** red = under 50% of that test's own maximum. "Abs" is absent, "Exc" is excused, "–" is no mark yet. Absent and missing marks are never counted as zero. Welcoming Tests are left out of the average.
+3. **Tap a mark:**
+   - **Open assessment, your subject (teacher, super admin):** change it and press **Save**.
+   - **Open assessment, administrator:** a note says to ask the subject teacher.
+   - **Locked assessment, term or year (teacher, administrator):** write why, then **Send for approval**. The mark shows a small clock until the super administrator decides in **Approvals**.
+   - **Locked (super administrator):** **Correct now** needs a written reason, and the old and new values go to the audit log.
+4. **Approvals:** a mark request shows "Mark: learner · assessment (subject, class)" with the old and new value. If the mark changed after the request was made, approval is refused and the request closes as out of date.
+5. A learner who left the class shows "–" and cannot be changed on tests they never took.
+6. **Export** downloads the table as a CSV file that opens in Excel.
+
+
+## Stage 5d — Class register (all four registers in one page)
+
+Run on the clone: `018_register_engine.sql` (after 015 and 017). It adds functions only and changes no data. Upload the other files over the old ones; `index.html` gains one stylesheet line (`gridkit.css`).
+
+The old "Annual register" menu item is gone: **Marks & reports → Class register** now has four buttons — **Welcoming tests, Midterm, End of term, Annual** — then the term, then the class.
+
+1. **Who can open it:** the class teacher sees only her own class; the administrator and super administrator see every class. A teacher who is not a class teacher gets a plain message.
+2. **Midterm / Welcoming tests:** core subjects only, each out of the midterm maximum of that year's report profile. Welcoming tests are for primary classes only (the button is greyed for Nursery). A subject nobody has a mark for is left out.
+3. **End of term:** per subject Test, Exam and Total, then Total, %, Grade and Position. Test = every type except Exam and Final Exam. Welcoming tests are left out. ★ marks a non-core subject whose exam mark was copied into the test column.
+4. **Annual:** each subject by term plus the year, each term's % and position, then the year total, %, grade and position. A term counts only if the learner has marks in it. The annual position is among the learners who sat the last term.
+5. **Positions:** "1st of 10" in English classes, "1er sur 10" in Nursery. Ties share a position.
+6. **Check against the old system:** pick a class you know and compare its totals and positions with the old register and the parent portal. Differences to expect and judge: a subject is now counted out of the parts a learner actually has (test and/or exam) so a missing part is never a zero; and subjects nobody has marks for no longer appear.
+7. **Phone:** the learner column stays fixed while you scroll sideways. The same now applies to the Marks database (it no longer turns into cards).
+
+## Stage 6 — Report cards (administrators)
+
+**Run on the clone:** `sql/021_report_cards.sql` (after 018). It adds two functions and changes no data.
+**Upload:** `js/core/reportcard.js`, `js/pages/report-cards.js`, `js/pages/registry.js`, `css/pages/report-cards.css`, `css/components/reportcard.css`, `css/print/report-term.css`, `css/print/report-annual.css`.
+**Logo:** put your logo at `assets/logo.png`. Until then the card shows the word LOGO in the logo box.
+
+Open **Academics → Report cards** as the administrator or super administrator.
+1. Pick **End of term**, a term and a class. One learner's card shows, scaled to your screen. Use the arrows or the list to move between learners (the list shows each learner's position).
+2. Compare a few numbers with the **Class register** of the same class and period. They come from the same function, so they must match: totals, percentages, grades and positions.
+3. Check **Midterm**, **Welcoming tests** (primary only) and **Annual** the same way. Annual is a landscape card.
+4. A nursery class always prints in French, with "1er sur 10", "2e sur 10", "11e sur 26".
+5. **Print this card** and **Print all N cards** open the browser's print window: one A4 page per learner (annual: landscape). In the print window choose "Save as PDF" to look at it. Turn on "Background graphics" if the colours are missing.
+6. **QR box:** the code opens `<portal address>/?t=<token>`. It is drawn only for learners who have a row in `student_qr_tokens`; the others print an empty box and the page tells you how many. The QR library is loaded from cdnjs, so a computer with no internet prints an empty box and says so.
+7. Printing is recorded in the audit log ("report_cards_printed": who, class, period, number of cards).
+
+Settings used (table `_settings`): `report_headmaster` (else `report_footer_line2`) for the name under the signature, and `portal_url` if the portal address ever changes (default `https://qr-verify.ecoleslafontaine.com`).
+
+Not in this stage: Download PDF (left out on purpose, as on the portal), teacher remarks and conduct, the promotion decision boxes and second-sitting marks on the annual card. The boxes print empty for hand-writing.
+
+## Stage 6b: Download PDF (report cards)
+- Report cards page now has **Download PDF** (this card) and **Download all N (PDF)** next to the print buttons.
+- Each card is drawn exactly as it prints, saved as one A4 page (annual: landscape). File names read like `End of term report - PRIMARY 5 - UWASE BOB.pdf`.
+- Needs internet the first time (the picture tool html2canvas loads from cdnjs). The PDF tool is in `js/vendor/pdf-lib.min.js`, so upload that file too.
+- A whole class of about 45 cards makes a file of roughly 15-25 MB and takes under a minute. Print > Save as PDF stays as the exact vector fallback.
+- Every download is written to the audit log (scope `download-one` or `download-class`).

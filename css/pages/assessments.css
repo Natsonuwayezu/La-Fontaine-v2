@@ -1,0 +1,55 @@
+/* Assessments */
+.as-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.as-card{padding:16px;display:grid;gap:12px;align-content:start}
+.as-card.is-locked{opacity:.85}
+.as-card h3{margin:0 0 2px;font-size:1.02rem}
+.as-card__top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.as-card__badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.as-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem;color:var(--text-soft,var(--text))}
+.as-meta i{margin-right:6px;color:var(--text-faint,#8a93a6)}
+.as-prog{height:8px;border-radius:999px;background:var(--surface-2,rgba(120,130,160,.16));overflow:hidden}
+.as-prog span{display:block;height:100%;width:0;background:var(--blue-500);border-radius:inherit;transition:width .3s}
+.as-prog span.is-done{background:#16a34a}
+.as-card__foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.as-card__foot .ok{color:#15803d;font-weight:600}
+.as-pick{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+.as-pick:hover{border-color:var(--blue-400);background:var(--accent-soft)}
+.as-pick__main{display:grid;gap:2px;min-width:0}
+.as-pick__side{display:flex;align-items:center;gap:10px;color:var(--text-faint,#8a93a6)}
+/* marks entry */
+.mk-nav{justify-content:space-between;margin-bottom:6px}
+.mk-head{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.mk-head h2{margin:0 0 2px}
+.mk-head .as-prog{grid-column:1/-1}
+.mk-max{text-align:right;display:grid}
+.mk-max b{font-size:1.7rem;line-height:1}
+.mk-sheet{padding:6px 4px 4px}
+.mk-legend{padding:8px 14px}
+.mk-row{display:grid;grid-template-columns:auto minmax(0,1fr) 52px 92px 46px;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--border)}
+.mk-row.is-absent{background:rgba(120,130,160,.08)}
+.mk-row.is-bad{background:rgba(220,38,38,.07)}
+.mk-who{display:grid;min-width:0}
+.mk-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-note{color:#b91c1c;font-size:.78rem}
+.mk-pct{text-align:right;font-size:.82rem;color:var(--text-faint,#8a93a6)}
+.mk-input{width:100%;height:46px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:1.2rem;font-weight:600;text-align:center}
+.mk-input:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--accent-soft)}
+.mk-row.is-bad .mk-input{border-color:#dc2626}
+.mk-row.is-dirty .mk-input{border-color:var(--blue-400)}
+.mk-input:disabled{background:transparent;border-style:dashed;opacity:.7}
+.mk-abs{height:46px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-faint,#8a93a6);font:inherit;font-weight:700;cursor:pointer}
+.mk-abs.is-on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.mk-abs:disabled{opacity:.5;cursor:default}
+.mk-bar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-top:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 -6px 20px rgba(15,23,42,.08)}
+.mk-bar__nums{display:grid}
+.mk-state{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--text-faint,#8a93a6)}
+.mk-state.is-ok{color:#15803d}.mk-state.is-bad{color:#b91c1c}.mk-state.is-saving{color:var(--blue-500)}
+@media (max-width:640px){
+  .as-filters{grid-template-columns:1fr 1fr}.as-filters select:first-child{grid-column:1/-1}
+  .as-grid{grid-template-columns:1fr}
+  .mk-row{grid-template-columns:minmax(0,1fr) 84px 44px;grid-template-areas:"who input abs";gap:8px;padding:10px 12px}
+  .mk-row .avatar{display:none}
+  .mk-who{grid-area:who}.mk-input{grid-area:input}.mk-abs{grid-area:abs}.mk-pct{display:none}
+  .mk-bar{border-radius:14px 14px 0 0;margin-left:-4px;margin-right:-4px}
+}

@@ -1,0 +1,17 @@
+/* Class register (the table frame comes from components/gridkit.css) */
+.cr-table thead th{background:var(--surface,#fff)}
+.cr-table .cr-group{background:var(--accent-soft);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;white-space:nowrap}
+.cr-table .cr-sub th{top:38px;font-size:.78rem;font-weight:600;min-width:58px;background:var(--accent-soft)}
+.cr-table .cr-sub th span{display:block;font-weight:400}
+.cr-table .cr-sum{min-width:78px;background:var(--surface-2,rgba(120,130,160,.1))}
+.cr-table .cr-sum span{display:block;font-weight:400}
+.cr-c{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-c b{display:block;font-weight:600}
+.cr-c.is-low{color:#dc2626;font-weight:600}
+.cr-c.is-none{color:var(--text-faint,#8a93a6)}
+.cr-c.cr-tot{font-weight:700;background:var(--surface-2,rgba(120,130,160,.06))}
+.cr-c.cr-sumc{font-weight:600}
+.cr-pos{font-weight:700;min-width:92px}
+.cr-pos.is-top{color:#b45309}
+.cr-name b{white-space:normal}
+@media (max-width:760px){.cr-table .cr-sub th{top:34px}}

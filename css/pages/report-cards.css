@@ -1,0 +1,16 @@
+@import url('../components/reportcard.css');
+/* Report cards page: toolbar and the scaled card. The card itself is styled in css/components/reportcard.css. */
+.rcp-body{display:grid;gap:12px;margin-top:12px}
+.rcp-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.rcp-nav{display:flex;gap:8px;align-items:center;flex:1 1 320px;min-width:0}
+.rcp-pick{flex:1;min-width:0}
+.rcp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rcp-note{font-size:13px;color:var(--text-muted)}
+.rcp-note:empty{display:none}
+.rcp-stage{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;overflow:hidden;min-height:200px}
+.rcp-stage .rc-frame{margin:0 auto;position:relative;overflow:hidden;box-shadow:var(--shadow-2);background:#fff}
+.rcp-stage .rc-sheet{width:max-content}
+@media (max-width:560px){
+  .rcp-actions{width:100%}.rcp-actions .btn{flex:1}
+  .rcp-stage{padding:6px;margin:0 -4px}
+}

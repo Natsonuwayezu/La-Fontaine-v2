@@ -14,8 +14,8 @@
     'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof'], 'enrolment': ['Enrolment', 'user-plus'],
     'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots'],
     // marks and reports
-    'assessments': ['Assessments', 'clipboard-list'], 'marks-entry': ['Marks entry', 'pen-to-square'], 'marks-database': ['Marks database', 'database'],
-    'class-register': ['Class register', 'table-list'], 'annual-register': ['Annual register', 'calendar-days'], 'report-cards': ['Report cards', 'file-lines'],
+    'assessments': ['Assessments', 'clipboard-list', 'ready'], 'marks-entry': ['Marks entry', 'pen-to-square', 'ready'], 'marks-database': ['Marks database', 'database', 'ready'],
+    'class-register': ['Class register', 'table-list', 'ready'], 'report-cards': ['Report cards', 'file-lines', 'ready'],
     'rankings': ['Rankings', 'ranking-star'], 'statistics': ['Statistics', 'chart-column'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
     // attendance
     'attendance-entry': ['Record attendance', 'user-check'], 'attendance-reports': ['Attendance reports', 'chart-line'],
@@ -42,7 +42,7 @@
     [S]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard', 'approvals']),
       g('people', 'People', 'users', ['students', 'families', 'promotion']),
-      g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
@@ -56,7 +56,7 @@
     [A]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
       g('people', 'Learners', 'users', ['students', 'families', 'promotion']),
-      g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'annual-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
@@ -69,7 +69,7 @@
     [T]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
       g('people', 'My classes', 'chalkboard', ['students', 'timetable']),
-      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'annual-register', 'second-sitting']),
+      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'notifications']),
@@ -90,7 +90,7 @@
   const roleOf = {};
   for (const role of [A, T, C]) for (const grp of LAYOUT[role]) for (const id of grp.pages) (roleOf[id] = roleOf[id] || []).push(role);
   // Pages a teacher sees only when she is the class teacher of a class this year (her own class only).
-  const CLASS_TEACHER_ONLY = ['class-register', 'annual-register'];
+  const CLASS_TEACHER_ONLY = ['class-register'];
   const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [], classTeacherOnly: CLASS_TEACHER_ONLY.includes(id) }; };
 
   // Layout for a role as groups of page objects.

@@ -246,3 +246,40 @@ Not in this stage: Download PDF (left out on purpose, as on the portal), teacher
 - Rankings: classes in order, best learner in each class, school top 10, who is under 50%. Statistics: grades, class and subject comparison, pass and fail, term trend, boys and girls, marks entered by teacher, and a list of things worth a look.
 - Filters on both: year, Welcoming tests / Midterm / End of term / Annual, term, and Nursery / Primary / All.
 - `check.html` and `sql/000_check_installed.sql` find missing or old files and missing database objects (see docs/DEPLOY.md).
+
+
+## Stage 8: Attendance
+
+**Run on the clone, in this order:** `sql/023_attendance.sql`, then `sql/024_attendance_migrate.sql` (read its report: old rows and new rows should match, apart from rows it says it could not copy), then `sql/025_dashboards_attendance.sql`. Upload the files in the zip. Dashboard version: **3.8.0-stage8**.
+
+**Record attendance** (class teachers and the super administrator)
+1. Sign in as `teacher1` (class teacher of Primary 5). The menu shows Attendance > Record attendance. `teacher2` is not a class teacher and should not see it.
+2. Everyone starts as present. Tap **A**, **L** or **E** on a learner; a reason box appears. Press **Save register**. The banner then reads "Register taken at ... by ...".
+3. Use the arrows, the date box or the "Recent school days" chips to take a day you missed. A dot shows which days still have no register.
+4. A future day, a day outside a term and a locked or completed term are refused with a clear message. Correcting a locked day goes through Approvals.
+
+**Attendance reports**
+1. As the administrator: the whole school (rate, absences, registers taken today, learners absent the last 3 days), the day-by-day chart and a table of classes. Click a class for every learner, sortable, with the learner names fixed on the left on a phone.
+2. As a class teacher: the same, for her own class only.
+3. Attendance rate = (present + late) / (present + late + absent). Excused days are left out. Green from 90%, amber from 80%, red below.
+
+**Please check:** the old attendance only had Present and Absent, so Late and Excused start from today. If a class shows "Not taken today" on a school day, its register really has not been saved.
+
+
+## Stage 9: Finance, part 1 (Fees and Balances)
+
+**Run first on the clone:** `sql/026_finance.sql`, then `sql/027_finance_migrate.sql`. Read the report 027 prints at the end. It is safe to run twice.
+What to expect on your data: about 74 learners with a "carried over" amount of about 1,685,000 RWF in 2025-2026 (money the old fee lines say was paid but no receipt shows), 143 fee lines marked "needs review", 37 waiver requests, and "learners whose balance differs" must be **0**.
+
+**Fees** (super administrator edits; administrator and accountant only look)
+1. Pick the year. Type a price in a class box and press Enter. The box flashes green when saved. Escape cancels.
+2. **Set all classes** fills one price for every class. **New fee type** adds a row; a type used by fees can be retired, not deleted.
+3. A closed year is read-only.
+
+**Balances** (accountant, administrator, super administrator)
+1. Billed = fees after waivers. Collected = valid receipts. A negative balance is shown as "paid ahead".
+2. Filter by term, class, Owing / Paid ahead / Fully paid / Everyone, search a name or code, sort. Tap a phone number to call the parent.
+3. With a term chosen, "Paid" counts only the money that went to that term's fees.
+4. The flag next to a name means that learner has fee lines the old system marked "not approved".
+
+Record payment and Receipts come next. The administrator will be able to record and print too.

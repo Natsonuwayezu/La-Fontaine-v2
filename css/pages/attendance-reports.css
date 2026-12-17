@@ -1,0 +1,17 @@
+@import url('attendance-entry.css');
+/* Attendance reports */
+.ar-filters{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.ar-grid{margin-top:14px}
+.ar-rate{min-width:180px}
+.ar-table td small{display:block}
+.ar-bad{color:var(--bad);font-weight:700}
+.ar-ok{color:var(--warn);font-weight:700}
+.ar-abs{font-weight:700}
+.ar-flag{margin-left:8px;color:var(--bad)}
+.ar-card{margin-top:14px}
+.ar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ar-toolbar .select{max-width:240px}
+.ar-days{margin-top:14px}
+.ar-days summary{cursor:pointer;font-weight:650;padding:6px 0}
+.ar-learners td.num,.ar-learners th.md-col{text-align:center}
+@media (max-width:640px){.ar-filters>*{flex:1 1 140px}.ar-rate{min-width:140px}}

@@ -1,0 +1,13 @@
+/* Fee structure: a grid of prices. Names stay fixed on the left; prices scroll sideways on a phone. */
+.fs-filters{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.fs-card{margin-top:14px}
+.fs-table td.num,.fs-table th.md-col{text-align:right}
+.fs-name small{display:block;color:var(--text-muted);font-weight:400}
+.fs-name .fs-used{color:var(--accent)}
+.fs-cell{padding:4px 6px}
+.fs-in{width:104px;text-align:right;padding:7px 9px}
+.fs-cell.is-saved .fs-in{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.fs-actions{white-space:nowrap;text-align:right}
+.is-retired .md-name b{color:var(--text-muted)}
+.fs-retired summary{cursor:pointer;padding:12px 16px;font-weight:650}
+@media (max-width:640px){.fs-in{width:92px}.fs-filters>*{flex:1 1 140px}}

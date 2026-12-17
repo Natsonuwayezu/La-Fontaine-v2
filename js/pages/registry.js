@@ -18,12 +18,12 @@
     'class-register': ['Class register', 'table-list', 'ready'], 'report-cards': ['Report cards', 'file-lines', 'ready'],
     'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
     // attendance
-    'attendance-entry': ['Record attendance', 'user-check'], 'attendance-reports': ['Attendance reports', 'chart-line'],
+    'attendance-entry': ['Record attendance', 'user-check', 'ready'], 'attendance-reports': ['Attendance reports', 'chart-line', 'ready'],
     // teaching
     'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock'],
     // finance
-    'record-payment': ['Record payment', 'hand-holding-dollar'], 'receipts': ['Receipts', 'receipt'], 'fee-structure': ['Fees', 'tags'], 'fee-waivers': ['Waivers', 'ban'],
-    'payment-reversals': ['Reversals', 'rotate-left'], 'balances': ['Balances', 'scale-balanced'], 'statements': ['Statements', 'file-invoice'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar'],
+    'record-payment': ['Record payment', 'hand-holding-dollar'], 'receipts': ['Receipts', 'receipt'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban'],
+    'payment-reversals': ['Reversals', 'rotate-left'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar'],
     // holidays
     'holidays-enrolment': ['Enrolment', 'user-plus'], 'holidays-marks': ['Marks', 'pen-to-square'], 'holidays-reports': ['Reports', 'file-lines'],
     // communication
@@ -59,7 +59,7 @@
       g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
-      g('finance', 'Finance', 'coins', ['finance-dashboard', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
+      g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('records', 'Records', 'folder-open', ['audit-log']),
@@ -90,7 +90,7 @@
   const roleOf = {};
   for (const role of [A, T, C]) for (const grp of LAYOUT[role]) for (const id of grp.pages) (roleOf[id] = roleOf[id] || []).push(role);
   // Pages a teacher sees only when she is the class teacher of a class this year (her own class only).
-  const CLASS_TEACHER_ONLY = ['class-register'];
+  const CLASS_TEACHER_ONLY = ['class-register', 'attendance-entry', 'attendance-reports'];
   const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [], classTeacherOnly: CLASS_TEACHER_ONLY.includes(id) }; };
 
   // Layout for a role as groups of page objects.

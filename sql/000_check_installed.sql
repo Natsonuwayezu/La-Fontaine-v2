@@ -124,7 +124,29 @@ with expected(file, name, kind) as (values
   ('021_report_cards.sql','_report_card_extras','function'),
   ('021_report_cards.sql','_report_cards_log','function'),
   ('022_rankings_statistics.sql','_rank_data','function'),
-  ('022_rankings_statistics.sql','_stats_completion','function')
+  ('022_rankings_statistics.sql','_stats_completion','function'),
+  ('023_attendance.sql','_attendance','table'),
+  ('023_attendance.sql','_att_today','function'),
+  ('023_attendance.sql','_att_can_take','function'),
+  ('023_attendance.sql','_att_can_view','function'),
+  ('023_attendance.sql','_att_options','function'),
+  ('023_attendance.sql','_att_sheet','function'),
+  ('023_attendance.sql','_att_save','function'),
+  ('023_attendance.sql','_att_report','function'),
+  ('026_finance.sql','_fee_types','table'),
+  ('026_finance.sql','_fee_prices','table'),
+  ('026_finance.sql','_fees','table'),
+  ('026_finance.sql','_payments','table'),
+  ('026_finance.sql','_payment_allocations','table'),
+  ('026_finance.sql','_payment_reversals','table'),
+  ('026_finance.sql','_fee_requests','table'),
+  ('026_finance.sql','_guard_payment','function'),
+  ('026_finance.sql','_fin_check','function'),
+  ('026_finance.sql','_fee_structure','function'),
+  ('026_finance.sql','_fee_type_save','function'),
+  ('026_finance.sql','_fee_price_save','function'),
+  ('026_finance.sql','_fee_price_fill','function'),
+  ('026_finance.sql','_fin_balances','function')
 )
 select e.file as run_this_file, e.kind, e.name as missing
   from expected e

@@ -89,7 +89,7 @@ Money is stored in whole francs (no cents).
 
 | Action | Accountant | Administrator | Super admin |
 |---|---|---|---|
-| Record a payment, print a receipt | ✔ | view | ✔ |
+| Record a payment, print a receipt | ✔ | ✔ | ✔ |
 | Ask for a waiver or a reversal | ✔ | | ✔ |
 | Approve a waiver or reversal | | | ✔ |
 | Set fee types and prices | | | ✔ |
@@ -104,7 +104,7 @@ Money is stored in whole francs (no cents).
 |---|---|---|---|
 | 1 | **Fee structure** | super admin, accountant (view) | Fee types and the price of each for every class |
 | 2 | **Balances** | accountant, administrator | Who owes what, filter by class and term, sort by amount; phone numbers to call |
-| 3 | **Record payment** and **Receipts** | accountant | Find a learner, enter the amount, choose the fee, save, print the receipt |
+| 3 | **Record payment** and **Receipts** | accountant, administrator | Find a learner, enter the amount, choose the fee, save, print the receipt |
 | 4 | **Statements** | accountant, administrator | One learner: every fee, every payment, the balance. Printable for the parent |
 | 5 | **Fee waivers** and **Payment reversals** | accountant asks, super admin decides | Request, approval and the effect on the balance |
 | 6 | **Finance audit** | administrator | Every change in money, who and when |
@@ -122,7 +122,11 @@ The two dashboards (accountant and finance) get the new figures at the end, the 
 
 ---
 
-## 8. Questions for you
+## 8. Decisions
+
+**All 8 recommendations accepted (17 Dec 2026).** Two changes from the user: there are **three payment methods** (Cash, Mobile Money, Bank Transfer; a reference is required for mobile money and bank, not for cash), and the **administrator can also record payments and print receipts**.
+
+The original questions, for the record:
 
 Each has my recommendation first. Answer by number, even just "all yes".
 

@@ -1,5 +1,5 @@
 {
- "version": "3.7.0-stage7",
+ "version": "3.9.0-stage9",
  "built": "2026-12-17",
  "files": {
   "css/base.css": {
@@ -94,6 +94,18 @@
    "sha256": "db087a7b1c4cd3133d0672b24b9a7f1286d0a9147316a969b1df501ff8a385dc",
    "bytes": 4038
   },
+  "css/pages/attendance-entry.css": {
+   "sha256": "4b6e512273023bbebcfc34b517466110b889fe79280316115e7e3556d3928ac7",
+   "bytes": 3751
+  },
+  "css/pages/attendance-reports.css": {
+   "sha256": "fd82821695002a7a46af0a3d2f6508213cb229007c12aa306fb31827eb821455",
+   "bytes": 779
+  },
+  "css/pages/balances.css": {
+   "sha256": "1c4f9dee9835e541f9b5c825a8054e467122a54e76aa08e1487393b6b76382c7",
+   "bytes": 1001
+  },
   "css/pages/class-register.css": {
    "sha256": "1152055852c2369c23b1ea63e651e89cc0b392c649a86c8f5d7144c1caac9c41",
    "bytes": 1026
@@ -101,6 +113,10 @@
   "css/pages/dashboard.css": {
    "sha256": "3b698aa68a864a0af9d43f21339fef3aead99a95ef857f1ffbb9dfea6deb2de4",
    "bytes": 810
+  },
+  "css/pages/fee-structure.css": {
+   "sha256": "a3b961aeeae40c8d69684e46300afd3a700ab3c6c6f4525edd5ba6b6493cfc12",
+   "bytes": 765
   },
   "css/pages/login.css": {
    "sha256": "b669b673c90b9fe04d1b0ade965d48664ace585bacf2b9304e4839a27d62b77c",
@@ -153,6 +169,10 @@
   "css/tokens.css": {
    "sha256": "dae9c32deb1899029fca4c08249e9a0d9fdb6e48c7cdbab7cf5cb62cbe2dbe38",
    "bytes": 1881
+  },
+  "docs/13_FINANCE_DESIGN.md": {
+   "sha256": "7b3f84edb4f02a99c3b459491d28d8d339e6365e4b7131d2d07362a247647a45",
+   "bytes": 8089
   },
   "index.html": {
    "sha256": "877b734475ff4bfba759fd284066589c5bb14ab412d9009079c77af2f63390d7",
@@ -230,6 +250,18 @@
    "sha256": "f5687de3792b2d581ff64e0a2b42308e1bff7bbfded3ddfe27ab8895c8d4732b",
    "bytes": 11695
   },
+  "js/pages/attendance-entry.js": {
+   "sha256": "8c78f33b9ff99aafea2bfa9b9d2351064df68ae43ca02eebdf1bf2dd399b82d5",
+   "bytes": 10302
+  },
+  "js/pages/attendance-reports.js": {
+   "sha256": "29fe5ea3de954554ea52c3f7d1ba3daee9b0c49e194b4d98641a58110d40ca47",
+   "bytes": 11516
+  },
+  "js/pages/balances.js": {
+   "sha256": "3b7c74fefc1ff4f4add8ce3a4f4822c38c3eca520223e786d78dbc8166f40399",
+   "bytes": 7385
+  },
   "js/pages/class-register.js": {
    "sha256": "acc4777fbf2b0e5f9d84115390ff0541d7e9cb34f0fb775c1d94f76f2521d2ff",
    "bytes": 12243
@@ -254,6 +286,10 @@
    "sha256": "e0e8ff9e43123ce93a4b184c105fe8b24fe12e57932c8849a5b583b96db9f551",
    "bytes": 1053
   },
+  "js/pages/fee-structure.js": {
+   "sha256": "1d7d5d01b847c8a0ae45df6e8e64a80c1add69b95b7f367619f44205d2f07e65",
+   "bytes": 8082
+  },
   "js/pages/finance-dashboard.js": {
    "sha256": "00e3767370959371d9806854b4b788ac289eede185ac7da8b0432668a21b4bd2",
    "bytes": 431
@@ -275,8 +311,8 @@
    "bytes": 4912
   },
   "js/pages/registry.js": {
-   "sha256": "cfacebee83c75fcade88d732472261b37d3e22b1d22acc795dba897619026b13",
-   "bytes": 8601
+   "sha256": "efaf44834c003b668fa80ddb5924c9b54a40939229d5aec927cd1319b8cb1ac6",
+   "bytes": 8697
   },
   "js/pages/report-cards.js": {
    "sha256": "42e79915c7c284b8920cf7be872b998bd284cc2d81c979a66b00eb4fed0cd5fb",
@@ -310,8 +346,16 @@
    "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
    "bytes": 525099
   },
+  "sql/026_finance.sql": {
+   "sha256": "94757fad8eb5f68abbb4318e0418919e052bf8dd4b8de262d09d066ddf87ec97",
+   "bytes": 19531
+  },
+  "sql/027_finance_migrate.sql": {
+   "sha256": "8b3a9942b8b8799ee37c7e67e569c63d8ecf255357629f419ee9592f8fa4ba03",
+   "bytes": 11333
+  },
   "version.js": {
-   "sha256": "0f826d06c9e990bf5e19379b3eb475fd0b507c84ab4a3a73a6147a3e7e5dd465",
+   "sha256": "826444487a511bd41f43f5720118d72ede1371aa9a6b309bb2d2b4fd8dc14c9f",
    "bytes": 178
   }
  }

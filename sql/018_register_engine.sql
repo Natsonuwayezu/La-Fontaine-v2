@@ -3,7 +3,7 @@
 -- Run on the clone AFTER 015. It adds functions only; it changes no data.
 --
 -- The rules (decided earlier, written here once):
---  1. Test column = every assessment type except Exam and Final Exam. Exam column = Exam and Final Exam. Welcoming Tests count in the Test column of term and annual registers (same as the parent portal).
+--  1. Test column = every assessment type except Exam and Final Exam. Exam column = Exam and Final Exam. Welcoming Tests are left out of term and annual registers.
 --  2. A mark = (sum of the learner's scores) / (sum of those assessments' maximums) x the subject's maximum from the YEAR's report profile.
 --  3. Only saved marks count. Absent, excused and missing are never zero. A subject counts out of the maximums of the parts the learner actually has (test and/or exam).
 --  4. Non-core subject with an exam mark but no test mark: the exam is copied into the test column, flagged with a star.
@@ -40,7 +40,7 @@ language sql stable security definer set search_path = public, extensions as $$
   agg as (
     select m.student_id, p.id as pid, case when ty.kind = 'exam' then 'exam' else 'test' end as k, sum(m.score) as raw, sum(a.max_score) as mx
       from _assessments a
-      join _assessment_types ty on ty.id = a.type_id
+      join _assessment_types ty on ty.id = a.type_id and ty.kind <> 'welcoming'
       join prof p on a.subject_id = any (p.source_subject_ids)
       join _marks m on m.assessment_id = a.id and m.status = 'present' and m.score is not null
      where a.year_id = p_year and a.class_id = p_class and a.term_id = p_term

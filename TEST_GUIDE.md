@@ -240,3 +240,9 @@ Not in this stage: Download PDF (left out on purpose, as on the portal), teacher
 - Needs internet the first time (the picture tool html2canvas loads from cdnjs). The PDF tool is in `js/vendor/pdf-lib.min.js`, so upload that file too.
 - A whole class of about 45 cards makes a file of roughly 15-25 MB and takes under a minute. Print > Save as PDF stays as the exact vector fallback.
 - Every download is written to the audit log (scope `download-one` or `download-class`).
+
+## Stage 7: Rankings, Statistics and the file check
+- Run `sql/022_rankings_statistics.sql` (after 018). Then open Academics > Rankings and Academics > Statistics as administrator.
+- Rankings: classes in order, best learner in each class, school top 10, who is under 50%. Statistics: grades, class and subject comparison, pass and fail, term trend, boys and girls, marks entered by teacher, and a list of things worth a look.
+- Filters on both: year, Welcoming tests / Midterm / End of term / Annual, term, and Nursery / Primary / All.
+- `check.html` and `sql/000_check_installed.sql` find missing or old files and missing database objects (see docs/DEPLOY.md).

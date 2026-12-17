@@ -1,0 +1,318 @@
+{
+ "version": "3.7.0-stage7",
+ "built": "2026-12-17",
+ "files": {
+  "css/base.css": {
+   "sha256": "9712ded9b4b8371aa1c9d8ba2247bc5137d2319e9e46e02b345f5ace2b4f0447",
+   "bytes": 1203
+  },
+  "css/components/alerts.css": {
+   "sha256": "374c48822a29132f92c62328a741dd2a50ff2f3c75e51aa65b2fcf77eeb78a62",
+   "bytes": 470
+  },
+  "css/components/badges.css": {
+   "sha256": "b4a59a0fb421f4875ac9a70e120322d2347baef928e1141de9ff26394505cded",
+   "bytes": 935
+  },
+  "css/components/buttons.css": {
+   "sha256": "5132e3207282d8c980b488076465704e7044231b0c01785530ab282ba53d551a",
+   "bytes": 1255
+  },
+  "css/components/cards.css": {
+   "sha256": "269bfa55f28928abadfae1a1b1f3ac95faa6c61de2ceb5d2243fba724df36a08",
+   "bytes": 1313
+  },
+  "css/components/dashkit.css": {
+   "sha256": "5518e8cead5690d9e8355c9f824f4172c5086ea0a0fd731e8be85ec87cb86da1",
+   "bytes": 12936
+  },
+  "css/components/empty-states.css": {
+   "sha256": "db298cb55a4522a33b928f950e88ca813f346d89fc78c02786ad06045c4e4601",
+   "bytes": 365
+  },
+  "css/components/forms.css": {
+   "sha256": "43c29580bf361f9cc353c20b23a7cd3c8ccbacd3749df996664bf617410bbf64",
+   "bytes": 1473
+  },
+  "css/components/gridkit.css": {
+   "sha256": "f0bec1d9b9424a4ff3a4d93c77b562edecf4ce500bcbdea4d69797fbfbcde302",
+   "bytes": 2218
+  },
+  "css/components/kit.css": {
+   "sha256": "fbb6f341c6001324d37e2ca8f96790ffdb377f8e6c6fa3775325ecb6ea964350",
+   "bytes": 1193
+  },
+  "css/components/loaders.css": {
+   "sha256": "e0536bc9bb8238e88ac414c1b6ca02d1d5074250322a6da28bc18105d98352fa",
+   "bytes": 555
+  },
+  "css/components/modals.css": {
+   "sha256": "81e40412f1ae7bd0285147b62b8be2933379035fa8a6d17e6cd74377d4bebedc",
+   "bytes": 1437
+  },
+  "css/components/rankkit.css": {
+   "sha256": "e9bbadf23e17f1b80822ec2b7939272c5c8751da0c341c8603ef61d017918ef0",
+   "bytes": 1968
+  },
+  "css/components/reportcard.css": {
+   "sha256": "d6c608bd2e1251b0e3f79bcc67efea09d484b4f2a2eee42a99f5fbf70930fd5f",
+   "bytes": 50424
+  },
+  "css/components/sidebar.css": {
+   "sha256": "9a5441cd32c53a5f85c34de0ed6fc4b05faa290555684d2e56b6e9d80c232c5e",
+   "bytes": 3755
+  },
+  "css/components/tables.css": {
+   "sha256": "cb6fb057a5f058b04ca6667f03b580dc9d23b8044f850d053b45b347ab38a374",
+   "bytes": 715
+  },
+  "css/components/tabs.css": {
+   "sha256": "2eca5397c21e719e3caab188c239706ac5bad3bac1ec92a17714eda1422485f5",
+   "bytes": 1115
+  },
+  "css/components/toasts.css": {
+   "sha256": "ca45d6207e710e2a74f7ff818caa8b9305071b2ad7eac9d1eb5aa457ed3c379e",
+   "bytes": 882
+  },
+  "css/components/topbar.css": {
+   "sha256": "34e6af900963aa575ada9acb4f85120216435dbe859c31bfc2b1dd6c116e0ec2",
+   "bytes": 2607
+  },
+  "css/components/viz.css": {
+   "sha256": "d29375fb17350b72c3e0f38ca0974efd690245ee0fcf07c5d2237647e1ef135d",
+   "bytes": 5314
+  },
+  "css/layout.css": {
+   "sha256": "da56c3acf513dbb63f30151a35ebc0cf918366982e89ff2975ed6389025ba60e",
+   "bytes": 2228
+  },
+  "css/pages/approvals.css": {
+   "sha256": "71e659b1c3bda0709733db4771df924ff8d7c2387a32e72c045da7e5ea25ca98",
+   "bytes": 189
+  },
+  "css/pages/assessments.css": {
+   "sha256": "db087a7b1c4cd3133d0672b24b9a7f1286d0a9147316a969b1df501ff8a385dc",
+   "bytes": 4038
+  },
+  "css/pages/class-register.css": {
+   "sha256": "1152055852c2369c23b1ea63e651e89cc0b392c649a86c8f5d7144c1caac9c41",
+   "bytes": 1026
+  },
+  "css/pages/dashboard.css": {
+   "sha256": "3b698aa68a864a0af9d43f21339fef3aead99a95ef857f1ffbb9dfea6deb2de4",
+   "bytes": 810
+  },
+  "css/pages/login.css": {
+   "sha256": "b669b673c90b9fe04d1b0ade965d48664ace585bacf2b9304e4839a27d62b77c",
+   "bytes": 8173
+  },
+  "css/pages/marks-database.css": {
+   "sha256": "11553b6cf93a03d17cd08c7b352fd8a6ccbfafdbeb3f4bfca71c130524cdfe04",
+   "bytes": 933
+  },
+  "css/pages/rankings.css": {
+   "sha256": "6b6cd03225db77b8334c774ce1e820a4ee67defe95362ab7ba4caf476e50f922",
+   "bytes": 42
+  },
+  "css/pages/report-cards.css": {
+   "sha256": "f56a44c49cf1cd9a88aa989ad95c99babdce76000fbd224cc5183b94323d3170",
+   "bytes": 959
+  },
+  "css/pages/statistics.css": {
+   "sha256": "6b6cd03225db77b8334c774ce1e820a4ee67defe95362ab7ba4caf476e50f922",
+   "bytes": 42
+  },
+  "css/pages/students.css": {
+   "sha256": "4aa94fb89ef7d70beb94bfe033b4817b4f20bd0d7dc616bc9c2c724a777069b0",
+   "bytes": 4074
+  },
+  "css/pages/teacher-assignments.css": {
+   "sha256": "1fb687882fa1f2eec1f1379365681d2429985044e72ceecd2cfa77a8d2edbba1",
+   "bytes": 1382
+  },
+  "css/pages/teachers.css": {
+   "sha256": "cb54554d0b5d78d0f1acd2c670e641feba45b0e3f0e119947ccc4b065f352fc9",
+   "bytes": 694
+  },
+  "css/pages/users-roles.css": {
+   "sha256": "95d566216d76d5285318b9ebc5f57ebdfbc29d7ba8d47733d9d6d6de074b47fd",
+   "bytes": 361
+  },
+  "css/print/report-annual.css": {
+   "sha256": "2ad330d5312dc540b4781267ae876445dc5d9611c83fc597227fb3ccf2e1eebd",
+   "bytes": 24502
+  },
+  "css/print/report-term.css": {
+   "sha256": "3862ebe1401254eec4b0fb2753ca492d8f5a948c95448c2092e2075cce846438",
+   "bytes": 34046
+  },
+  "css/themes/christmas.css": {
+   "sha256": "f26ddbb7bc0b121cc092d72b06fd528a2efb5795a658384a2fd4eab89d5a8c23",
+   "bytes": 1670
+  },
+  "css/tokens.css": {
+   "sha256": "dae9c32deb1899029fca4c08249e9a0d9fdb6e48c7cdbab7cf5cb62cbe2dbe38",
+   "bytes": 1881
+  },
+  "index.html": {
+   "sha256": "877b734475ff4bfba759fd284066589c5bb14ab412d9009079c77af2f63390d7",
+   "bytes": 2951
+  },
+  "js/core/api.js": {
+   "sha256": "a0d10201a0b0222e97600646b25b265f9d47a223fb4c8e286e7bd2bfd62c69f3",
+   "bytes": 2180
+  },
+  "js/core/auth.js": {
+   "sha256": "ddf3e3e4215db2d56c81942c894db3d8921f1136763190b21a61ef63c8e96187",
+   "bytes": 4157
+  },
+  "js/core/boot.js": {
+   "sha256": "e49a7c1c6f5a2acde3a6d79fd7cab757ab98870887d9a288d192d7da04181ad1",
+   "bytes": 860
+  },
+  "js/core/dashkit.js": {
+   "sha256": "d42f9021efb690d82e33c7bc410b39a52ebf7960ba079e415f51c4cf21f34183",
+   "bytes": 7465
+  },
+  "js/core/devices.js": {
+   "sha256": "d515938be8d19f11e3729b9162dd24ba4df78a6a1671f4291dce2e7f1c0116aa",
+   "bytes": 4001
+  },
+  "js/core/edits.js": {
+   "sha256": "2ced0208334b73a86b719ceccfaee897928575fae7c62c85ead09f76ed690f82",
+   "bytes": 3060
+  },
+  "js/core/permissions.js": {
+   "sha256": "d7f37f276cd910a5feaa834ffbcf6aa9b64106cbc709f82471cc280b1a20272b",
+   "bytes": 1359
+  },
+  "js/core/rankkit.js": {
+   "sha256": "dce7190b2b0f67e13cd49a14b1e2bc43a2fca3c51a66f83672e5540e59d72083",
+   "bytes": 5125
+  },
+  "js/core/reportcard.js": {
+   "sha256": "eb05a38b266863c8bb8341658249d43319a206944d1c93291b040cf3834918d7",
+   "bytes": 84798
+  },
+  "js/core/router.js": {
+   "sha256": "bb5c822393ea8575deee8e80cf364a9df7023d512b8c3c0d67e7ada4f9bde105",
+   "bytes": 3050
+  },
+  "js/core/shell.js": {
+   "sha256": "b62e5d5f11a4be8928ab643365bc73ad93f8fcc31fd3d791e8667cf6476c32ac",
+   "bytes": 11149
+  },
+  "js/core/state.js": {
+   "sha256": "52420ebd101cfbf66941c8d1a0000ce9387b9c475690ce3f6065c3b4b6b25b96",
+   "bytes": 4570
+  },
+  "js/core/storage.js": {
+   "sha256": "6b3f1fc95884b7b82a62e42bf5a6b3fe34528dc2b52e589b3277fa254ee52005",
+   "bytes": 2172
+  },
+  "js/core/ui.js": {
+   "sha256": "80f073bcb6a52733aa131647cd0d1ae59d10e89938bb0fe277bb0c08af658d14",
+   "bytes": 8315
+  },
+  "js/core/utils.js": {
+   "sha256": "404ed97712c9a52ffcf2a3ea84c66599beeb7cb9514eb7303dcf4228f8e91797",
+   "bytes": 3557
+  },
+  "js/core/viz.js": {
+   "sha256": "c9f2bb55319c537b004858731be9d5038b152b432504343e5e1ece2664fc9ccd",
+   "bytes": 13726
+  },
+  "js/pages/approvals.js": {
+   "sha256": "cdcef6139272257dd902e9ad1c559f5fb2a408f7726df826e657c657fe97e410",
+   "bytes": 6132
+  },
+  "js/pages/assessments.js": {
+   "sha256": "f5687de3792b2d581ff64e0a2b42308e1bff7bbfded3ddfe27ab8895c8d4732b",
+   "bytes": 11695
+  },
+  "js/pages/class-register.js": {
+   "sha256": "acc4777fbf2b0e5f9d84115390ff0541d7e9cb34f0fb775c1d94f76f2521d2ff",
+   "bytes": 12243
+  },
+  "js/pages/classes-subjects.js": {
+   "sha256": "d2d50afa01beb9efb791d56cad12977a47e5c1014045abcf5523ee7cf90dce6c",
+   "bytes": 22385
+  },
+  "js/pages/dash-accountant.js": {
+   "sha256": "64b4f6b260aabd9d3715fc33d922d4aba3053d5ba95c30e2fda546ec9980519a",
+   "bytes": 10398
+  },
+  "js/pages/dash-school.js": {
+   "sha256": "f0f7b009d9a744d6201a7c9dc469750777be8ba8c78ffcbcad4bb62e7a4b84d3",
+   "bytes": 12753
+  },
+  "js/pages/dash-teacher.js": {
+   "sha256": "3248a8891b602c0a1ac9c530b3eb4709ae4d50aa5e20934888f65fffcfe65bb4",
+   "bytes": 6523
+  },
+  "js/pages/dashboard.js": {
+   "sha256": "e0e8ff9e43123ce93a4b184c105fe8b24fe12e57932c8849a5b583b96db9f551",
+   "bytes": 1053
+  },
+  "js/pages/finance-dashboard.js": {
+   "sha256": "00e3767370959371d9806854b4b788ac289eede185ac7da8b0432668a21b4bd2",
+   "bytes": 431
+  },
+  "js/pages/login.js": {
+   "sha256": "89cc4604759c1d70e506d75d2edd8af6060c921471130fb11841a950bbbb3172",
+   "bytes": 10947
+  },
+  "js/pages/marks-database.js": {
+   "sha256": "0ec07175f4744c66154b055b76c0c14567d708fbbe5acd67640d646770f9490b",
+   "bytes": 14193
+  },
+  "js/pages/marks-entry.js": {
+   "sha256": "9be8a70100532c7a060f8446993bf5cbf77039d5da5be2d47d8b6920625cd049",
+   "bytes": 12690
+  },
+  "js/pages/rankings.js": {
+   "sha256": "587cf67ac50b41caecef69f23298fc87b764047845f0a3899466b1fecab3e885",
+   "bytes": 4912
+  },
+  "js/pages/registry.js": {
+   "sha256": "cfacebee83c75fcade88d732472261b37d3e22b1d22acc795dba897619026b13",
+   "bytes": 8601
+  },
+  "js/pages/report-cards.js": {
+   "sha256": "42e79915c7c284b8920cf7be872b998bd284cc2d81c979a66b00eb4fed0cd5fb",
+   "bytes": 11241
+  },
+  "js/pages/statistics.js": {
+   "sha256": "8ad501da824f731472332be515510da435b1692d48715945f8d0c98d8cd7dfbc",
+   "bytes": 8177
+  },
+  "js/pages/students.js": {
+   "sha256": "1408b9472121725f5044d333372db04d6e97feff2297c5b33331929459d141c5",
+   "bytes": 24847
+  },
+  "js/pages/teacher-assignments.js": {
+   "sha256": "b7269d5ee83eab5d2fe45cfa4cbc727475ddd0570d106e85ffa5bf33b3127c5a",
+   "bytes": 7184
+  },
+  "js/pages/teachers.js": {
+   "sha256": "97766cc32fc52ffabfb8154c0a50f9421468467939f5f819412bd5c005566ac1",
+   "bytes": 4957
+  },
+  "js/pages/users-roles.js": {
+   "sha256": "e486140c2f300ad800dc5362bcd3120b550aea6245ad5642829b326f3adb3f91",
+   "bytes": 10021
+  },
+  "js/pages/years-terms.js": {
+   "sha256": "b55df4ac331b4d84be6f7487b4821b02e4dab428f5aa0a382a09281869781e66",
+   "bytes": 12420
+  },
+  "js/vendor/pdf-lib.min.js": {
+   "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+   "bytes": 525099
+  },
+  "version.js": {
+   "sha256": "0f826d06c9e990bf5e19379b3eb475fd0b507c84ab4a3a73a6147a3e7e5dd465",
+   "bytes": 178
+  }
+ }
+}

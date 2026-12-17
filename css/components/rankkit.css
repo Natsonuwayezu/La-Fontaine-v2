@@ -1,0 +1,27 @@
+/* Rankings and Statistics */
+.rk-barwrap{margin-bottom:14px}
+.rk-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.rk-bar .stu-chips{display:flex;gap:6px;flex-wrap:wrap}
+.rk-body{display:grid;gap:14px}
+.rk-table .rk-avg{min-width:150px;width:24%}
+.rk-table .rk-avg .hbar{grid-template-columns:1fr auto;gap:4px 8px}
+.rk-table .rk-avg .hbar__label{display:none}
+.rk-bad{color:var(--bad,#c0392b)!important}
+.rk-best{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.rk-bestcard{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md,12px);background:var(--surface-2,transparent)}
+.rk-bestcard__cls{font:600 .7rem var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint)}
+.rk-bestcard__who{font-size:.95rem;line-height:1.3}
+.rk-bestcard__val{font:700 1.25rem var(--font-ui)}
+.rk-bestcard small{color:var(--text-faint)}
+.rk-heatmap th{white-space:nowrap}
+.rk-heat{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;min-width:46px}
+.rk-heat.tone-good{background:color-mix(in srgb,var(--ok,#1f9d55) 20%,transparent)}
+.rk-heat.tone-mid{background:color-mix(in srgb,var(--warn,#d98e04) 22%,transparent)}
+.rk-heat.tone-bad{background:color-mix(in srgb,var(--bad,#c0392b) 22%,transparent)}
+.rk-up{color:var(--ok,#1f9d55)}.rk-down{color:var(--bad,#c0392b)}
+.rk-alerts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rk-alert{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;padding:8px 10px;border-radius:var(--r-sm,8px);border:1px solid var(--border)}
+.rk-alert i,.rk-alert svg{flex:0 0 auto;margin-top:2px}
+.rk-alert--bad{border-color:color-mix(in srgb,var(--bad,#c0392b) 40%,var(--border))}
+.rk-alert--bad i{color:var(--bad,#c0392b)}.rk-alert--warn i{color:var(--warn,#d98e04)}.rk-alert--info i{color:var(--text-faint)}
+@media (max-width:700px){.rk-bar{gap:8px}.rk-table .rk-avg{min-width:110px}}

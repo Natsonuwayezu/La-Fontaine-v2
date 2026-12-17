@@ -16,7 +16,7 @@
     // marks and reports
     'assessments': ['Assessments', 'clipboard-list', 'ready'], 'marks-entry': ['Marks entry', 'pen-to-square', 'ready'], 'marks-database': ['Marks database', 'database', 'ready'],
     'class-register': ['Class register', 'table-list', 'ready'], 'report-cards': ['Report cards', 'file-lines', 'ready'],
-    'rankings': ['Rankings', 'ranking-star'], 'statistics': ['Statistics', 'chart-column'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
+    'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
     // attendance
     'attendance-entry': ['Record attendance', 'user-check'], 'attendance-reports': ['Attendance reports', 'chart-line'],
     // teaching

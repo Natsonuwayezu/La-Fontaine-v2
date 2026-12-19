@@ -98,7 +98,7 @@
     $('#app').replaceChildren(app);
     if (Sh.previewing()) Sh.refreshNav();
     Sh.startIdle();
-    ELF.bell.start();
+    try { if (ELF.bell && ELF.bell.start) ELF.bell.start(); } catch (e) { console.warn('[bell]', e); }
   };
 
   Sh.refreshTerm = function(){ const n = $('.top__term span'); if (n) n.textContent = ELF.state.termLabel(); };

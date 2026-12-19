@@ -1,0 +1,8 @@
+.fa-table td small{display:block;color:var(--text-muted)}
+.fa-say{min-width:240px}
+.fb-filters{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}.fb-card{margin-top:14px}
+.fb-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.fb-chips{display:flex;gap:8px;flex-wrap:wrap}.fb-chips .chip{height:auto}
+.fb-search{max-width:300px;flex:1 1 220px}
+.fb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+@media (max-width:640px){.fb-filters>*{flex:1 1 130px}.fb-search{max-width:none;flex:1 1 100%}}

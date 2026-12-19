@@ -1,0 +1,11 @@
+.pm-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 14px}.pm-controls .field{min-width:200px}
+.pm-note{color:var(--text-muted);font-size:.9rem;display:flex;gap:6px;align-items:center}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:14px;align-items:start}
+.pm-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pm-top small{display:block;color:var(--text-muted)}
+.pm-chips{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:.9rem;color:var(--text-muted)}.pm-chips b{color:var(--text)}
+.pm-rules{display:grid;gap:8px;margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:12px}
+.pm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pm-final{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.pm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pm-learners{margin-top:10px}
+.pm-low{color:#dc2626;font-weight:600}
+@media (max-width:640px){.pm-grid{grid-template-columns:1fr}.pm-two{grid-template-columns:1fr}.pm-controls .field{min-width:0;flex:1 1 100%}}
+.pm-card.is-open{grid-column:1/-1}

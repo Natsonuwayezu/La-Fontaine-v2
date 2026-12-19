@@ -1,0 +1,8 @@
+.ss-top{display:flex;gap:12px;margin:6px 0 10px}.ss-top .field{min-width:200px}
+.ss-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ss-chips .chip{height:auto}.ss-n{opacity:.7;font-size:.85em}
+.ss-info p{display:flex;gap:8px;align-items:flex-start;margin:4px 0}.ss-warn{color:var(--warn)}
+.ss-body .card{margin-bottom:12px}
+.ss-in{width:78px;text-align:center;padding:8px 6px;font-size:1rem}.ss-in.is-ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}.ss-in.is-bad{border-color:var(--bad)}
+.ss-ro{color:var(--text-muted)}.ss-ro small{display:block;font-weight:400}
+.pm-low{color:#dc2626;font-weight:600}
+@media (max-width:640px){.ss-top .field{min-width:0;flex:1}.ss-in{width:70px}}

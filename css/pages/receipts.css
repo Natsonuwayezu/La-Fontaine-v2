@@ -1,0 +1,14 @@
+.rc-table td.rc-num,.rc-table th.rc-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.rc-table td small{display:block;color:var(--text-muted);font-weight:400}
+.rc-row{cursor:pointer}.rc-row:hover td{background:var(--accent-soft)}
+.rc-row.is-rev td{opacity:.6;text-decoration:line-through}
+.rc-table .rc-tag{color:var(--bad)!important;text-decoration:none}
+.rc-table .rc-new{color:var(--warn)!important}
+.fb-filters{align-items:flex-end}
+.fb-filters{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.fb-card{margin-top:14px}
+.fb-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.fb-chips{display:flex;gap:8px;flex-wrap:wrap}.fb-chips .chip{height:auto}
+.fb-search{max-width:300px;flex:1 1 220px}
+.fb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+@media (max-width:640px){.fb-filters>*{flex:1 1 130px}.fb-search{max-width:none;flex:1 1 100%}}

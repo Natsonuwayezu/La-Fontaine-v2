@@ -1,4 +1,1 @@
-/* js/pages/payment-reversals.js
-   Purpose: Page: Reversals
-   Status: skeleton (empty), Stage 10, Tables: to fill
-*/
+ELF.pages['payment-reversals'] = { render(root){ return ELF.finreq.page(root, { kind: 'reverse_payment', title: 'Payment reversals', sub: 'Correct a payment recorded by mistake. A receipt is never deleted: it is marked reversed.', newLabel: 'Reverse a payment', newTitle: 'Ask to reverse a payment', emptyText: 'Reversal requests appear here once someone asks for one.' }); } };

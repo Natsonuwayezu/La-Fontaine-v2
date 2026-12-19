@@ -1,4 +1,1 @@
-/* js/pages/fee-waivers.js
-   Purpose: Page: Waivers / Discounts
-   Status: skeleton (empty), Stage 10, Tables: to fill
-*/
+ELF.pages['fee-waivers'] = { render(root){ return ELF.finreq.page(root, { kind: 'waiver', title: 'Fee waivers', sub: 'Waive an amount or cancel a fee. The accountant asks, the super administrator decides.', newLabel: 'New request', newTitle: 'Ask for a waiver or a cancellation', emptyText: 'Waivers and fee cancellations appear here once someone asks for one.' }); } };

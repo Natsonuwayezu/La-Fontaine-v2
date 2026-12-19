@@ -32,8 +32,7 @@ language plpgsql volatile security definer set search_path = public, extensions 
 declare y bigint := _p_year(p_year); v_lock text; v_n int := 0; v_out jsonb;
 begin
   if _role() <> 'super_admin' then raise exception 'NOT_ALLOWED: only the super administrator creates fee lines'; end if;
-  if exists (select 1 from _years where id = y and is_locked) then raise exception 'LOCKED: this year is closed'; end if;
-  perform set_config('elf.apply_edit', 'on', true);
+  v_lock := _lock_reason(y); if v_lock is not null then raise exception 'LOCKED: %', v_lock; end if;
   if p_apply then
     insert into _fees (student_id, year_id, term_id, fee_type_id, amount, due_date, created_by)
     select c.student_id, y, c.term_id, c.fee_type_id, c.amount, c.due_date, _caller_id() from _fee_candidates(y) c;

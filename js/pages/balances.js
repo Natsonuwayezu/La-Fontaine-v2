@@ -15,6 +15,33 @@
     return rpc('_fin_balances', { p_year: null, p_term: F.term ? Number(F.term) : null, p_class: F.cls ? Number(F.cls) : null, p_search: F.q || null, p_only: F.only, p_sort: F.sort, p_limit: PAGE, p_offset: offset });
   }
 
+  // Carry unpaid balances of this year into a later year and term (super administrator).
+  async function carry(){
+    const fy = data.year.id; let pv, toId = null, termId = null;
+    try { pv = await rpc('_carry_preview', { p_from: fy, p_to: null }); } catch (e) { ui.toast(ui.errText(e), 'bad'); return; }
+    if (!pv.years.length) { ui.modal({ title: 'Carry balances forward', body: el('p', {}, 'There is no later year yet. Create the next year in Years & terms, enrol the learners, then come back.'), actions: [{ label: 'Close', kind: 'ghost' }] }); return; }
+    const body = el('div', { class: 'stack' }); const list = el('div', { class: 'cf-list' });
+    const yS = ui.field({ label: 'Carry into year', type: 'select', value: String(pv.years[0].id), options: pv.years.map(y => ({ value: String(y.id), label: y.name })) });
+    const tS = ui.field({ label: 'Into term', type: 'select', value: '', options: [{ value: '', label: 'First term' }] });
+    const boxes = []; const tot = el('b', {});
+    const recount = () => { const sel = boxes.filter(b => b.cb.checked); tot.textContent = `${sel.length} learner${sel.length === 1 ? '' : 's'} · ${rwf(sel.reduce((a, b) => a + b.r.balance, 0))} RWF`; };
+    async function refresh(){
+      toId = Number(yS.input.value); try { pv = await rpc('_carry_preview', { p_from: fy, p_to: toId }); } catch (e) { ui.toast(ui.errText(e), 'bad'); return; }
+      tS.input.replaceChildren(el('option', { value: '' }, 'First term'), ...pv.terms.map(t => el('option', { value: String(t.id) }, t.name)));
+      boxes.length = 0;
+      list.replaceChildren(...(pv.rows.length ? pv.rows.map(r => { const cb = el('input', { type: 'checkbox', checked: r.enrolled_next, disabled: !r.enrolled_next }); boxes.push({ cb, r });
+        return el('label', { class: 'cf-row' + (r.enrolled_next ? '' : ' is-off') }, cb, el('span', {}, el('b', {}, r.name), el('small', {}, `${r.code} · ${r.class_name || ''}${r.enrolled_next ? '' : ' · not enrolled in the new year'}`)), el('em', {}, rwf(r.balance))); })
+        : [el('p', { class: 'faint' }, 'Nobody owes anything for this year.')]));
+      boxes.forEach(b => { b.cb.onchange = recount; }); recount();
+    }
+    yS.input.onchange = refresh; body.append(el('p', {}, `Unpaid balances of ${data.year.name} are closed as "carried forward" and added to the new year as one "Balance brought forward" line.`), yS.wrap, tS.wrap, list, el('p', {}, 'Selected: ', tot));
+    ui.modal({ title: 'Carry balances forward', body, wide: true, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Carry forward', kind: 'primary', close: false, onclick: async (e, api) => {
+      const ids = boxes.filter(b => b.cb.checked).map(b => b.r.student_id); if (!ids.length) { ui.toast('Choose at least one learner.', 'bad'); return false; }
+      if (!(await ui.confirm({ title: 'Carry these balances forward?', message: `${tot.textContent}. Undo is possible until money is paid on the new line.`, confirmLabel: 'Carry forward' }))) return false;
+      const r = await ui.act(e.currentTarget, () => rpc('_carry_apply', { p_from: fy, p_to: toId, p_term: tS.input.value ? Number(tS.input.value) : null, p_students: ids }), null);
+      if (r) { api.close(); ui.toast(`${r.learners} balances carried forward (${rwf(r.amount)} RWF).`, 'ok'); load(); } return false; } }] });
+    refresh();
+  }
   async function load(){
     const my = ++token;
     if (!data) host.replaceChildren(D.skeleton());
@@ -81,7 +108,7 @@
 
     listHost = el('div', { class: 'fb-list' });
     host.replaceChildren(
-      ELF.shell.pageHead({ title: 'Balances', sub: `${data.year.name}${F.term ? ' · ' + (data.terms.find(x => String(x.id) === String(F.term)) || {}).name : ''}` }),
+      ELF.shell.pageHead({ title: 'Balances', sub: `${data.year.name}${F.term ? ' · ' + (data.terms.find(x => String(x.id) === String(F.term)) || {}).name : ''}`, actions: ELF.state.user && ELF.state.user.role === 'super_admin' ? el('button', { class: 'btn btn--soft', onclick: carry }, icon('forward'), 'Carry balances forward') : null }),
       el('div', { class: 'fb-filters' }, termSel, clsSel, sortSel), kpis, ...notes, byClass,
       el('div', { class: 'card fb-card' }, el('div', { class: 'card__body' }, el('div', { class: 'fb-bar' }, chips, search), listHost)));
     drawList();

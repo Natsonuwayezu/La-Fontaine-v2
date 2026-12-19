@@ -90,7 +90,7 @@
       term, ELF.config.env === 'test' ? el('span', { class: 'top__env' }, 'TEST DATABASE') : null,
       el('span', { class: 'spacer' }),
       el('button', { class: 'top__btn', id: 'btn-theme', 'aria-label': 'Switch theme', onclick: () => Sh.setTheme(Sh.theme() === 'dark' ? 'light' : 'dark') }, icon(Sh.theme() === 'dark' ? 'sun' : 'moon')),
-      el('button', { class: 'top__btn', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => ELF.ui.toast('Notifications arrive with the approvals page.', 'info') }, icon('bell')),
+      el('button', { class: 'top__btn top__bell', id: 'btn-bell', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => { location.hash = '#/notifications'; } }, icon('bell'), el('span', { class: 'top__badge', id: 'bell-badge', hidden: true })),
       el('button', { class: 'top__user', 'aria-haspopup': 'menu', onclick: menu }, el('span', { class: 'avatar' }, initials(u.name)),
         el('span', { class: 'top__who' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role))), icon('chevron-down'))));
 
@@ -98,6 +98,7 @@
     $('#app').replaceChildren(app);
     if (Sh.previewing()) Sh.refreshNav();
     Sh.startIdle();
+    ELF.bell.start();
   };
 
   Sh.refreshTerm = function(){ const n = $('.top__term span'); if (n) n.textContent = ELF.state.termLabel(); };

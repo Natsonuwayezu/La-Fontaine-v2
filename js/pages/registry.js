@@ -12,26 +12,26 @@
     'dashboard': ['Dashboard', 'house', 'ready'], 'approvals': ['Approvals', 'circle-check', 'draft'], 'finance-dashboard': ['Finance dashboard', 'chart-pie', 'ready'],
     // learners
     'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof', 'ready'], 'enrolment': ['Enrolment', 'user-plus'],
-    'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots'],
+    'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots', 'ready'],
     // marks and reports
     'assessments': ['Assessments', 'clipboard-list', 'ready'], 'marks-entry': ['Marks entry', 'pen-to-square', 'ready'], 'marks-database': ['Marks database', 'database', 'ready'],
     'class-register': ['Class register', 'table-list', 'ready'], 'report-cards': ['Report cards', 'file-lines', 'ready'],
-    'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll'], 'second-sitting': ['Second sitting', 'rotate-right'],
+    'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll', 'ready'], 'second-sitting': ['Second sitting', 'rotate-right', 'ready'],
     // attendance
     'attendance-entry': ['Record attendance', 'user-check', 'ready'], 'attendance-reports': ['Attendance reports', 'chart-line', 'ready'],
     // teaching
-    'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock'],
+    'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock', 'ready'],
     // finance
     'record-payment': ['Record payment', 'hand-holding-dollar', 'ready'], 'receipts': ['Receipts', 'receipt', 'ready'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban', 'ready'],
     'payment-reversals': ['Reversals', 'rotate-left', 'ready'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice', 'ready'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar', 'ready'],
     // holidays
-    'holidays-enrolment': ['Enrolment', 'user-plus'], 'holidays-marks': ['Marks', 'pen-to-square'], 'holidays-reports': ['Reports', 'file-lines'],
+    'holidays-enrolment': ['Enrolment', 'user-plus', 'ready'], 'holidays-marks': ['Marks', 'pen-to-square', 'ready'], 'holidays-reports': ['Reports', 'file-lines', 'ready'],
     // communication
-    'announcements': ['Announcements', 'bullhorn'], 'reminders': ['Reminders', 'bell-concierge'], 'notifications': ['Notifications', 'bell'],
+    'announcements': ['Announcements', 'bullhorn', 'ready'], 'reminders': ['Reminders', 'bell-concierge', 'ready'], 'notifications': ['Notifications', 'bell', 'ready'],
     // records and system
-    'audit-log': ['Audit log', 'clock-rotate-left'], 'bulk-import': ['Import', 'file-import'], 'bulk-export': ['Export', 'file-export'], 'backup': ['Backup & restore', 'cloud-arrow-up'],
+    'audit-log': ['Audit log', 'clock-rotate-left', 'ready'], 'bulk-import': ['Import', 'file-import', 'ready'], 'bulk-export': ['Export', 'file-export', 'ready'], 'backup': ['Backup & restore', 'cloud-arrow-up', 'ready'],
     'years-terms': ['Years & terms', 'calendar-check', 'draft'], 'classes-subjects': ['Classes & subjects', 'layer-group', 'draft'], 'users-roles': ['Users & roles', 'user-shield', 'draft'],
-    'interface-control': ['Interface control', 'sliders'], 'system-logs': ['System logs', 'heart-pulse'], 'help-center': ['Help centre', 'life-ring']
+    'interface-control': ['Interface control', 'sliders', 'ready'], 'system-logs': ['System logs', 'heart-pulse', 'ready'], 'help-center': ['Help centre', 'life-ring', 'ready']
   };
 
   // g(id, title, icon, [page ids]). The group id is shared between roles so the sidebar remembers which groups were open.
@@ -62,7 +62,7 @@
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
-      g('records', 'Records', 'folder-open', ['audit-log']),
+      g('records', 'Records', 'folder-open', ['audit-log', 'bulk-export']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
     // Her own classes and subjects only.
@@ -72,14 +72,14 @@
       g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-marks', 'holidays-reports']),
-      g('communication', 'Communication', 'bullhorn', ['announcements', 'notifications']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
     // The finance office: money, fees and the guardians to contact.
     [C]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard', 'finance-dashboard']),
       g('finance', 'Payments', 'hand-holding-dollar', ['record-payment', 'receipts', 'payment-reversals']),
-      g('fees', 'Fees & balances', 'scale-balanced', ['fee-structure', 'fee-waivers', 'balances', 'statements']),
+      g('fees', 'Fees & balances', 'scale-balanced', ['fee-structure', 'fee-waivers', 'balances', 'statements', 'bulk-export']),
       g('people', 'Learners', 'users', ['students', 'families']),
       g('communication', 'Communication', 'bullhorn', ['reminders', 'announcements', 'notifications']),
       g('help', 'Help', 'circle-question', ['help-center'])

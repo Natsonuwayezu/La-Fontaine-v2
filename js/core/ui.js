@@ -38,7 +38,7 @@
   ui.confirm = ({ title, message, confirmLabel = 'Confirm', danger = false }) => new Promise(res => {
     let done = false; const finish = v => { if (!done) { done = true; res(v); } };
     ui.modal({ title, body: el('p', {}, message), onClose: () => finish(false),
-      actions: [{ label: 'Cancel', kind: 'ghost', onclick: () => finish(false) }, { label: confirmLabel, kind: danger ? 'danger' : '', onclick: () => finish(true) }] });
+      actions: [{ label: 'Cancel', kind: 'ghost', onclick: () => finish(false) }, { label: confirmLabel, kind: danger ? 'danger' : 'primary', onclick: () => finish(true) }] });
   });
 
   // button busy state while a promise runs

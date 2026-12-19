@@ -1,6 +1,6 @@
 {
- "version": "3.9.0-stage9",
- "built": "2026-12-17",
+ "version": "3.11.1-stage11b",
+ "built": "2026-12-18",
  "files": {
   "css/base.css": {
    "sha256": "9712ded9b4b8371aa1c9d8ba2247bc5137d2319e9e46e02b345f5ace2b4f0447",
@@ -114,9 +114,21 @@
    "sha256": "3b698aa68a864a0af9d43f21339fef3aead99a95ef857f1ffbb9dfea6deb2de4",
    "bytes": 810
   },
+  "css/pages/families.css": {
+   "sha256": "8e12586496368b6c1e5413b0d4de36ede39be4530302dffb42c0c56f7775d5c8",
+   "bytes": 2479
+  },
   "css/pages/fee-structure.css": {
    "sha256": "a3b961aeeae40c8d69684e46300afd3a700ab3c6c6f4525edd5ba6b6493cfc12",
    "bytes": 765
+  },
+  "css/pages/fee-waivers.css": {
+   "sha256": "09708beb79442da598e6a8c87cd52c4d3ae55b42ec9a6e0cca87ce6c47291d9d",
+   "bytes": 1611
+  },
+  "css/pages/finance-audit.css": {
+   "sha256": "2fdee371c4586021a03e51ba3792a4bc61c775c60ad685aaefeaed3008ac0537",
+   "bytes": 599
   },
   "css/pages/login.css": {
    "sha256": "b669b673c90b9fe04d1b0ade965d48664ace585bacf2b9304e4839a27d62b77c",
@@ -126,13 +138,37 @@
    "sha256": "11553b6cf93a03d17cd08c7b352fd8a6ccbfafdbeb3f4bfca71c130524cdfe04",
    "bytes": 933
   },
+  "css/pages/payment-reversals.css": {
+   "sha256": "09708beb79442da598e6a8c87cd52c4d3ae55b42ec9a6e0cca87ce6c47291d9d",
+   "bytes": 1611
+  },
+  "css/pages/promotion.css": {
+   "sha256": "2370034585c5b9b9d1e4bc3d744511ac97ec8ad71bf8936482b339a2d8944f1c",
+   "bytes": 1154
+  },
   "css/pages/rankings.css": {
    "sha256": "6b6cd03225db77b8334c774ce1e820a4ee67defe95362ab7ba4caf476e50f922",
    "bytes": 42
   },
+  "css/pages/receipts.css": {
+   "sha256": "a7433ac8c7f75ddc7145843b8e663f5e51956e56090c6f174b552eaec30c36c7",
+   "bytes": 996
+  },
+  "css/pages/record-payment.css": {
+   "sha256": "c5ffcc565de58532767e7dee8ddce7d7632ecc0a8e548b1e26044dd629eb8067",
+   "bytes": 3755
+  },
   "css/pages/report-cards.css": {
    "sha256": "f56a44c49cf1cd9a88aa989ad95c99babdce76000fbd224cc5183b94323d3170",
    "bytes": 959
+  },
+  "css/pages/second-sitting.css": {
+   "sha256": "2bf749a06f92733e41c0f9cb64affb5fa02970d1471ac29a38768adc1772249f",
+   "bytes": 709
+  },
+  "css/pages/statements.css": {
+   "sha256": "5a5d07e6261ce16757ea9772c889c1490d3b33696579b561dc5e50c65d4418e4",
+   "bytes": 802
   },
   "css/pages/statistics.css": {
    "sha256": "6b6cd03225db77b8334c774ce1e820a4ee67defe95362ab7ba4caf476e50f922",
@@ -171,12 +207,12 @@
    "bytes": 1881
   },
   "docs/13_FINANCE_DESIGN.md": {
-   "sha256": "7b3f84edb4f02a99c3b459491d28d8d339e6365e4b7131d2d07362a247647a45",
-   "bytes": 8089
+   "sha256": "502cfddeff82b079a3e49560c47496f2c1ce106090bc1cda376749f4e51737bc",
+   "bytes": 8423
   },
   "index.html": {
-   "sha256": "877b734475ff4bfba759fd284066589c5bb14ab412d9009079c77af2f63390d7",
-   "bytes": 2951
+   "sha256": "976276b04e5d76fe615bb375698746d380ed77b2064286bdb6444dd551e39165",
+   "bytes": 3036
   },
   "js/core/api.js": {
    "sha256": "a0d10201a0b0222e97600646b25b265f9d47a223fb4c8e286e7bd2bfd62c69f3",
@@ -202,6 +238,10 @@
    "sha256": "2ced0208334b73a86b719ceccfaee897928575fae7c62c85ead09f76ed690f82",
    "bytes": 3060
   },
+  "js/core/finreq.js": {
+   "sha256": "f3318e524fed1ccdc12d0aff75a0d2eb20a66632f2d2bb4b9779ff9ae2cde268",
+   "bytes": 9782
+  },
   "js/core/permissions.js": {
    "sha256": "d7f37f276cd910a5feaa834ffbcf6aa9b64106cbc709f82471cc280b1a20272b",
    "bytes": 1359
@@ -209,6 +249,10 @@
   "js/core/rankkit.js": {
    "sha256": "dce7190b2b0f67e13cd49a14b1e2bc43a2fca3c51a66f83672e5540e59d72083",
    "bytes": 5125
+  },
+  "js/core/receipt.js": {
+   "sha256": "d278faf050b6c37a3d74a8e2058b0d7cc2057846e5722708ba15150d88e6d558",
+   "bytes": 9106
   },
   "js/core/reportcard.js": {
    "sha256": "eb05a38b266863c8bb8341658249d43319a206944d1c93291b040cf3834918d7",
@@ -231,8 +275,8 @@
    "bytes": 2172
   },
   "js/core/ui.js": {
-   "sha256": "80f073bcb6a52733aa131647cd0d1ae59d10e89938bb0fe277bb0c08af658d14",
-   "bytes": 8315
+   "sha256": "d943600b3709d47720a59738ead102de05e51806caf4240f3c85ad885e294cfd",
+   "bytes": 8322
   },
   "js/core/utils.js": {
    "sha256": "404ed97712c9a52ffcf2a3ea84c66599beeb7cb9514eb7303dcf4228f8e91797",
@@ -286,9 +330,21 @@
    "sha256": "e0e8ff9e43123ce93a4b184c105fe8b24fe12e57932c8849a5b583b96db9f551",
    "bytes": 1053
   },
+  "js/pages/families.js": {
+   "sha256": "e475e54acf0bd1c36e89baeaa979bcf5531b301075bc3f93d6d5bd0e28a70827",
+   "bytes": 12540
+  },
   "js/pages/fee-structure.js": {
-   "sha256": "1d7d5d01b847c8a0ae45df6e8e64a80c1add69b95b7f367619f44205d2f07e65",
-   "bytes": 8082
+   "sha256": "873f20d9090160f6fb4b44643aa9296154856553187b0204c11223ec55d8d85c",
+   "bytes": 9679
+  },
+  "js/pages/fee-waivers.js": {
+   "sha256": "03e8e4da988f54aaf0784ca6a144fb194965f0c12294285da7253ae16a1d3ea1",
+   "bytes": 371
+  },
+  "js/pages/finance-audit.js": {
+   "sha256": "23343bc533be89240d998bd90ddf36ba20b34ce02f6b2cad3bddee613112cb5d",
+   "bytes": 5957
   },
   "js/pages/finance-dashboard.js": {
    "sha256": "00e3767370959371d9806854b4b788ac289eede185ac7da8b0432668a21b4bd2",
@@ -306,17 +362,41 @@
    "sha256": "9be8a70100532c7a060f8446993bf5cbf77039d5da5be2d47d8b6920625cd049",
    "bytes": 12690
   },
+  "js/pages/payment-reversals.js": {
+   "sha256": "7e138b9e49bada137759ee4dd3ad4ff4a422bcb66b24362b10e65de9649d23e1",
+   "bytes": 379
+  },
+  "js/pages/promotion.js": {
+   "sha256": "c1a2540cf3eee05f8afa986e6d6cb9d0faa7ec137570fa0c1977c7237e6774bb",
+   "bytes": 9576
+  },
   "js/pages/rankings.js": {
    "sha256": "587cf67ac50b41caecef69f23298fc87b764047845f0a3899466b1fecab3e885",
    "bytes": 4912
   },
+  "js/pages/receipts.js": {
+   "sha256": "eb218f9e82724593cef119eed490aa7d8c6e6bb690539b62757efe0c540c6743",
+   "bytes": 6527
+  },
+  "js/pages/record-payment.js": {
+   "sha256": "fcad99d88f9cebf84c1a124132d4a2b7cf3d9081f02cd7126c65f821951a8a7d",
+   "bytes": 11985
+  },
   "js/pages/registry.js": {
-   "sha256": "efaf44834c003b668fa80ddb5924c9b54a40939229d5aec927cd1319b8cb1ac6",
-   "bytes": 8697
+   "sha256": "fcd1a157a06429f7cbb77f1aaa732178a0dcf48bf26e6196d6ec38cbbf6ac32f",
+   "bytes": 8778
   },
   "js/pages/report-cards.js": {
    "sha256": "42e79915c7c284b8920cf7be872b998bd284cc2d81c979a66b00eb4fed0cd5fb",
    "bytes": 11241
+  },
+  "js/pages/second-sitting.js": {
+   "sha256": "a76e9e9158162c38575fa8e9f6681e10a5f93b449a9126dde7015537aa47757b",
+   "bytes": 5430
+  },
+  "js/pages/statements.js": {
+   "sha256": "481393b1368c2a7443e6501df75361ea44e5f88112058dbbfb969de1791c504c",
+   "bytes": 8771
   },
   "js/pages/statistics.js": {
    "sha256": "8ad501da824f731472332be515510da435b1692d48715945f8d0c98d8cd7dfbc",
@@ -354,9 +434,21 @@
    "sha256": "8b3a9942b8b8799ee37c7e67e569c63d8ecf255357629f419ee9592f8fa4ba03",
    "bytes": 11333
   },
+  "sql/028_payments.sql": {
+   "sha256": "b508af6d4df3f6459246bb2c709a11d1ed0daae464e9b14da725025c21d0ceb6",
+   "bytes": 18002
+  },
+  "sql/029_finance_requests.sql": {
+   "sha256": "508f329a56a367cebafa10f1b6dc2f9bde48621c8f1410bf2e81658d7c5c96f7",
+   "bytes": 14806
+  },
+  "sql/030_dashboards_finance.sql": {
+   "sha256": "a0efb3e944f5c3ccbd68efc7d94cdb8798cc582c53ac54e956cd877a118cd224",
+   "bytes": 23067
+  },
   "version.js": {
-   "sha256": "826444487a511bd41f43f5720118d72ede1371aa9a6b309bb2d2b4fd8dc14c9f",
-   "bytes": 178
+   "sha256": "5ca96f40bfbeadd444eb84f7903a2d162eefa626e3d1c7705ba37725733480d5",
+   "bytes": 181
   }
  }
 }

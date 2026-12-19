@@ -11,7 +11,7 @@
     // overview
     'dashboard': ['Dashboard', 'house', 'ready'], 'approvals': ['Approvals', 'circle-check', 'draft'], 'finance-dashboard': ['Finance dashboard', 'chart-pie', 'ready'],
     // learners
-    'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof'], 'enrolment': ['Enrolment', 'user-plus'],
+    'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof', 'ready'], 'enrolment': ['Enrolment', 'user-plus'],
     'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots'],
     // marks and reports
     'assessments': ['Assessments', 'clipboard-list', 'ready'], 'marks-entry': ['Marks entry', 'pen-to-square', 'ready'], 'marks-database': ['Marks database', 'database', 'ready'],
@@ -22,8 +22,8 @@
     // teaching
     'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock'],
     // finance
-    'record-payment': ['Record payment', 'hand-holding-dollar'], 'receipts': ['Receipts', 'receipt'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban'],
-    'payment-reversals': ['Reversals', 'rotate-left'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar'],
+    'record-payment': ['Record payment', 'hand-holding-dollar', 'ready'], 'receipts': ['Receipts', 'receipt', 'ready'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban', 'ready'],
+    'payment-reversals': ['Reversals', 'rotate-left', 'ready'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice', 'ready'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar', 'ready'],
     // holidays
     'holidays-enrolment': ['Enrolment', 'user-plus'], 'holidays-marks': ['Marks', 'pen-to-square'], 'holidays-reports': ['Reports', 'file-lines'],
     // communication

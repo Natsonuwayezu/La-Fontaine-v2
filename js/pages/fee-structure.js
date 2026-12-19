@@ -74,6 +74,16 @@
         if (r) { api.close(); load(); } return false; } }] });
   }
 
+  async function generate(){
+    let r; try { r = await rpc('_fees_generate', { p_year: data.year.id, p_apply: false }); } catch (e) { ui.toast(ui.errText(e), 'bad'); return; }
+    const miss = r.missing_prices.length ? el('div', { class: 'stack' }, ui.alert('warn', 'Some classes have no price', 'No fee line is created for these until a price is set:'),
+      el('ul', {}, r.missing_prices.slice(0, 12).map(m => el('li', {}, `${m.class}: ${m.fee} (${m.learners} learners)`)))) : null;
+    const body = r.lines ? el('div', { class: 'stack' }, el('p', {}, `${rwf(r.lines)} fee lines for ${rwf(r.learners)} learners in ${r.year}, ${rwf(r.amount)} RWF in all. Lines that already exist are never repeated.`),
+      el('ul', {}, r.by_type.map(t => el('li', {}, `${t.name}: ${rwf(t.lines)} lines, ${rwf(t.amount)} RWF`))), miss)
+      : el('div', { class: 'stack' }, el('p', {}, `Nothing to create: every learner enrolled in ${r.year} already has the fee lines their class prices call for.`), miss);
+    ui.modal({ title: 'Create fee lines for ' + r.year, body, actions: [{ label: 'Close', kind: 'ghost' }, r.lines ? { label: 'Create ' + rwf(r.lines) + ' lines', kind: 'primary', close: false, onclick: async (e, api) => {
+      const res = await ui.act(e.currentTarget, () => rpc('_fees_generate', { p_year: data.year.id, p_apply: true }), null); if (res) { api.close(); ui.toast(`${rwf(res.created)} fee lines created.`, 'ok'); load(); } return false; } } : null].filter(Boolean) });
+  }
   function draw(){
     const y = data.year, active = data.types.filter(t => !t.is_retired), retired = data.types.filter(t => t.is_retired);
     const lines = active.reduce((a, t) => a + t.lines, 0), billed = data.types.reduce((a, t) => a + Number(t.billed || 0), 0);
@@ -82,7 +92,7 @@
       ? ui.alert('info', 'Type a price and press Enter', 'It saves by itself. A price you change here does not change the fee lines learners already have; it applies to fee lines created afterwards.')
       : ui.alert('info', 'View only', y.is_locked ? `${y.name} is closed, so its prices cannot change.` : 'Only the super administrator can change fee types and prices.');
     host.replaceChildren(
-      ELF.shell.pageHead({ title: 'Fee structure', sub: `${y.name} · prices in RWF`, actions: data.can_edit ? el('button', { class: 'btn btn--primary', onclick: () => editType(null) }, icon('plus'), 'New fee type') : null }),
+      ELF.shell.pageHead({ title: 'Fee structure', sub: `${y.name} · prices in RWF`, actions: data.can_edit ? [el('button', { class: 'btn btn--soft', onclick: generate }, icon('wand-magic-sparkles'), 'Create fee lines'), el('button', { class: 'btn btn--primary', onclick: () => editType(null) }, icon('plus'), 'New fee type')] : null }),
       el('div', { class: 'fs-filters' }, yearSel), note,
       el('div', { class: 'dgrid dgrid--3' },
         D.kpi({ label: 'Fee types in use', value: String(active.length), ic: 'tags', note: retired.length ? `${retired.length} retired` : null }),

@@ -283,3 +283,60 @@ What to expect on your data: about 74 learners with a "carried over" amount of a
 4. The flag next to a name means that learner has fee lines the old system marked "not approved".
 
 Record payment and Receipts come next. The administrator will be able to record and print too.
+
+
+## Stage 9b: Record payment and Receipts
+
+**Run on the clone:** `sql/028_payments.sql` (after 026 and 027). Safe to run twice.
+
+**Record payment** (accountant, administrator, super administrator)
+1. Type 2 letters of a name or a code. Pick the learner: you see what was billed, paid and still owed, and the parent's phone.
+2. Enter the amount. **Full balance** fills what is owed. Choose Cash, Mobile Money or Bank Transfer. Mobile Money and Bank need a reference (it cannot be reused by another payment).
+3. By default the money pays the oldest fee first. Switch on **Choose which fees this pays** to put amounts against fees yourself; the rest is shared automatically. Extra money stays as credit and is used on the next fees.
+4. **Record payment** asks you to confirm, saves, and opens the receipt. A payment cannot be edited afterwards; a mistake is corrected with a reversal (coming next).
+5. The same payment pressed twice within two minutes is refused. Payments are recorded only in the active year and never dated in the future.
+
+**Receipts**
+1. Today's receipts show first, with the totals for Cash, Mobile Money and Bank (the day's count). Use This week, This month, All year or your own dates.
+2. Click a receipt to open it. **Print receipt** prints the A6 slip the old system used. The first print is the original; every later print says **DUPLICATE**. Prints are logged.
+3. Put your logo at `assets/logo.png` and the school phone in the setting `school_phone` so they print on the receipt.
+
+
+## Stage 9c: Waivers, reversals, statements, finance audit, dashboards
+
+**Run on the clone, in this order:** `sql/029_finance_requests.sql`, then `sql/030_dashboards_finance.sql`. Both are safe to run twice.
+
+**Fee waivers / Payment reversals** (accountant, administrator and super administrator ask; only the super administrator decides)
+1. **New request**: find the learner, choose the fee (and the amount to waive) or the receipt to reverse, write the reason (at least 5 letters). It is refused if the amount is more than what is still due, if the fee already has a request waiting, or if the receipt is already reversed.
+2. The super administrator sees **Approve** and **Refuse**. A refusal needs a reason. Approving a waiver lowers the balance; approving a reversal marks the receipt reversed (it stays in the list, struck through) and the balance goes back up. If the fee or the receipt changed since the request, approval stops with "out of date": refuse it and ask again.
+3. The super administrator can approve their own request. Who asked and who decided are both shown.
+4. The 37 waiver requests from the old system appear under Fee waivers as waiting.
+
+**Statements:** find a learner, pick the year, **Print statement** (A4 with the logo). Reversed receipts are struck through. Carried-over amounts from 2025-2026 are labelled.
+
+**Finance audit** (administrator and super administrator): each line says what happened in words, with who did it. Filter by period, type or search.
+
+**Dashboards:** the finance dashboards and the school dashboard now read the new tables. Check that "Collected" and "Still owed" equal the totals on **Balances** for the same year (with no term chosen they must match exactly).
+
+Not built yet: reminders to parents, the sidebar count of waiting requests, exports.
+
+## Stage 10: Families
+Run `sql/031_families.sql` on the clone first (after 012 and 026 to 030).
+1. **Administrator or accountant:** open People > Families. The four cards show families, children, owing and no phone number. Try the chips and the search (family, parent, phone, child, code).
+2. **Open a family:** it shows what the children owe together, each child's balance and the guardians with tap-to-call phones.
+3. **Administrator or super administrator:** use Edit on a guardian or the family address, and Add guardian (choose which children). One main contact per child. Remove a link with Remove.
+4. **Accountant:** the same page with no edit buttons and no national ID. A teacher is refused.
+5. **Phone:** the cards stack and the forms become single column.
+
+## Stage 11: Promotion and Second sitting
+Run `sql/033_role_never_null.sql` first (security fix), then `sql/032_promotion.sql`.
+1. **Promotion (administrator views, super administrator decides):** each class card has its promotion mark, second-sitting pass mark and the class it moves up to. Check the default "moves up to" for every class, and mark Primary 6 as the last class (learners graduate).
+2. **Registration is automatic:** once the last term of the year has marks, learners below the promotion mark appear in Second sitting. Nothing to press.
+3. **Second sitting:** the teacher of a core subject types the percentage (0 to 100) in her column and presses Enter. Other columns are read-only for her. When every core subject has a mark: average at or above the pass mark = moves up; below = repeats.
+4. **Manual decision:** Show learners > Change. A reason is required and recorded.
+5. **Promote this class:** needs the next year created in Years & terms with the classes added. Learners who are decided move; learners still in the second sitting are skipped. When they are decided, press **Promote the rest**.
+6. **Undo:** removes that class's new-year enrolments. It is refused if fees already exist for them.
+7. **Not done yet:** creating the new year's fee lines for promoted learners.
+
+## Stage 11b: Create fee lines for a year
+Run `sql/034_fee_generate.sql`. Super administrator: Finance > Fee structure > pick the year > **Create fee lines**. It shows a preview first (lines, learners, RWF, per fee type, and classes that have no price). Termly fees get a line per term, yearly fees one line, "once" fees only if the learner never had that fee. Existing lines are never repeated, so it is safe to press again after promoting more learners. Only mandatory, non-retired fee types are created.

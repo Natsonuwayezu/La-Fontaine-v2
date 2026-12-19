@@ -340,3 +340,19 @@ Run `sql/033_role_never_null.sql` first (security fix), then `sql/032_promotion.
 
 ## Stage 11b: Create fee lines for a year
 Run `sql/034_fee_generate.sql`. Super administrator: Finance > Fee structure > pick the year > **Create fee lines**. It shows a preview first (lines, learners, RWF, per fee type, and classes that have no price). Termly fees get a line per term, yearly fees one line, "once" fees only if the learner never had that fee. Existing lines are never repeated, so it is safe to press again after promoting more learners. Only mandatory, non-retired fee types are created.
+
+
+## Stage 12: Carry-over, timetable, holiday session, communication and data tools
+Run, in this order, on the clone: `sql/035_carryover.sql`, `036_timetable.sql`, `037_holiday_session.sql`, `038_communication.sql`, `039_data_tools.sql`. Then run `000_check_installed.sql`; it must return no rows.
+1. **Carry balances forward (super administrator):** Balances > Carry balances forward. Choose the target year (and term), tick the learners, confirm. The unpaid fee lines are waived with the reason "Carried forward to <year>" and one new line is created in the new year. Undo from the history is refused once money was paid on the new line.
+2. **Timetable:** the teacher opens My week; the administrator opens By class or By teacher (read only); the super administrator clicks a cell to set subject, teacher and room, and uses Add period and Copy from another year. A teacher or room that is already busy at that time is refused.
+3. **Holiday session:** Enrolment (administrator): create a class, add subjects, add a teacher from the small "+ teacher" box, search a learner and Enrol. Marks (teacher assigned to the subject): New assessment, enter marks (Enter moves down, A for absent, autosave), Lock. Reports: pick the class, Print or CSV.
+4. **Announcements and the bell:** the administrator writes an announcement to everyone, teachers, accountants, administrators or one person. The recipient's bell shows a red number within a minute. Notifications > Mark all read. Reminders are private; a reminder due today or overdue also counts on the bell.
+5. **Export:** Data > Export (super administrator), Records > Export (administrator), Fees & balances > Export (accountant, finance kinds only). A CSV file downloads and opens in Excel.
+6. **Import (super administrator):** Download template, fill 2 or 3 learners, choose the file. Look at the Ready / Problem / Exists list, then Import. Run it again with the same file: every row now says Exists.
+7. **Backup (super administrator):** Download a backup now; the file name starts with school-backup. Then Check an older backup and choose that same file: it should say the row counts are the same. Passwords and sessions are not in the file.
+8. **Interface control (super administrator):** switch a page off for teachers, sign in as a teacher in another window: the page is gone from the menu. Restore all brings it back.
+9. **Audit log / System logs:** filter by date, person and action. Wording is plain, for example "Changed a learner".
+10. **Transcripts:** search a learner, see each year's result and subjects, press Print.
+11. **Help centre:** each role sees only its own sections; the search box filters the answers.
+12. **Notes:** the interface switches apply at each person's next sign-in. Admin can view holiday marks but not enter them.

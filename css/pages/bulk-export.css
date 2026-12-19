@@ -1,0 +1,5 @@
+.ex-top{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}.ex-top .field{min-width:200px}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ex-card{text-align:left;padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit}
+.ex-card:hover{border-color:var(--accent)}.ex-card:disabled{opacity:.6;cursor:wait}.ex-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}
+.ex-card small{color:var(--text-muted)}.ex-tag{font-style:italic}

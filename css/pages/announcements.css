@@ -1,0 +1,3 @@
+.an-list{display:flex;flex-direction:column;gap:12px;max-width:820px}.an-item{padding:14px 16px}
+.an-item__h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.an-item__h small,.an-item__f small{color:var(--text-muted)}
+.an-body{white-space:pre-wrap;margin:8px 0 10px;line-height:1.5}.an-item__f{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.an-item__f .btn{margin-left:auto}

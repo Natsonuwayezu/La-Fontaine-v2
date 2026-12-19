@@ -1,0 +1,3 @@
+.lg-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 14px}.lg-count{color:var(--text-muted);margin-bottom:8px}
+.lg-table td{vertical-align:top}.lg-at{white-space:nowrap;color:var(--text-muted)}.lg-d{color:var(--text-muted);max-width:420px;word-break:break-word}.lg-role{color:var(--text-muted);text-transform:capitalize}
+.lg-pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:12px 0}.lg-pager small{color:var(--text-muted)}

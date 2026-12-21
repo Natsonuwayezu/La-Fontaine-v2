@@ -13,7 +13,7 @@
   async function loadOptions(){
     opt = await rpc('_assess_options', { p_year: F.year });
     F.year = opt.year.id;
-    if (!opt.terms.some(t => t.id === F.term)) { const t = opt.terms.find(x => x.status === 'active') || opt.terms[opt.terms.length - 1]; F.term = t ? t.id : null; }
+    if (!opt.terms.some(t => t.id === F.term)) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
   }
   async function loadList(){
     rows = await rpc('_assess_list', { p_year: F.year, p_term: F.term, p_class: F.cls ? Number(F.cls) : null, p_subject: F.subject ? Number(F.subject) : null, p_type: F.type ? Number(F.type) : null });

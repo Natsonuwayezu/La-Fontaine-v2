@@ -3,14 +3,12 @@
   const { el, icon, $, $$, initials, roleLabel } = ELF.utils;
   const Sh = ELF.shell = {};
 
-  Sh.setTheme = function(t){ document.documentElement.setAttribute('data-theme', t); ELF.store.pref.set('theme', t); const b = $('#btn-theme i'); if (b) b.className = 'fa-solid fa-' + (t === 'dark' ? 'sun' : 'moon'); };
+  Sh.setTheme = function(t){ document.documentElement.setAttribute('data-theme', t); ELF.store.pref.set('theme', t); if (Sh.fillMenu) Sh.fillMenu(); };
   Sh.theme = () => document.documentElement.getAttribute('data-theme') || 'light';
 
-  const openSet = () => { try { return new Set(JSON.parse(ELF.store.pref.get('navopen', '[]'))); } catch { return new Set(); } };
-  const saveOpen = s => ELF.store.pref.set('navopen', JSON.stringify([...s]));
-
-  // The super administrator can look at any role's menu ("View menu as"), to design pages for that person. Only the sidebar changes, never what the database allows.
+  // ───────────── menu ─────────────
   const PREVIEW = ['admin', 'teacher', 'accountant'];
+  // The super administrator can look at any role's menu ("View menu as"), to design pages for that person. Only the sidebar changes, never what the database allows.
   Sh.menuRole = () => {
     const role = ELF.state.user && ELF.state.user.role;
     if (role !== 'super_admin') return role;
@@ -18,100 +16,287 @@
     return PREVIEW.includes(v) ? v : 'super_admin';
   };
   Sh.previewing = () => Sh.menuRole() !== (ELF.state.user && ELF.state.user.role);
-  Sh.setMenuAs = role => { try { role && role !== 'super_admin' ? sessionStorage.setItem('elf.menuas', role) : sessionStorage.removeItem('elf.menuas'); } catch {} Sh.refreshNav(); };
+  Sh.setMenuAs = role => { try { role && role !== 'super_admin' ? sessionStorage.setItem('elf.menuas', role) : sessionStorage.removeItem('elf.menuas'); } catch {} Sh.refreshNav(); Sh.fillMenu(); if (ELF.bnav) ELF.bnav.refresh(); };
 
   function visiblePages(g){
     const sup = ELF.perm.isSuper();
     return g.pages.filter(pg => pg.status === 'ready' ? ELF.perm.canSee(pg) : sup);
   }
+  const SECTION = { overview: 'Overview', data: 'System & Configurations', settings: 'System & Configurations', help: 'System & Configurations' };
+  const GROUP_DESC = {
+    people: 'Learners, families and guardians.', academics: 'Assessments, marks, registers, report cards and promotion.', attendance: 'Daily registers and attendance reports.',
+    teaching: 'Teachers, assignments and timetables.', finance: 'Fees, payments, receipts, balances and approvals.', fees: 'Fees, balances and statements.', holidays: 'The holiday coaching programme.',
+    communication: 'Notifications, announcements and reminders.', data: 'Export, import and backups.', settings: 'The school, years, classes, accounts and access.', records: 'Transcripts and the audit trail.'
+  };
+  let openGroup = null;
 
   function buildNav(){
-    const open = openSet(); const nav = el('nav', { class: 'side__nav', 'aria-label': 'Main menu' });
+    const nav = el('nav', { class: 'sidebar-nav', id: 'sidebarNav', 'aria-label': 'Main menu' });
+    let lastSection = null;
     for (const g of ELF.registry.menuFor(Sh.menuRole())) {
       const pages = visiblePages(g); if (!pages.length) continue;
-      const single = g.id === 'overview';
-      const grp = el('div', { class: 'nav-group' + (open.has(g.id) || single ? ' is-open' : ''), 'data-group': g.id });
-      if (!single) grp.appendChild(el('button', { class: 'nav-group__btn', 'aria-expanded': open.has(g.id) ? 'true' : 'false', onclick: () => {
-        grp.classList.toggle('is-open'); const o = openSet(); grp.classList.contains('is-open') ? o.add(g.id) : o.delete(g.id); saveOpen(o); } },
-        icon(g.icon), g.title.toUpperCase(), icon('chevron-right', 'chev')));
-      const items = el('div', { class: 'nav-group__items' });
+      const sec = SECTION[g.id] || 'Management & Reports';
+      if (sec !== lastSection) { nav.appendChild(el('div', { class: 'nav-section-label' }, sec)); lastSection = sec; }
+      if (pages.length === 1) {   // one page: a plain link, no folder
+        const pg = pages[0];
+        nav.appendChild(el('a', { class: 'nav-item', href: '#/' + pg.id, 'data-module': pg.id, onclick: closeSide }, icon(pg.icon || g.icon), el('span', {}, pg.title)));
+        continue;
+      }
+      const grp = el('div', { class: 'nav-group', id: 'grp-' + g.id, 'data-group': g.id });
+      const head = el('div', { class: 'nav-group-header', role: 'button', tabindex: '0', 'aria-expanded': 'false', onclick: () => toggleGroup(g.id), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleGroup(g.id); } } },
+        icon(g.icon), el('span', { class: 'label', title: 'Open all of ' + g.title, onclick: e => { e.stopPropagation(); openHub(g, pages); } }, g.title), g.id === 'holidays' && ELF.state.period().mode === 'holiday' ? el('span', { class: 'nav-live' }, 'now') : null, el('i', { class: 'fa-solid fa-chevron-right nav-chevron' }));
+      const inner = el('div', { class: 'nav-children-inner' });
       for (const pg of pages) {
         const soon = pg.status !== 'ready';
-        items.appendChild(el('a', { class: 'nav-item' + (soon ? ' is-soon' : ''), href: '#/' + pg.id, 'data-page': pg.id, onclick: () => closeDrawer() },
-          icon(pg.icon), pg.title, soon ? el('span', { class: 'tag' }, pg.status === 'draft' ? 'draft' : 'soon') : null));
+        inner.appendChild(el('a', { class: 'nav-child', href: '#/' + pg.id, 'data-module': pg.id, onclick: closeSide },
+          el('span', { class: 'child-dot' }), el('span', { class: 'child-label' }, pg.title), soon ? el('span', { class: 'child-badge amber' }, pg.status === 'draft' ? 'draft' : 'soon') : null,
+          !soon && ELF.bnav ? el('button', { class: 'child-pin' + (ELF.bnav.isPinned(pg.id) ? ' on' : ''), type: 'button', title: 'Pin to the bottom bar', 'aria-label': 'Pin ' + pg.title + ' to the bottom bar',
+            onclick: e => { e.preventDefault(); e.stopPropagation(); if (ELF.bnav.togglePin(pg.id)) e.currentTarget.classList.toggle('on', ELF.bnav.isPinned(pg.id)); } }, icon('thumbtack')) : null));
       }
-      grp.appendChild(items); nav.appendChild(grp);
+      grp.append(head, el('div', { class: 'nav-children', id: 'ch-' + g.id }, inner));
+      nav.appendChild(grp);
     }
     return nav;
   }
+  function toggleGroup(id, force){
+    const header = $(`#grp-${id} .nav-group-header`), kids = $('#ch-' + id); if (!header || !kids) return;
+    const open = force == null ? !kids.classList.contains('open') : force;
+    if (open && openGroup && openGroup !== id) { const ph = $(`#grp-${openGroup} .nav-group-header`), pc = $('#ch-' + openGroup); if (ph) { ph.classList.remove('open'); ph.setAttribute('aria-expanded', 'false'); } if (pc) pc.classList.remove('open'); }
+    header.classList.toggle('open', open); header.setAttribute('aria-expanded', open ? 'true' : 'false'); kids.classList.toggle('open', open);
+    openGroup = open ? id : (openGroup === id ? null : openGroup);
+  }
 
   Sh.refreshNav = function(){
-    const old = $('.side__nav'); if (!old) return;
-    old.replaceWith(buildNav());
+    const old = $('#sidebarNav'); if (!old) return;
+    openGroup = null; old.replaceWith(buildNav());
     const chip = $('.side__preview'); if (chip) chip.remove();
-    if (Sh.previewing()) $('.side__brand').insertAdjacentElement('afterend', el('div', { class: 'side__preview' }, icon('eye'),
+    if (Sh.previewing()) $('.sidebar-header').insertAdjacentElement('afterend', el('div', { class: 'side__preview' }, icon('eye'),
       el('span', {}, 'Viewing the ', el('b', {}, roleLabel(Sh.menuRole())), ' menu'), el('button', { type: 'button', onclick: () => Sh.setMenuAs('super_admin') }, 'Exit')));
-    const cur = (location.hash || '').replace(/^#\//, '').split(/[/?]/)[0]; if (cur) Sh.setActive(cur);
+    const cur = (location.hash || '').replace(/^#\//, '').split(/[/?]/)[0]; if (cur) Sh.setActive(cur, true);
   };
 
-  function closeDrawer(){ $('.app') && $('.app').classList.remove('app--nav-open'); }
+  // ───────────── a group's pages as cards (click the group name) ─────────────
+  function openHub(g, pages){
+    closeHub();
+    const cards = pages.map(pg => el('a', { class: 'hub-card', href: '#/' + pg.id, onclick: () => { closeHub(); closeSide(); } },
+      el('div', { class: 'hub-card-icon' }, icon(pg.icon)), el('div', { class: 'hub-card-title' }, pg.title), pg.status !== 'ready' ? el('div', { class: 'hub-card-desc' }, pg.status === 'draft' ? 'Draft: still being tested' : 'Coming soon') : null));
+    const ov = el('div', { class: 'hub-overlay show', id: 'hubOverlay', onclick: e => { if (e.target === ov) closeHub(); } },
+      el('div', { class: 'hub-panel', role: 'dialog', 'aria-label': g.title },
+        el('div', { class: 'hub-header' }, el('div', { class: 'hub-header-icon' }, icon(g.icon)), el('div', { style: 'flex:1;min-width:0' }, el('h2', {}, g.title), el('div', { class: 'hub-header-sub' }, GROUP_DESC[g.id] || 'Pick a page.')),
+          el('button', { class: 'hub-close', type: 'button', 'aria-label': 'Close', onclick: closeHub }, icon('xmark'))),
+        el('div', { class: 'hub-body' }, el('div', { class: 'hub-grid' }, ...cards))));
+    document.body.appendChild(ov); document.body.classList.add('no-scroll');
+  }
+  function closeHub(){ const o = $('#hubOverlay'); if (o) o.remove(); if (!$('.sidebar.mobile-open')) document.body.classList.remove('no-scroll'); }
+
+  // ───────────── the sidebar on a phone ─────────────
+  const isMobile = () => window.innerWidth <= 820;
+  function openSide(){ if (!isMobile()) return; $('#sidebar').classList.add('mobile-open'); $('#sidebarOverlay').classList.add('show'); $('.app').classList.add('nav-open'); document.body.classList.add('no-scroll'); }
+  function closeSide(){ const sb = $('#sidebar'); if (!sb) return; sb.classList.remove('mobile-open'); $('#sidebarOverlay').classList.remove('show'); $('.app').classList.remove('nav-open'); if (!$('#hubOverlay')) document.body.classList.remove('no-scroll'); }
+  Sh.closeSide = closeSide; Sh.openSide = openSide;
+
+  // ───────────── the year and term pickers ─────────────
+  const yLabel = n => String(n || '').replace('-', ' – ');
+  const DAY = 86400000, at = d => d ? new Date(d + 'T00:00:00') : null;
+  function termInfo(t){
+    if (!t) return { pct: 0, phase: 'upcoming', label: 'Upcoming', days: null };
+    const now = new Date(), s = at(t.start_date), e = at(t.end_date);
+    if (t.status === 'completed' || (e && now > new Date(e.getTime() + DAY))) return { pct: 100, phase: 'complete', label: 'Completed', days: null };
+    if (t.status === 'upcoming' || (s && now < s)) return { pct: 0, phase: 'upcoming', label: 'Upcoming', days: s ? Math.max(0, Math.ceil((s - now) / DAY)) : null, until: true };
+    const pct = s && e ? Math.max(0, Math.min(100, Math.round((now - s) / (e - s) * 100))) : 0;
+    const mid = at(t.midterm_date); const pre = mid ? now < new Date(mid.getTime() + DAY) : ELF.state.settings.term_phase === 'pre_midterm';
+    return { pct, phase: pre ? 'pre' : 'post', label: pre ? 'Pre-Midterm' : 'Post-Midterm', days: e ? Math.max(0, Math.ceil((new Date(e.getTime() + DAY) - now) / DAY)) : null };
+  }
+  function closeDrops(){ $$('.badge-dropdown.open, .badge-pill.open').forEach(x => x.classList.remove('open')); const u = $('#userDropdown'); if (u) u.classList.remove('open'); const m = $('#userMenu'); if (m) m.classList.remove('open'); }
+  function toggleDrop(id, pillId){
+    const d = $('#' + id), p = $('#' + pillId), was = d.classList.contains('open'); closeDrops();
+    if (!was) { d.classList.add('open'); p.classList.add('open'); }
+  }
+  function afterChange(msg){ closeDrops(); Sh.updateView(); ELF.ui.toast(msg, 'info'); if (ELF.router && ELF.router.reload) ELF.router.reload(true); }
+  function chooseYear(y){
+    const S = ELF.state, cur = S.viewYear(); if (cur && cur.id === y.id) return closeDrops();
+    const t = S.termByDate(y.id); S.setView(y.id, t ? t.id : null); afterChange('Now showing ' + yLabel(y.name) + (t ? ' · ' + t.name : ''));
+  }
+  function chooseTerm(t){
+    const S = ELF.state, cur = S.viewTerm(); if (cur && cur.id === t.id) return closeDrops();
+    S.setView(S.viewYear().id, t.id); afterChange('Now showing ' + yLabel(S.viewYear().name) + ' · ' + t.name);
+  }
+  Sh.backToNow = function(){ ELF.state.resetView(); afterChange('Back to the current period'); };
+
+  Sh.updateView = function(){
+    const S = ELF.state, y = S.viewYear(), t = S.viewTerm(); if (!$('#yearBadge')) return;
+    const per = S.period(), other = S.viewingOther();
+    const holiday = !other && per.mode === 'holiday';
+    const info = holiday ? { pct: per.pct, phase: 'holiday', label: 'Holiday', days: per.daysLeft, dayText: 'days to reopen' }
+      : (!other && per.mode === 'term') ? { pct: per.pct, phase: per.phase, label: per.label, days: per.daysLeft }
+      : termInfo(t);
+    $('#currentYearLabel').textContent = y ? yLabel(y.name) : 'No year';
+    $('#currentTermLabel').textContent = holiday ? 'Holiday' : (t ? t.name : 'No term');
+    const dot = $('#yearDot'); dot.className = 'dot ' + (!y ? 'amber' : y.is_active ? 'green' : y.is_locked ? 'locked' : 'blue'); dot.replaceChildren(y && !y.is_active && y.is_locked ? icon('lock') : '');
+    const td = $('#termDot'); td.className = 'dot ' + (info.phase === 'complete' ? 'green' : (info.phase === 'upcoming' || info.phase === 'holiday') ? 'amber' : 'blue');
+    const yd = $('#yearDropdown'), tdn = $('#termDropdown');
+    yd.replaceChildren(...(S.data.years || []).slice().sort((a, b) => b.name.localeCompare(a.name)).map(yy => el('div', { class: 'badge-dropdown-item' + (y && yy.id === y.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseYear(yy), onkeydown: e => { if (e.key === 'Enter') chooseYear(yy); } },
+      el('span', { class: 'check' }, icon('check')), yLabel(yy.name), yy.is_active ? el('span', { class: 'bd-tag now' }, 'current') : yy.is_locked ? el('span', { class: 'bd-tag' }, icon('lock')) : null)));
+    tdn.replaceChildren(...(y ? S.termsOf(y.id) : []).map(tt => { const ti = termInfo(tt); return el('div', { class: 'badge-dropdown-item' + (t && tt.id === t.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseTerm(tt), onkeydown: e => { if (e.key === 'Enter') chooseTerm(tt); } },
+      el('span', { class: 'check' }, icon('check')), tt.name, ti.phase === 'pre' || ti.phase === 'post' ? el('span', { class: 'bd-tag now' }, 'now') : ti.phase === 'upcoming' ? el('span', { class: 'bd-tag' }, 'upcoming') : tt.is_locked ? el('span', { class: 'bd-tag' }, icon('lock')) : null); }));
+    // second row of the top bar
+    const ys = $('#yearStatus'); ys.className = 'status-dot ' + (!y ? 'inactive' : y.is_active ? 'active' : y.is_locked ? 'locked' : 'inactive'); ys.replaceChildren(y && !y.is_active && y.is_locked ? icon('lock') : '');
+    $('#academicYear').textContent = y ? yLabel(y.name) : '—';
+    $('#termDisplay').textContent = holiday ? 'Holiday' : (t ? t.name : '—'); $('#termBadge').title = holiday ? per.text : 'Choose the term';
+    $('#progressFill').style.width = info.pct + '%'; $('#progressText').textContent = info.pct + '%';
+    const pb = $('#phaseBadge'); pb.className = 'phase-badge ' + info.phase; pb.textContent = info.label;
+    const dl = $('#daysLeftWrap'); if (info.days == null) dl.hidden = true; else { dl.hidden = false; $('#daysLeft').textContent = info.days; $('#daysLeftText').textContent = info.dayText || (info.until ? 'days to start' : 'days left'); }
+    // a strip while the person is looking at a period that is not the current one
+    const note = $('#viewNote'); if (note) {
+      const other = S.viewingOther(); note.hidden = !other;
+      if (other) note.querySelector('span').replaceChildren('You are looking at ', el('b', {}, yLabel(y.name) + ' · ' + (t ? t.name : '')), '. It is not the current period, so entering data only works in the active year.');
+    }
+  };
+  Sh.refreshTerm = Sh.updateView;
+
+  // The calendar decides: when a term ends the bars switch to holiday mode, and when the next term's date arrives they switch back,
+  // with no one pressing anything. Checked every minute and whenever the tab comes back to the front.
+  let periodKey = null;
+  function watchPeriod(first){
+    const S = ELF.state; if (!$('#yearBadge')) return;
+    const p = S.period(), key = p.key + '|' + S.today();
+    if (first) { periodKey = key; return; }
+    if (key === periodKey) return;
+    const was = periodKey; periodKey = key;
+    Sh.updateView(); Sh.refreshNav();
+    if (was && p.mode === 'holiday') ELF.ui.toast('The term has ended. The school is now on holiday' + (p.daysLeft != null ? ' (' + p.daysLeft + ' days to reopen).' : '.'), 'info');
+    else if (was && p.mode === 'term') ELF.ui.toast(p.term.name + ' is now running.', 'info');
+  }
+
+  function tick(){
+    const n = new Date(), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const set = (id, v) => { const x = $('#' + id); if (x) x.textContent = v; };
+    set('currentDay', n.getDate()); set('currentMonth', m[n.getMonth()]); set('currentYear', n.getFullYear());
+    set('currentTime', String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'));
+  }
+
+  // ───────────── the person's menu (top right) ─────────────
+  Sh.fillMenu = function(){
+    const dd = $('#userDropdown'); if (!dd) return; const u = ELF.state.user, dark = Sh.theme() === 'dark';
+    const item = (ic, label, fn, cls) => el('button', { class: 'dropdown-item' + (cls ? ' ' + cls : ''), type: 'button', onclick: e => { e.stopPropagation(); closeDrops(); fn(); } }, el('span', { class: 'icon' }, icon(ic)), el('span', { class: 'label' }, label));
+    const kids = [
+      el('div', { class: 'dropdown-header' }, el('div', { class: 'user-avatar' }, initials(u.name)), el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role) + (u.username ? ' · ' + u.username : '')))),
+      el('div', { class: 'dropdown-divider' }),
+      item('key', 'Change password', () => Sh.changePassword()),
+      item(dark ? 'sun' : 'moon', dark ? 'Light mode' : 'Dark mode', () => Sh.setTheme(dark ? 'light' : 'dark')),
+      u.role === 'super_admin' ? item('fingerprint', 'My devices', () => ELF.devices.open(u.id, u.name, true)) : null,
+      u.role === 'super_admin' ? el('div', { class: 'dropdown-divider' }) : null,
+      u.role === 'super_admin' ? el('div', { class: 'dropdown-sect' }, 'View menu as') : null,
+      ...(u.role === 'super_admin' ? [['admin', 'user-tie'], ['teacher', 'chalkboard-user'], ['accountant', 'coins']].map(([r, ic]) => item(ic, roleLabel(r), () => Sh.setMenuAs(r), Sh.menuRole() === r ? 'is-on' : '')) : []),
+      u.role === 'super_admin' && Sh.previewing() ? item('rotate-left', 'My own menu', () => Sh.setMenuAs('super_admin')) : null,
+      el('div', { class: 'dropdown-divider' }),
+      u.role === 'super_admin' ? item('gear', 'School settings', () => { location.hash = '#/school-settings'; }) : null,
+      item('circle-question', 'Help center', () => { location.hash = '#/help-center'; }),
+      el('div', { class: 'dropdown-divider' }),
+      item('right-from-bracket', 'Sign out', () => ELF.auth.logout(), 'danger')
+    ];
+    dd.replaceChildren(...kids.filter(Boolean));
+  };
 
   Sh.mount = function(){
     const u = ELF.state.user, S = ELF.state;
-    const side = el('aside', { class: 'app__side' }, el('div', { class: 'side' },
-      el('div', { class: 'side__brand' }, ELF.ui.logo('side__logo'), el('div', { class: 'side__name' }, S.schoolName(), el('small', {}, S.location()))),
+    if (S.restoreView) S.restoreView();
+    const sidebar = el('aside', { class: 'sidebar', id: 'sidebar' },
+      el('div', { class: 'sidebar-header' },
+        el('div', { class: 'school-brand' }, ELF.ui.logo('logo-box'), el('div', { class: 'brand-text' }, el('div', { class: 'brand-name' }, S.schoolName()), el('div', { class: 'brand-sub' }, 'School Management System'))),
+        el('div', { class: 'badge-row' },
+          el('span', { class: 'badge-pill', id: 'yearBadge', role: 'button', tabindex: '0', 'aria-haspopup': 'listbox', title: 'Choose the school year', onclick: e => { e.stopPropagation(); toggleDrop('yearDropdown', 'yearBadge'); }, onkeydown: e => { if (e.key === 'Enter') toggleDrop('yearDropdown', 'yearBadge'); } },
+            el('span', { class: 'dot green', id: 'yearDot' }), el('strong', { id: 'currentYearLabel' }, '…'), el('i', { class: 'fa-solid fa-chevron-down badge-chevron' })),
+          el('div', { class: 'badge-dropdown', id: 'yearDropdown', role: 'listbox' }),
+          el('span', { class: 'badge-pill', id: 'termBadge', role: 'button', tabindex: '0', 'aria-haspopup': 'listbox', title: 'Choose the term', onclick: e => { e.stopPropagation(); toggleDrop('termDropdown', 'termBadge'); }, onkeydown: e => { if (e.key === 'Enter') toggleDrop('termDropdown', 'termBadge'); } },
+            el('span', { class: 'dot blue', id: 'termDot' }), el('strong', { id: 'currentTermLabel' }, '…'), el('i', { class: 'fa-solid fa-chevron-down badge-chevron' })),
+          el('div', { class: 'badge-dropdown', id: 'termDropdown', role: 'listbox' }),
+          el('a', { class: 'faq-button', href: '#/help-center', 'aria-label': 'Help', onclick: closeSide }, el('i', { class: 'fa-solid fa-question' }), el('span', { class: 'tooltip' }, 'HELP')))),
       buildNav(),
-      el('div', { class: 'side__foot' },
-        el('span', { class: 'avatar avatar--sm' }, initials(u.name)),
-        el('div', { class: 'side__who' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role) + (ELF.config.env === 'test' ? ' · TEST' : ''))),
-        el('button', { class: 'side__out', title: 'Sign out', 'aria-label': 'Sign out', onclick: () => ELF.auth.logout() }, icon('right-from-bracket')))));
+      el('div', { class: 'user-profile' },
+        el('div', { class: 'user-avatar' }, initials(u.name)),
+        el('div', { class: 'user-info' }, el('div', { class: 'user-name' }, u.name), el('div', { class: 'user-role' }, roleLabel(u.role) + (ELF.config.env === 'test' ? ' · TEST' : ''))),
+        el('button', { class: 'logout-btn', type: 'button', title: 'Sign out', 'aria-label': 'Sign out', onclick: () => ELF.auth.logout() }, icon('right-from-bracket'))));
 
-    const term = el('div', { class: 'top__term', title: 'Active term' }, icon('calendar-check'), el('span', {}, S.termLabel()));
-    const menu = () => {
-      closeMenu();
-      const m = el('div', { class: 'menu', id: 'user-menu' },
-        el('div', { class: 'menu__head' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role) + (u.username ? ' · ' + u.username : ''))),
-        el('button', { onclick: () => { closeMenu(); Sh.changePassword(); } }, icon('key'), 'Change password'),
-        u.role === 'super_admin' ? el('button', { onclick: () => { closeMenu(); ELF.devices.open(u.id, u.name, true); } }, icon('fingerprint'), 'My devices') : null,
-        u.role === 'super_admin' ? el('div', { class: 'menu__sect' }, el('small', {}, 'View menu as'),
-          ...[['admin', 'user-tie'], ['teacher', 'chalkboard-user'], ['accountant', 'coins']].map(([r, ic]) => el('button', { class: Sh.menuRole() === r ? 'is-on' : '', onclick: () => { closeMenu(); Sh.setMenuAs(r); } }, icon(ic), roleLabel(r))),
-          Sh.previewing() ? el('button', { onclick: () => { closeMenu(); Sh.setMenuAs('super_admin'); } }, icon('rotate-left'), 'My own menu') : null) : null,
-        el('button', { onclick: () => { Sh.setTheme(Sh.theme() === 'dark' ? 'light' : 'dark'); closeMenu(); } }, icon('circle-half-stroke'), 'Switch theme'),
-        el('button', { class: 'danger', onclick: () => { closeMenu(); ELF.auth.logout(); } }, icon('right-from-bracket'), 'Sign out'));
-      document.body.appendChild(m);
-      setTimeout(() => document.addEventListener('click', outside), 0);
-    };
-    const outside = e => { if (!e.target.closest('#user-menu') && !e.target.closest('.top__user')) closeMenu(); };
-    function closeMenu(){ const m = $('#user-menu'); if (m) m.remove(); document.removeEventListener('click', outside); }
+    const topbar = el('header', { class: 'topbar', id: 'topbar' },
+      el('div', { class: 'topbar-row1' },
+        el('div', { class: 'topbar-left' },
+          el('button', { class: 'hamburger-btn', id: 'hamburgerBtn', type: 'button', 'aria-label': 'Open the menu', onclick: openSide }, icon('bars')),
+          el('div', { class: 'page-title-group' }, el('div', { class: 'page-title', id: 'pageTitle' }, el('span', { class: 'highlight' }, 'Dashboard')), el('div', { class: 'page-subtitle', id: 'pageSubtitle' }, S.schoolName()))),
+        el('div', { class: 'topbar-center' },
+          ELF.config.env === 'test' ? el('span', { class: 'env-pill' }, 'TEST DATABASE') : null,
+          el('div', { class: 'date-display' }, el('span', { class: 'date-icon' }, el('i', { class: 'fa-regular fa-calendar' })),
+            el('span', { class: 'date-text' }, el('span', { class: 'day', id: 'currentDay' }), ' ', el('span', { id: 'currentMonth' }), ' ', el('span', { class: 'year', id: 'currentYear' })),
+            el('span', { class: 'divider' }), el('span', { class: 'time-text', id: 'currentTime' }))),
+        el('div', { class: 'topbar-right' },
+          el('button', { class: 'install-btn', id: 'installBtn', type: 'button', onclick: installApp }, icon('download'), 'Install'),
+          el('button', { class: 'icon-btn', id: 'btn-bell', type: 'button', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => { location.hash = '#/notifications'; } }, icon('bell'), el('span', { class: 'notif-count', id: 'bell-badge', hidden: true }, '0')),
+          el('div', { class: 'user-menu', id: 'userMenu', role: 'button', tabindex: '0', 'aria-haspopup': 'menu', onclick: e => { if (e.target.closest('#userDropdown')) return; const d = $('#userDropdown'), was = d.classList.contains('open'); closeDrops(); if (!was) { Sh.fillMenu(); d.classList.add('open'); $('#userMenu').classList.add('open'); } }, onkeydown: e => { if (e.key === 'Enter') e.currentTarget.click(); } },
+            el('div', { class: 'user-avatar' }, initials(u.name)),
+            el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name.split(' ').slice(0, 2).join(' ')), el('span', { class: 'role' }, roleLabel(u.role))),
+            el('span', { class: 'chevron' }, el('i', { class: 'fa-solid fa-chevron-down' })),
+            el('div', { class: 'dropdown', id: 'userDropdown' })))),
+      el('div', { class: 'topbar-row2' },
+        el('div', { class: 'year-badge' }, el('span', { class: 'status-dot active', id: 'yearStatus' }), el('span', {}, 'Year:'), el('strong', { id: 'academicYear' }, '…')),
+        el('div', { class: 'term-badge' }, el('strong', { id: 'termDisplay' }, '…')),
+        el('div', { class: 'progress-container' }, el('div', { class: 'progress-bar' }, el('div', { class: 'progress-fill', id: 'progressFill' })), el('span', { class: 'progress-text', id: 'progressText' }, '0%')),
+        el('span', { class: 'phase-badge', id: 'phaseBadge' }, ''),
+        el('span', { class: 'days-remaining', id: 'daysLeftWrap', hidden: true }, el('i', { class: 'fa-regular fa-clock', style: 'opacity:.5' }), el('strong', { id: 'daysLeft' }, '0'), el('span', { id: 'daysLeftText' }, 'days left'))));
 
-    const top = el('header', { class: 'app__top' }, el('div', { class: 'top' },
-      el('button', { class: 'top__btn top__burger', 'aria-label': 'Open menu', onclick: () => $('.app').classList.toggle('app--nav-open') }, icon('bars')),
-      el('div', { class: 'top__brand' }, ELF.ui.logo('side__logo'), el('span', {}, S.schoolName())),
-      term, ELF.config.env === 'test' ? el('span', { class: 'top__env' }, 'TEST DATABASE') : null,
-      el('span', { class: 'spacer' }),
-      el('button', { class: 'top__btn', id: 'btn-theme', 'aria-label': 'Switch theme', onclick: () => Sh.setTheme(Sh.theme() === 'dark' ? 'light' : 'dark') }, icon(Sh.theme() === 'dark' ? 'sun' : 'moon')),
-      el('button', { class: 'top__btn top__bell', id: 'btn-bell', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => { location.hash = '#/notifications'; } }, icon('bell'), el('span', { class: 'top__badge', id: 'bell-badge', hidden: true })),
-      el('button', { class: 'top__user', 'aria-haspopup': 'menu', onclick: menu }, el('span', { class: 'avatar' }, initials(u.name)),
-        el('span', { class: 'top__who' }, el('b', {}, u.name), el('small', {}, roleLabel(u.role))), icon('chevron-down'))));
-
-    const app = el('div', { class: 'app' }, side, top, el('main', { class: 'app__main', id: 'page-root' }), el('div', { class: 'app__scrim', onclick: closeDrawer }));
+    const note = el('div', { class: 'view-note', id: 'viewNote', hidden: true }, icon('eye'), el('span', {}), el('button', { type: 'button', onclick: Sh.backToNow }, 'Back to the current period'));
+    const app = el('div', { class: 'app' }, el('div', { class: 'sidebar-overlay', id: 'sidebarOverlay', onclick: closeSide }), sidebar,
+      el('div', { class: 'main-content' }, topbar, note, el('main', { class: 'app__main', id: 'page-root' })));
     $('#app').replaceChildren(app);
+    Sh.fillMenu(); Sh.updateView(); watchPeriod(true); tick(); clearInterval(Sh._clock); Sh._clock = setInterval(() => { tick(); watchPeriod(); }, 20000);
     if (Sh.previewing()) Sh.refreshNav();
+    bindOnce();
     Sh.startIdle();
+    try { if (ELF.bnav) ELF.bnav.mount(); } catch (e) { console.warn('[bnav]', e); }
     try { if (ELF.bell && ELF.bell.start) ELF.bell.start(); } catch (e) { console.warn('[bell]', e); }
   };
 
-  Sh.refreshTerm = function(){ const n = $('.top__term span'); if (n) n.textContent = ELF.state.termLabel(); };
+  // listeners that live as long as the page: click outside, Escape, resize, swipe, install
+  let bound = false, deferredInstall = null;
+  function installApp(){ if (!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; const b = $('#installBtn'); if (b) b.classList.remove('show'); }); }
+  function bindOnce(){
+    if (bound) return; bound = true;
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.badge-pill') && !e.target.closest('.badge-dropdown') && !e.target.closest('.user-menu')) closeDrops();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrops(); closeHub(); closeSide(); } });
+    window.addEventListener('resize', () => { if (!isMobile()) closeSide(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); watchPeriod(); } });
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; const b = $('#installBtn'); if (b) b.classList.add('show'); });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; const b = $('#installBtn'); if (b) b.classList.remove('show'); });
+    // swipe: from the left edge (or the top bar) to the right opens the menu; a swipe to the left closes it
+    let sx = 0, sy = 0, st = 0, from = '';
+    document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); const el0 = e.target && e.target.closest ? e.target : document.body; from = el0.closest('.sidebar') ? 'side' : (sx <= 26 || el0.closest('.topbar')) ? 'edge' : ''; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!isMobile() || !$('#sidebar')) return;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, open = $('#sidebar').classList.contains('mobile-open');
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 900) return;
+      if (!open && from === 'edge' && dx > 0) openSide();
+      else if (open && dx < 0) closeSide();
+    }, { passive: true });
+  }
 
-  Sh.setActive = function(id){
-    $$('.nav-item.is-active').forEach(n => n.classList.remove('is-active'));
-    const a = $(`.nav-item[data-page="${id}"]`);
-    if (a) { a.classList.add('is-active'); const g = a.closest('.nav-group'); if (g) g.classList.add('is-open'); }
+  Sh.setActive = function(id, quiet){
+    if (!quiet && ELF.bnav) ELF.bnav.track(id);
+    $$('.nav-child.active, .nav-item.active').forEach(n => n.classList.remove('active'));
+    const a = $(`[data-module="${id}"]`);
+    const entry = ELF.registry.find(id);
+    if (a) { a.classList.add('active'); const g = a.closest('.nav-group'); if (g) toggleGroup(g.id.replace('grp-', ''), true); }
+    if (entry) { const t = $('#pageTitle'); if (t) t.replaceChildren(el('span', { class: 'highlight' }, entry.title)); const s = $('#pageSubtitle'); if (s) s.textContent = entry.group ? entry.group.title : ELF.state.schoolName(); }
+    closeSide();
   };
 
-  Sh.pageHead = ({ title, sub, actions }) => el('div', { class: 'page__head' },
-    el('div', {}, el('h1', { class: 'page__title' }, title), sub ? el('p', { class: 'page__sub' }, sub) : null),
-    actions ? el('div', { class: 'page__actions' }, actions) : null);
+  Sh.pageHead = ({ title, sub, actions }) => {
+    const ex = ELF.exporter ? ELF.exporter.buttons() : null;   // Print / PDF and CSV on the table pages
+    const all = [actions, ex].filter(Boolean);
+    return el('div', { class: 'page__head' },
+      el('div', {}, el('h1', { class: 'page__title' }, title), sub ? el('p', { class: 'page__sub' }, sub) : null),
+      all.length ? el('div', { class: 'page__actions' }, ...all) : null);
+  };
 
   Sh.changePassword = function(){
     const cur = el('input', { class: 'input', type: 'password', autocomplete: 'current-password', id: 'pw-cur' });

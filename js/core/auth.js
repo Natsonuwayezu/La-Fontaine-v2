@@ -13,7 +13,7 @@
   Au.logout = async function(reason){
     try { if (ELF.store.token.get()) await ELF.api.rpc('_logout'); } catch {}
     ELF.store.token.clear(); await ELF.store.db.clear(); ELF.state.reset();
-    if (ELF.shell && ELF.shell.stopIdle) ELF.shell.stopIdle();
+    if (ELF.shell && ELF.shell.stopIdle) ELF.shell.stopIdle(); if (ELF.bnav) ELF.bnav.unmount();
     location.hash = ''; ELF.login.show(reason ? { notice: reason } : {});
   };
 

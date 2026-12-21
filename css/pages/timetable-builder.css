@@ -1,0 +1,36 @@
+.tb-top{display:flex;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.tb-top .field{min-width:200px}
+.tb-tabs,.tb-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tb-tabs .chip,.tb-pick .chip{height:auto}
+.tb-pick .chip.is-dim:not(.is-on){opacity:.55}.tb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px}
+.tb-note{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--accent-soft);color:var(--text);margin-bottom:12px;font-size:.9rem}.tb-note.is-warn{background:rgba(245,158,11,.14)}
+.tb-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px}.tb-bar__btns{display:flex;gap:8px;flex-wrap:wrap}.tb-sub{color:var(--text-muted);font-size:.88rem}
+
+.tb-table{table-layout:fixed;width:100%;min-width:760px}.tb-table thead th.md-sticky{width:104px}.tb-table th,.tb-table td{min-width:0;padding:4px}.tb-qt td{vertical-align:middle}.md-wrap .tb-table .md-sticky{min-width:0;max-width:none;width:104px}.tb-pt b{display:block;font-size:.8rem}.tb-pt small,.tb-cell small,.tb-ro small{display:block;font-size:.7rem;color:var(--text-muted)}
+.tb-break td{background-color:var(--surface);background-image:linear-gradient(rgba(128,128,128,.13),rgba(128,128,128,.13));font-size:.7rem;font-weight:700;letter-spacing:.04em;color:var(--text-muted);padding:3px 6px;white-space:nowrap}.md-wrap .tb-table .tb-break .md-sticky{text-align:left;overflow:visible}
+.tb-off{background:rgba(128,128,128,.08);color:var(--text-muted);font-size:.72rem;text-align:center}
+.tb-sel{border-radius:10px;padding:3px;border:2px solid transparent;transition:border-color .15s}.tb-sel select{width:100%;border:0;background:transparent;font:inherit;font-size:.82rem;font-weight:600;color:#1b2430;padding:5px 2px;text-overflow:ellipsis}
+.tb-sel select option{color:#1b2430;background:#fff}.tb-sel small{text-align:center;color:#33404f!important;padding-bottom:2px}
+.tb-sel.is-warn{border-color:var(--warn)}.tb-sel.is-bad{border-color:var(--bad)}
+.tb-ro{border-radius:10px;padding:6px 8px;color:#1b2430;font-size:.82rem;min-height:40px}.tb-ro small{color:#33404f}.tb-ro.is-empty{background:transparent;color:var(--text-muted);text-align:center;line-height:28px}
+.tb-panel{padding:14px 16px;margin-bottom:12px}.tb-ph{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-bottom:10px}.tb-total{display:flex;gap:10px;align-items:baseline}.tb-total b{font-size:1.3rem}.tb-total span{color:var(--text-muted);font-size:.8rem}
+.tb-bar2{height:8px;border-radius:99px;background:rgba(128,128,128,.2);overflow:hidden}.tb-bar2 i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.tb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}.tb-cnt{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(128,128,128,.07)}
+.tb-cnt b{font-size:.86rem}.tb-cnt small{display:block;color:var(--text-muted);font-size:.72rem}.tb-n{font-weight:800;font-variant-numeric:tabular-nums}
+.tb-cnt.is-ok .tb-n{color:var(--ok)}.tb-cnt.is-short .tb-n{color:var(--warn)}.tb-cnt.is-over .tb-n,.tb-cnt.is-none .tb-n{color:var(--bad)}
+.tb-sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.15);margin-right:6px;vertical-align:-1px}.tb-cnt .tb-sw{margin:0}
+.tb-rules{margin-top:12px;font-size:.82rem}.tb-rules summary{cursor:pointer;font-weight:700}.tb-rules ul{margin:8px 0 0;padding-left:18px;color:var(--text-muted)}
+.tb-hint{display:flex;gap:8px;align-items:flex-start;color:var(--text-muted);font-size:.85rem;margin:8px 0}.tb-h{margin:18px 0 8px}
+.tb-short{max-height:none;margin-bottom:6px}.tb-short tr.is-sel td{background:var(--accent-soft)}
+.tb-q{width:56px;text-align:center;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}.tb-qc{text-align:center;min-width:74px}.tb-qc small{display:block;font-size:.66rem;color:var(--text-muted);margin-top:2px;max-width:90px;margin-inline:auto}
+.tb-qc small.is-low{color:var(--bad)}.tb-qc small.is-faint{color:transparent}.tb-qt th{white-space:nowrap}
+.tb-sec{padding:16px;margin-bottom:14px}.tb-sec h3{margin:0 0 4px;font-size:1rem}.tb-gap{display:block;margin-top:14px}.tb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.tb-fl{display:grid;gap:4px;font-size:.84rem}.tb-fl>span{color:var(--text-muted)}.tb-chk{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;margin:4px 12px 4px 0}.tb-num{width:90px}
+.tb-prow,.tb-trules{display:grid;gap:8px;margin-top:8px}.tb-pline{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.tb-skip{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.tb-skip>div{display:grid;gap:4px;width:92px}
+.tb-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.tb-s{border-radius:14px;padding:12px 14px;background:rgba(128,128,128,.08)}.tb-s b{display:block;font-size:1.6rem;line-height:1}.tb-s span{font-size:.8rem;color:var(--text-muted)}
+.tb-s.is-bad b{color:var(--bad)}.tb-s.is-warn b{color:var(--warn)}.tb-s.is-ok b{color:var(--ok)}
+.tb-issues{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.tb-issues li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.07);font-size:.86rem}
+.tb-sec.is-bad{border-left:4px solid var(--bad)}.tb-sec.is-warn{border-left:4px solid var(--warn)}
+@media (max-width:640px){.tb-top .field{min-width:0;flex:1}.tb-table th,.tb-table td{min-width:104px}.tb-sum{grid-template-columns:1fr 1fr 1fr}.tb-s b{font-size:1.25rem}}
+
+.tb-qt{table-layout:auto;min-width:0}.tb-qt th,.tb-qt td{min-width:74px}.md-wrap .tb-qt .md-sticky{width:auto;min-width:130px}
+.tb-short .md-table{table-layout:auto;min-width:0}.tb-sel select,.tb-ro{min-width:0}
+.tb-pline .select{width:auto;min-width:118px;flex:0 0 auto}.tb-trules .tb-pline .select{min-width:190px}.tb-pline .input{flex:0 0 auto}.tb-sel select{font-size:.78rem}

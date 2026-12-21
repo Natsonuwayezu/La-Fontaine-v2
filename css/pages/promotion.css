@@ -9,3 +9,4 @@
 .pm-low{color:#dc2626;font-weight:600}
 @media (max-width:640px){.pm-grid{grid-template-columns:1fr}.pm-two{grid-template-columns:1fr}.pm-controls .field{min-width:0;flex:1 1 100%}}
 .pm-card.is-open{grid-column:1/-1}
+.pm-legacy{margin-top:18px}.pm-leg summary{cursor:pointer;padding:6px 0}.pm-leg[open] summary{margin-bottom:6px}

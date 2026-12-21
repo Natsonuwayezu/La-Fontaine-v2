@@ -356,3 +356,41 @@ Run, in this order, on the clone: `sql/035_carryover.sql`, `036_timetable.sql`, 
 10. **Transcripts:** search a learner, see each year's result and subjects, press Print.
 11. **Help centre:** each role sees only its own sections; the search box filters the answers.
 12. **Notes:** the interface switches apply at each person's next sign-in. Admin can view holiday marks but not enter them.
+
+
+## Stage 13: Timetable builder (Teaching > Timetable builder)
+
+Run `sql/040_timetable_builder.sql` after 036. The page is for the super administrator (builds) and the administrator (looks).
+
+1. **Lessons per week tab:** press "Load the school's usual lessons". Lines are added for classes and subjects whose names match; nothing existing is overwritten. Check a few numbers, change one, press Save.
+2. **Teachers:** each cell takes its teacher from Teaching > Assignments. A subject with no teacher is greyed out with "no teacher". Fix it under Assignments, then press Refresh (F5).
+3. **Build tab:** pick a class and place lessons. Greyed options show the reason: all placed, daily limit, teacher busy in another class, afternoon only, teacher not free. A yellow edge means a warning only (too many in a row, Mathematics in the afternoon).
+4. **Save this class** (or Save all). Open Teaching > Timetable: the same lessons appear there.
+5. **Rules tab:** change a period time, add a teacher rule (for example only free from 14:20), save. Greyed options change at once.
+6. **Check tab:** lists subjects short of lessons, rule breaks and warnings, with an Open button for each.
+7. **Print / PDF** and **CSV:** a class, all classes, one teacher or all teachers; CSV as one row per lesson or as grids.
+8. As the administrator the grid is read-only and there is no Save button.
+
+## Stage 14: settings, approvals, exports, promotion history
+Run `sql/041_approval_notices.sql`, `042_school_settings.sql` and `043_promotion_history.sql` on the clone (all safe to run twice).
+1. **Approvals** (Overview): ask for a change to locked data as a teacher, then sign in as super admin. The bell shows "Approval needed". Approve one and refuse one with a reason. The teacher's bell tells her the result.
+2. **School settings** (Settings): change the motto and press Save changes. A wrong phone number (for example `abc`) is refused with a plain sentence. The administrator sees the page only if you add it for that role; it is read-only for them.
+3. **Print / PDF and CSV** buttons: Class register, Rankings, Statistics, Marks database, Attendance reports and Balances. Pick a class first on the register. Print opens the print window; choose Save as PDF. Check the header, the red cells and that wide tables turn landscape.
+4. **Promotion** page: scroll to the bottom for **Earlier promotions**. It lists the old batches read-only. Nothing there can be undone.
+5. Years & terms, Classes & subjects and Users & roles are now marked ready. Create a test year, class and account on the clone and look for anything that reads wrongly.
+
+
+## Stage 15: sidebar and top bar
+1. Sign in. The sidebar and top bar match the approved sample. The year and term in the sidebar are the active year and the term whose dates include today (or the latest started one).
+2. Click the year pill, pick another year: the term changes to that year's current term, a toast appears, the page reloads, and a strip says you are looking at another period. "Back to the current period" returns.
+3. Click outside a dropdown or press Escape: it closes.
+4. Click a group's chevron to open it (one group open at a time). Click the group's name to see its pages as cards.
+5. On a phone (or a window under 820 px wide): the menu hides. The hamburger or a swipe from the left edge opens it. Tap outside, press Escape or swipe left to close it.
+6. Super admin: the user menu (top right) has Change password, theme, My devices, "View menu as", School settings, Help center and Sign out.
+
+## Stage 16: bottom bar on phones
+1. On a phone (or a window under 820 px wide) a bar with four pages and a Menu button sits at the bottom. On a computer it does not appear.
+2. Open a page three times or more. After the next sign-in it is one of the four.
+3. Open the menu on a phone: each page has a small pin. A pinned page always stays in the bar (up to four).
+4. Scroll down: the bar slides away. Scroll up: it returns. Tap a text box: it hides while you type.
+5. Record payment and Record attendance keep their Save bar above the bottom bar.

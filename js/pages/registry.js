@@ -20,7 +20,7 @@
     // attendance
     'attendance-entry': ['Record attendance', 'user-check', 'ready'], 'attendance-reports': ['Attendance reports', 'chart-line', 'ready'],
     // teaching
-    'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock', 'ready'],
+    'teachers': ['Teachers', 'person-chalkboard', 'ready'], 'teacher-assignments': ['Assignments', 'diagram-project', 'ready'], 'timetable': ['Timetable', 'clock', 'ready'], 'timetable-builder': ['Timetable builder', 'table-cells', 'ready'],
     // finance
     'record-payment': ['Record payment', 'hand-holding-dollar', 'ready'], 'receipts': ['Receipts', 'receipt', 'ready'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban', 'ready'],
     'payment-reversals': ['Reversals', 'rotate-left', 'ready'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice', 'ready'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar', 'ready'],
@@ -44,7 +44,7 @@
       g('people', 'People', 'users', ['students', 'families', 'promotion']),
       g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
-      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
@@ -58,7 +58,7 @@
       g('people', 'Learners', 'users', ['students', 'families', 'promotion']),
       g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
-      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),

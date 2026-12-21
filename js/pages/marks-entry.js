@@ -16,7 +16,7 @@
     const my = ++token;
     host.replaceChildren(ui.skeleton(4));
     const opt = await rpc('_assess_options', { p_year: null });
-    const term = opt.terms.find(t => t.status === 'active') || opt.terms[opt.terms.length - 1];
+    const term = ELF.state.pickTerm(opt.terms);
     const rows = await rpc('_assess_list', { p_year: opt.year.id, p_term: term ? term.id : null, p_class: null, p_subject: null, p_type: null });
     if (my !== token) return;
     let only = '';

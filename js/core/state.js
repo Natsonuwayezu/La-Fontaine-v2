@@ -17,6 +17,67 @@
   };
   St.termLabel = () => { const t = St.activeTerm(), y = St.activeYear(); return t && y ? `${y.name} · ${t.name}` : (y ? y.name : 'No active term'); };
 
+  /* ───── the period the person is looking at (the sidebar's year and term pickers) ─────
+     By default it follows the calendar: the active year, and the term whose dates include today. The choice lasts for this
+     browser tab only, and signing out forgets it. The server still decides what may be changed in a year or term. */
+  const ymd = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  St.today = ymd;
+  St.termsOf = yearId => (St.data.terms || []).filter(t => t.year_id === yearId).sort((a, b) => a.term_number - b.term_number);
+  St.termByDate = function(yearId){
+    const ts = St.termsOf(yearId), td = ymd();
+    return ts.find(t => t.start_date && t.end_date && t.start_date <= td && td <= t.end_date)
+        || ts.find(t => t.status === 'active')
+        || ts.filter(t => t.start_date && t.start_date <= td).pop()
+        || ts[0] || null;
+  };
+  // Where the school is today, from the dates alone: inside a term, or on holiday between two terms.
+  // It looks across years, so the end of Term 3 rolls into the next year's Term 1 as soon as that year has dates.
+  const DAYMS = 86400000, dayNum = d => Math.floor(Date.parse(d + 'T00:00:00Z') / DAYMS);
+  St.period = function(){
+    const td = ymd(), t0 = dayNum(td);
+    const all = (St.data.terms || []).filter(t => t.start_date && t.end_date).slice().sort((a, b) => a.start_date < b.start_date ? -1 : 1);
+    const yName = t => { const y = (St.data.years || []).find(x => x.id === t.year_id); return y ? y.name : ''; };
+    const inside = all.find(t => t.start_date <= td && td <= t.end_date);
+    if (inside) {
+      const s0 = dayNum(inside.start_date), e0 = dayNum(inside.end_date), mid = inside.midterm_date;
+      return { mode: 'term', term: inside, year_id: inside.year_id, pct: Math.max(0, Math.min(100, Math.round((t0 - s0) / Math.max(1, e0 - s0) * 100))),
+        daysLeft: Math.max(0, e0 - t0 + 1), phase: mid && td <= mid ? 'pre' : 'post', label: mid && td <= mid ? 'Pre-Midterm' : 'Post-Midterm',
+        key: 'T' + inside.id + ':' + (mid && td <= mid ? 'pre' : 'post') };
+    }
+    const prev = all.filter(t => t.end_date < td).pop(), next = all.find(t => t.start_date > td);
+    if (prev || next) {
+      const pe = prev ? dayNum(prev.end_date) : null, ns = next ? dayNum(next.start_date) : null;
+      const pct = prev && next ? Math.max(0, Math.min(100, Math.round((t0 - pe) / Math.max(1, ns - pe) * 100))) : (next ? 0 : 100);
+      return { mode: 'holiday', prev, next, year_id: (prev || next).year_id, pct, daysLeft: next ? Math.max(0, ns - t0) : null, phase: 'holiday', label: 'Holiday',
+        text: next ? 'Back for ' + next.name + (next.year_id !== (prev || next).year_id ? ' ' + yName(next) : '') : 'After ' + prev.name, key: 'H' + (prev ? prev.id : 0) + ':' + (next ? next.id : 0) };
+    }
+    return { mode: 'none', pct: 0, daysLeft: null, phase: 'upcoming', label: 'No dates yet', key: 'N' };
+  };
+  St.view = { year: null, term: null };
+  St.viewYear = () => (St.data.years || []).find(y => y.id === St.view.year) || St.activeYear() || (St.data.years || []).slice(-1)[0] || null;
+  St.viewTerm = function(){
+    const y = St.viewYear(); if (!y) return null;
+    return St.termsOf(y.id).find(t => t.id === St.view.term) || St.termByDate(y.id);
+  };
+  St.viewIds = () => { const y = St.viewYear(), t = St.viewTerm(); return { year: y ? y.id : null, term: t ? t.id : null }; };
+  St.viewingOther = () => { const y = St.viewYear(), t = St.viewTerm(), ay = St.activeYear(), at = ay ? St.termByDate(ay.id) : null; return !!(y && ay && (y.id !== ay.id || (t && at && t.id !== at.id))); };
+  St.setView = function(yearId, termId){
+    St.view = { year: yearId, term: termId };
+    try { sessionStorage.setItem('elf.view', JSON.stringify({ u: St.user && St.user.id, y: yearId, t: termId })); } catch (e) {}
+  };
+  St.resetView = function(){ St.view = { year: null, term: null }; try { sessionStorage.removeItem('elf.view'); } catch (e) {} };
+  St.restoreView = function(){
+    try {
+      const v = JSON.parse(sessionStorage.getItem('elf.view') || 'null');
+      if (v && St.user && v.u === St.user.id && (St.data.years || []).some(y => y.id === v.y)) St.view = { year: v.y, term: v.t };
+    } catch (e) {}
+  };
+  // Pages that offer their own term picker start on the term chosen in the sidebar when it is in their list.
+  St.pickTerm = function(terms){
+    const v = St.viewTerm(); const hit = v && (terms || []).find(t => t.id === v.id);
+    return hit || (terms || []).find(t => t.status === 'active') || (terms || [])[(terms || []).length - 1];
+  };
+
   // before sign-in: only rows marked public are readable
   St.loadPublicSettings = async function(){
     try {
@@ -68,5 +129,5 @@
     await ELF.store.db.set('snapshot', { userId: St.user.id, loadedAt: snap ? snap.loadedAt : Date.now(), data: St.data, settings: St.settings });
   };
 
-  St.reset = function(){ St.user = null; St.settings = {}; St.data = {}; };
+  St.reset = function(){ St.user = null; St.settings = {}; St.data = {}; St.resetView(); };
 })();

@@ -29,7 +29,7 @@
     const wide = opt.role !== 'teacher';
     if (!wide && !opt.classes.some(c => c.id === F.cls)) F.cls = opt.classes[0].id;
     if (wide && F.cls && !opt.classes.some(c => c.id === F.cls)) F.cls = null;
-    if (!F.term) { const t = opt.terms.find(x => x.status === 'active') || opt.terms[opt.terms.length - 1]; F.term = t ? t.id : null; }
+    if (!F.term) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
     const d = await rpc('_att_report', { p_year: opt.year.id, p_term: F.term, p_class: F.cls });
     if (my !== token) return;
     draw(d);

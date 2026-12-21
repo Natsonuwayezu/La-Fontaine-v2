@@ -10,6 +10,8 @@
 
   R.go = id => { location.hash = '#/' + id; };
   R.current = () => current;
+  // Open the current page again. fresh=true loads the page file again too, so its remembered filters start over (used when the year or term changes).
+  R.reload = fresh => { if (fresh && current) loaded.delete(`js/pages/${current}.js`); return render(); };
   R.start = function(){ window.removeEventListener('hashchange', render); window.addEventListener('hashchange', render); render(); };
 
   const note = (ic, title, text, action) => ELF.ui.empty({ icon: ic, title, text, action });

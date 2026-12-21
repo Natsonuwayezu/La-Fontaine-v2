@@ -20,7 +20,7 @@
   async function loadOptions(){
     opt = await rpc('_assess_options', { p_year: F.year });
     F.year = opt.year.id;
-    if (!opt.terms.some(t => t.id === F.term)) { const t = opt.terms.find(x => x.status === 'active') || opt.terms[opt.terms.length - 1]; F.term = t ? t.id : null; }
+    if (!opt.terms.some(t => t.id === F.term)) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
     if (!classes().some(c => String(c.class_id) === String(F.cls))) { F.cls = classes()[0] ? String(classes()[0].class_id) : ''; F.subject = ''; }
     const subs = F.cls ? subjectsOf(F.cls) : [];
     if (!subs.some(s => String(s.subject_id) === String(F.subject))) F.subject = subs[0] ? String(subs[0].subject_id) : '';

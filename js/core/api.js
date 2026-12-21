@@ -23,7 +23,14 @@
   }
   A.rest = (path, { method = 'GET', body, prefer } = {}) =>
     call(ELF.config.supabaseUrl + '/rest/v1/' + path, { method, headers: headers(prefer ? { Prefer: prefer } : {}), body: body === undefined ? undefined : JSON.stringify(body) });
-  A.rpc = (fn, args) => A.rest('rpc/' + fn, { method: 'POST', body: args || {} });
+  // A page that leaves the year empty (p_year: null) gets the year chosen in the sidebar; the database fills in the active year only when nothing was chosen.
+  A.rpc = (fn, args) => {
+    args = args || {};
+    if (Object.prototype.hasOwnProperty.call(args, 'p_year') && args.p_year == null && ELF.state && ELF.state.viewIds) {
+      const v = ELF.state.viewIds(); if (v.year) args = Object.assign({}, args, { p_year: v.year });
+    }
+    return A.rest('rpc/' + fn, { method: 'POST', body: args });
+  };
   A.select = (table, query = 'select=*') => A.rest(table + '?' + query);
   A.insert = (table, rows) => A.rest(table, { method: 'POST', body: rows, prefer: 'return=representation' });
   A.update = (table, match, patch) => A.rest(table + '?' + match, { method: 'PATCH', body: patch, prefer: 'return=representation' });

@@ -5,10 +5,10 @@
   const put = (node, ...k) => node.replaceChildren(...k.flat().filter(x => x != null && x !== false));
   const num = v => v == null ? '—' : String(v).replace(/\.0$/, '');
   const LAB = { promote: ['Moves up', 'ok'], promote_resit: ['Moves up (second sitting)', 'ok'], second_sitting: ['Second sitting', 'warn'], repeat: ['Repeats', 'bad'], waiting_marks: ['Waiting for marks', 'info'] };
-  const S = { year: null, to: null }; let host = null, data = null, open = {};
+  const S = { year: null, to: null }; let host = null, data = null, open = {}; let legacy = [];
 
   async function load(){
-    try { put(host, D.skeleton()); data = await rpc('_promo_overview', { p_year: S.year }); S.year = data.year.id; if (!S.to || !data.to_years.some(t => t.id === S.to)) S.to = data.to_years.length ? data.to_years[0].id : null; draw(); }
+    try { put(host, D.skeleton()); data = await rpc('_promo_overview', { p_year: S.year }); S.year = data.year.id; try { legacy = await rpc('_promo_history_legacy', {}); } catch (e) { legacy = []; } if (!S.to || !data.to_years.some(t => t.id === S.to)) S.to = data.to_years.length ? data.to_years[0].id : null; draw(); }
     catch (e) { put(host, D.failed(e, load)); }
   }
   function head(){
@@ -77,7 +77,16 @@
     put(host, ELF.shell.pageHead({ title: 'Promotion', sub: 'Each class has its own promotion mark. Learners below it go to the second sitting on core subjects; a fail there means repeating.' }), head(),
       el('div', { class: 'dgrid dgrid--4' }, D.kpi({ label: 'Learners', value: sum('size'), ic: 'users', note: data.year.name }), D.kpi({ label: 'Moving up', value: sum('promote'), ic: 'arrow-up-right-dots', tone: 'good' }),
         D.kpi({ label: 'Second sitting', value: sum('resit_waiting'), ic: 'rotate', tone: sum('resit_waiting') ? 'warn' : 'good', note: 'waiting for marks' }), D.kpi({ label: 'Repeating', value: sum('repeat'), ic: 'rotate-left', tone: sum('repeat') ? 'bad' : 'good' })),
-      el('div', { class: 'pm-grid' }, data.rows.map(card)));
+      el('div', { class: 'pm-grid' }, data.rows.map(card)), legacyCard());
+  }
+  // Promotions done before this system: read-only history, copied once from the old database.
+  function legacyCard(){
+    if (!legacy || !legacy.length) return null;
+    const when = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    return el('div', { class: 'card pm-legacy' }, el('div', { class: 'card__head' }, el('div', {}, el('h3', { class: 'card__title' }, 'Earlier promotions'), el('div', { class: 'muted small' }, 'Done before this system. Read only, and they cannot be undone here.'))),
+      el('div', { class: 'card__body stack' }, ...legacy.map(b => el('details', { class: 'pm-leg' }, el('summary', {}, el('b', {}, b.name), ' · ', when(b.date), ' · ', b.promoted + ' moved up', b.graduated ? ', ' + b.graduated + ' graduated' : '', b.rolled_back ? ' · undone' : ''),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, ...['From', 'To', 'Moved up', 'Graduated'].map(h => el('th', {}, h)))),
+          el('tbody', {}, ...b.classes.map(c => el('tr', {}, el('td', {}, c.class), el('td', {}, c.to), el('td', {}, String(c.promoted)), el('td', {}, String(c.graduated)))))))))));
   }
   ELF.pages['promotion'] = { render(root){ host = root; data = null; open = {}; load(); } };
 })();

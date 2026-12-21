@@ -1,0 +1,3 @@
+.sset{max-width:760px}
+.sset .card__title svg,.sset .card__title i{margin-right:4px;color:var(--blue-600,#2563eb)}
+@media (max-width:600px){.sset{max-width:none}}

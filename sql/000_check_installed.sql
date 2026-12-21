@@ -210,7 +210,15 @@ with expected(file, name, kind) as (values
   ('039_data_tools.sql','_flag_set','function'),
   ('039_data_tools.sql','_logs_list','function'),
   ('039_data_tools.sql','_transcript','function'),
-  ('039_data_tools.sql','_years_list','function')
+  ('039_data_tools.sql','_years_list','function'),
+  ('040_timetable_builder.sql','_tt_rules','table'),
+  ('040_timetable_builder.sql','_tt_quota','table'),
+  ('040_timetable_builder.sql','_tt_homework','table'),
+  ('040_timetable_builder.sql','_tt_builder_load','function'),
+  ('040_timetable_builder.sql','_tt_bulk_save','function'),
+  ('040_timetable_builder.sql','_tt_quota_save','function'),
+  ('040_timetable_builder.sql','_tt_quota_seed','function'),
+  ('040_timetable_builder.sql','_tt_rules_save','function')
 )
 select e.file as run_this_file, e.kind, e.name as missing
   from expected e

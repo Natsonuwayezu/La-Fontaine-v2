@@ -15,7 +15,7 @@
   async function loadOptions(){
     opt = await rpc('_register_options', { p_year: F.year });
     F.year = opt.year.id;
-    if (!opt.terms.some(t => t.id === F.term)) { const t = opt.terms.find(x => x.status === 'active') || opt.terms[opt.terms.length - 1]; F.term = t ? t.id : null; }
+    if (!opt.terms.some(t => t.id === F.term)) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
     if (!opt.classes.some(c => String(c.id) === String(F.cls))) F.cls = opt.classes[0] ? String(opt.classes[0].id) : '';
     if (F.kind === 'welcoming' && isNursery()) F.kind = 'midterm';
   }

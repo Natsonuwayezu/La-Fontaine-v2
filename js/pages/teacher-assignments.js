@@ -8,7 +8,7 @@
 
   const canEdit = () => !!(data && !data.year.locked);
   async function load(){ data = await rpc('_teaching_overview', { p_year: yearId }); yearId = data.year.id; }
-  async function refresh(){ const y = window.scrollY; await load(); draw(); window.scrollTo(0, y); }
+  async function refresh(){ const sc = document.getElementById('page-root'); const y = sc ? sc.scrollTop : 0; await load(); draw(); if (sc) sc.scrollTop = y; }
   const staff = () => (data.teachers || []).filter(t => t.is_active);
 
   async function change(btn, fn, args, okMsg){

@@ -14,7 +14,7 @@
     'finance-dashboard': 'Finance', 'timetable': 'Timetable', 'rankings': 'Rankings', 'statistics': 'Stats', 'notifications': 'Alerts', 'help-center': 'Help', 'fee-structure': 'Fees', 'fee-waivers': 'Waivers' };
   const label = pg => SHORT[pg.id] || String(pg.title || pg.id).split(/[ &,/]/)[0];
 
-  let state = null, slots = [], keyName = '', hideTimer = null, lastTop = 0;
+  let state = null, slots = [], keyName = '', hideTimer = null, lastTop = 0, idleTimer = null, typingNow = false;
   const load = () => { try { const v = JSON.parse(localStorage.getItem(keyName) || 'null'); return v && typeof v === 'object' ? v : { counts: {}, pinned: [] }; } catch { return { counts: {}, pinned: [] }; } };
   const save = () => { try { localStorage.setItem(keyName, JSON.stringify(state)); } catch {} };
 
@@ -44,6 +44,8 @@
     bar.appendChild(el('button', { class: 'bnav-item bnav-menu', type: 'button', 'aria-label': 'Open the menu', onclick: () => ELF.shell.openSide() },
       el('span', { class: 'bnav-ic' }, icon('bars')), el('span', { class: 'bnav-lb' }, 'Menu')));
     document.body.appendChild(bar);
+    const oldGrip = $('#bnavGrip'); if (oldGrip) oldGrip.remove();
+    document.body.appendChild(el('button', { class: 'bnav-grip', id: 'bnavGrip', type: 'button', 'aria-label': 'Show the bottom bar', onclick: show }, icon('chevron-up')));
     document.body.classList.add('has-bnav');
     mark(((location.hash || '').replace(/^#\//, '').split(/[/?]/)[0]) || '');
   }
@@ -70,28 +72,34 @@
   };
 
   // hide while scrolling down and while the keyboard is open
-  function hide(on){ const b = $('#bnav'); if (b) b.classList.toggle('bnav--hide', on); }
+  function hide(on){ const b = $('#bnav'); if (b) b.classList.toggle('bnav--hide', on); document.body.classList.toggle('bnav-off', !!on); }
+  // the bar stays for 3 seconds, then tucks away; scrolling up, tapping the small grip or opening another page brings it back
+  function show(){ hide(false); rest(); }
+  function rest(){ clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (!typingNow) hide(true); }, 3000); }
   function bind(){
     if (B._bound) return; B._bound = true;
     document.addEventListener('scroll', e => {
       const t = e.target; if (!t || t.id !== 'page-root') return;
       const y = t.scrollTop, d = y - lastTop; lastTop = y;
       if (Math.abs(d) < 8) return;
-      hide(d > 0 && y > 80);
+      if (d > 0 && y > 80) { hide(true); clearTimeout(idleTimer); } else if (d < 0) show();
     }, true);
+    // any touch on the bar keeps it a little longer
+    document.addEventListener('pointerdown', e => { const b = $('#bnav'); if (b && !b.classList.contains('bnav--hide') && e.target.closest && e.target.closest('#bnav')) rest(); }, true);
+    window.addEventListener('hashchange', () => setTimeout(show, 60));
     const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') && !/^(checkbox|radio|button|submit)$/.test(e.target.type || '');
-    document.addEventListener('focusin', e => { if (typing(e)) { clearTimeout(hideTimer); hide(true); } });
-    document.addEventListener('focusout', e => { if (typing(e)) { clearTimeout(hideTimer); hideTimer = setTimeout(() => hide(false), 200); } });
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { hide(window.visualViewport.height < window.innerHeight * 0.78); });
+    document.addEventListener('focusin', e => { if (typing(e)) { typingNow = true; clearTimeout(hideTimer); clearTimeout(idleTimer); hide(true); } });
+    document.addEventListener('focusout', e => { if (typing(e)) { typingNow = false; clearTimeout(hideTimer); hideTimer = setTimeout(show, 200); } });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (window.visualViewport.height < window.innerHeight * 0.78) hide(true); });
   }
 
   B.mount = function(){
     const u = ELF.state.user; if (!u) return;
     keyName = 'elf.bnav.' + u.id + '.' + ELF.shell.menuRole();
     state = load(); if (!Array.isArray(state.pinned)) state.pinned = []; if (!state.counts) state.counts = {};
-    slots = pick(); draw(); bind();
+    slots = pick(); draw(); bind(); show();
   };
   B.refresh = B.mount;   // when the person switches "View menu as"
   B.setActive = mark;
-  B.unmount = function(){ const b = $('#bnav'); if (b) b.remove(); document.body.classList.remove('has-bnav'); state = null; };
+  B.unmount = function(){ const b = $('#bnav'); if (b) b.remove(); const g = $('#bnavGrip'); if (g) g.remove(); clearTimeout(idleTimer); document.body.classList.remove('has-bnav', 'bnav-off'); state = null; };
 })();

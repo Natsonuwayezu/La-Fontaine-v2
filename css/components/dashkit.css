@@ -144,3 +144,46 @@ a.dquick__item:hover{border-color:var(--d-accent);background:var(--d-accent-soft
 @media print{.dhero{background:#fff;color:#000;border:1px solid #ccc;box-shadow:none}.dhero *{color:#000!important}.dquick,.dfilters,.btn{display:none}}
 
 @media (max-width:640px){.dscroll .dtable{min-width:560px}}
+
+/* ───────── stage 17: balanced KPI cards ───────── */
+.dkpi{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:14px;row-gap:2px;align-items:center;padding:16px 18px}
+.dkpi::before{display:none}
+.dkpi__icon{position:static;grid-column:1;grid-row:1 / span 3;width:48px;height:48px;border-radius:14px;font-size:18px;
+  background:linear-gradient(135deg,var(--d-accent-soft),transparent 150%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--d-accent) 28%,transparent)}
+.dkpi__label{grid-column:2;grid-row:1;padding-right:0}
+.dkpi__value{grid-column:2;grid-row:2}
+.dkpi__note{grid-column:2;grid-row:3}
+.dkpi__spark{grid-column:1 / -1;grid-row:4}
+@media (max-width:640px){
+  .dkpi{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;row-gap:3px;padding:14px 8px 12px}
+  .dkpi__note{font-size:.76rem}.dkpi__label{font-size:.66rem;letter-spacing:.05em}
+  .dkpi__icon{grid-column:1;grid-row:auto;width:44px;height:44px;margin-bottom:4px}
+  .dkpi__label,.dkpi__value,.dkpi__note{grid-column:1;grid-row:auto}
+  .dkpi__value{font-size:1.55rem}
+  .dkpi__spark{display:block;width:100%;margin-top:6px}.dkpi__spark .spark{max-height:30px}
+}
+@media (max-width:640px){.dgrid--4,.dgrid--3{grid-template-columns:repeat(2,minmax(0,1fr))}.dgrid--4>.dpanel,.dgrid--3>.dpanel{grid-column:1 / -1}}
+
+/* ───────── stage 17b: the trend graph sits behind the card text ───────── */
+.dkpi{position:relative;overflow:hidden;isolation:isolate}
+.dkpi > *:not(.dkpi__spark){position:relative;z-index:1}
+.dkpi .dkpi__icon{position:relative}
+.dkpi .dkpi__spark{position:absolute;left:0;right:0;bottom:0;top:auto;height:56%;width:auto;margin:0;padding:0;
+  z-index:0;pointer-events:none;display:block;grid-column:auto;grid-row:auto;
+  -webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent)}
+.dkpi .dkpi__spark .spark{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;overflow:hidden}
+.dkpi .dkpi__spark .spark__line{stroke-width:2;opacity:.38;vector-effect:non-scaling-stroke;stroke-dasharray:none;stroke-dashoffset:0}
+.dkpi .dkpi__spark .spark__fill{fill:var(--c)}
+.dkpi .dkpi__spark .spark.in .spark__fill{opacity:.15}
+.dkpi .dkpi__spark .spark__dot{display:none}
+.dkpi .dkpi__spark .spark--empty{display:none}
+.dkpi .dkpi__spark .spark:not(.in) .spark__line{opacity:0}
+.dkpi .dkpi__spark .spark.in .spark__line{opacity:.38;transition:opacity .8s .2s}
+@media (max-width:640px){
+  .dkpi .dkpi__spark{height:52%;margin:0;width:auto}
+  .dkpi .dkpi__spark .spark{max-height:none}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dkpi .dkpi__spark .spark__line{opacity:.55}:root:not([data-theme="light"]) .dkpi .dkpi__spark .spark.in .spark__fill{opacity:.2}}
+:root[data-theme="dark"] .dkpi .dkpi__spark .spark__line{opacity:.55}
+:root[data-theme="dark"] .dkpi .dkpi__spark .spark.in .spark__fill{opacity:.2}
+@media print{.dkpi .dkpi__spark{display:none}}

@@ -44,12 +44,12 @@
       }
       const grp = el('div', { class: 'nav-group', id: 'grp-' + g.id, 'data-group': g.id });
       const head = el('div', { class: 'nav-group-header', role: 'button', tabindex: '0', 'aria-expanded': 'false', onclick: () => toggleGroup(g.id), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleGroup(g.id); } } },
-        icon(g.icon), el('span', { class: 'label', title: 'Open all of ' + g.title, onclick: e => { e.stopPropagation(); openHub(g, pages); } }, g.title), g.id === 'holidays' && ELF.state.period().mode === 'holiday' ? el('span', { class: 'nav-live' }, 'now') : null, el('i', { class: 'fa-solid fa-chevron-right nav-chevron' }));
+        icon(g.icon), el('span', { class: 'label', title: 'Open all of ' + g.title, onclick: e => { e.stopPropagation(); openHub(g, pages); } }, g.title), el('i', { class: 'fa-solid fa-chevron-right nav-chevron' }));
       const inner = el('div', { class: 'nav-children-inner' });
       for (const pg of pages) {
-        const soon = pg.status !== 'ready';
+        const soon = pg.status === 'soon';
         inner.appendChild(el('a', { class: 'nav-child', href: '#/' + pg.id, 'data-module': pg.id, onclick: closeSide },
-          el('span', { class: 'child-dot' }), el('span', { class: 'child-label' }, pg.title), soon ? el('span', { class: 'child-badge amber' }, pg.status === 'draft' ? 'draft' : 'soon') : null,
+          el('span', { class: 'child-dot' }), el('span', { class: 'child-label' }, pg.title), pg.status === 'soon' ? el('span', { class: 'child-badge amber' }, 'soon') : null,
           !soon && ELF.bnav ? el('button', { class: 'child-pin' + (ELF.bnav.isPinned(pg.id) ? ' on' : ''), type: 'button', title: 'Pin to the bottom bar', 'aria-label': 'Pin ' + pg.title + ' to the bottom bar',
             onclick: e => { e.preventDefault(); e.stopPropagation(); if (ELF.bnav.togglePin(pg.id)) e.currentTarget.classList.toggle('on', ELF.bnav.isPinned(pg.id)); } }, icon('thumbtack')) : null));
       }
@@ -79,7 +79,7 @@
   function openHub(g, pages){
     closeHub();
     const cards = pages.map(pg => el('a', { class: 'hub-card', href: '#/' + pg.id, onclick: () => { closeHub(); closeSide(); } },
-      el('div', { class: 'hub-card-icon' }, icon(pg.icon)), el('div', { class: 'hub-card-title' }, pg.title), pg.status !== 'ready' ? el('div', { class: 'hub-card-desc' }, pg.status === 'draft' ? 'Draft: still being tested' : 'Coming soon') : null));
+      el('div', { class: 'hub-card-icon' }, icon(pg.icon)), el('div', { class: 'hub-card-text' }, el('div', { class: 'hub-card-title' }, pg.title), el('div', { class: 'hub-card-desc' }, pg.status === 'soon' ? 'Coming soon' : ((ELF.pageDesc && ELF.pageDesc[pg.id]) || '')))));
     const ov = el('div', { class: 'hub-overlay show', id: 'hubOverlay', onclick: e => { if (e.target === ov) closeHub(); } },
       el('div', { class: 'hub-panel', role: 'dialog', 'aria-label': g.title },
         el('div', { class: 'hub-header' }, el('div', { class: 'hub-header-icon' }, icon(g.icon)), el('div', { style: 'flex:1;min-width:0' }, el('h2', {}, g.title), el('div', { class: 'hub-header-sub' }, GROUP_DESC[g.id] || 'Pick a page.')),
@@ -149,7 +149,7 @@
     // a strip while the person is looking at a period that is not the current one
     const note = $('#viewNote'); if (note) {
       const other = S.viewingOther(); note.hidden = !other;
-      if (other) note.querySelector('span').replaceChildren('You are looking at ', el('b', {}, yLabel(y.name) + ' · ' + (t ? t.name : '')), '. It is not the current period, so entering data only works in the active year.');
+      if (other) { const sp = note.querySelector('span'); sp.replaceChildren('Viewing ', el('b', {}, yLabel(y.name) + ' · ' + (t ? t.name : ''))); sp.title = 'This is not the current period, so entering data only works in the active year.'; }
     }
   };
   Sh.refreshTerm = Sh.updateView;
@@ -224,7 +224,7 @@
           el('button', { class: 'hamburger-btn', id: 'hamburgerBtn', type: 'button', 'aria-label': 'Open the menu', onclick: openSide }, icon('bars')),
           el('div', { class: 'page-title-group' }, el('div', { class: 'page-title', id: 'pageTitle' }, el('span', { class: 'highlight' }, 'Dashboard')), el('div', { class: 'page-subtitle', id: 'pageSubtitle' }, S.schoolName()))),
         el('div', { class: 'topbar-center' },
-          ELF.config.env === 'test' ? el('span', { class: 'env-pill' }, 'TEST DATABASE') : null,
+          null,
           el('div', { class: 'date-display' }, el('span', { class: 'date-icon' }, el('i', { class: 'fa-regular fa-calendar' })),
             el('span', { class: 'date-text' }, el('span', { class: 'day', id: 'currentDay' }), ' ', el('span', { id: 'currentMonth' }), ' ', el('span', { class: 'year', id: 'currentYear' })),
             el('span', { class: 'divider' }), el('span', { class: 'time-text', id: 'currentTime' }))),
@@ -243,7 +243,7 @@
         el('span', { class: 'phase-badge', id: 'phaseBadge' }, ''),
         el('span', { class: 'days-remaining', id: 'daysLeftWrap', hidden: true }, el('i', { class: 'fa-regular fa-clock', style: 'opacity:.5' }), el('strong', { id: 'daysLeft' }, '0'), el('span', { id: 'daysLeftText' }, 'days left'))));
 
-    const note = el('div', { class: 'view-note', id: 'viewNote', hidden: true }, icon('eye'), el('span', {}), el('button', { type: 'button', onclick: Sh.backToNow }, 'Back to the current period'));
+    const note = el('div', { class: 'view-note', id: 'viewNote', hidden: true }, icon('eye'), el('span', {}), el('button', { type: 'button', onclick: Sh.backToNow }, 'Current'));
     const app = el('div', { class: 'app' }, el('div', { class: 'sidebar-overlay', id: 'sidebarOverlay', onclick: closeSide }), sidebar,
       el('div', { class: 'main-content' }, topbar, note, el('main', { class: 'app__main', id: 'page-root' })));
     $('#app').replaceChildren(app);

@@ -27,7 +27,12 @@
   D.kpi = ({ label, value, count, fmt, note, noteTone, ic, spark, href, tone, accent }) => {
     const v = el('span', { class: 'dkpi__value' }, value != null ? value : '—');
     if (count != null) { v.textContent = '0'; requestAnimationFrame(() => V.countUp(v, count, { fmt })); }
-    const card = el(href ? 'a' : 'div', { class: 'dkpi' + (tone ? ' tone-' + tone : ''), href: href || null, style: accent ? `--d-accent:${accent}` : null },
+    // The trend is drawn as a faint graph behind the text, stretched to fill the card.
+    if (spark && spark.setAttribute && spark.tagName && spark.tagName.toLowerCase() === 'svg') {
+      spark.setAttribute('preserveAspectRatio', 'none');
+      spark.removeAttribute('width'); spark.removeAttribute('height');
+    }
+    const card = el(href ? 'a' : 'div', { class: 'dkpi' + (spark && spark.tagName && spark.tagName.toLowerCase() === 'svg' ? ' has-bg-spark' : '') + (tone ? ' tone-' + tone : ''), href: href || null, style: accent ? `--d-accent:${accent}` : null },
       el('span', { class: 'dkpi__icon' }, icon(ic || 'circle')),
       el('span', { class: 'dkpi__label' }, label), v,
       note ? el('span', { class: 'dkpi__note' + (noteTone ? ' is-' + noteTone : '') }, note) : null,

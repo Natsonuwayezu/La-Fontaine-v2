@@ -83,11 +83,11 @@
     };
     const paintBar = () => {
       const c = counts(), total = S.size;
-      bar.replaceChildren(
+      bar.replaceChildren(...[
         el('div', { class: 'at-bar__nums' },
           el('b', {}, `${c.present} of ${total} present`),
           el('span', { class: 'faint small' }, [c.absent && `${c.absent} absent`, c.late && `${c.late} late`, c.excused && `${c.excused} excused`].filter(Boolean).join(' · ') || (dirty ? 'Not saved yet' : 'Saved'))),
-        editable ? el('button', { type: 'button', class: 'btn btn--primary at-save', onclick: e => save(e.currentTarget) }, icon('floppy-disk'), dirty ? 'Save register' : 'Save again') : null);
+        editable ? el('button', { type: 'button', class: 'btn btn--primary at-save', onclick: e => save(e.currentTarget) }, icon('floppy-disk'), dirty ? 'Save register' : 'Save again') : null].filter(Boolean));
     };
     const setStatus = (id, st) => { const v = S.get(id); if (v.status === st) return; v.status = st; if (st === 'present') v.reason = ''; dirty = true; paintRow(id); paintBar(); };
 

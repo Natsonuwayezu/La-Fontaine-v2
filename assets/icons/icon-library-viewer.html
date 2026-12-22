@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>École La Fontaine — Icon Library</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #161d2e;
+    --panel-2: #1c2438;
+    --border: #2a3450;
+    --text: #e7ebf5;
+    --text-dim: #8b96b3;
+    --accent: #4f8cff;
+    --accent-2: #22c88f;
+    --mono: 'SF Mono', 'Consolas', 'Menlo', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15,20,32,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+  }
+  header h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+  }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+  .controls {
+    display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+  }
+  .controls input, .controls select {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .controls input { flex: 1; min-width: 200px; }
+  main { padding: 20px 24px 80px; max-width: 1200px; margin: 0 auto; }
+  .cat-section { margin-bottom: 34px; }
+  .cat-head { margin-bottom: 12px; }
+  .cat-head h2 {
+    font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--accent-2); margin: 0 0 3px 0; font-weight: 600;
+  }
+  .cat-note { color: var(--text-dim); font-size: 0.82rem; margin: 0; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+  }
+  .icon-card {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 8px 10px;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color .12s, background .12s, transform .12s;
+    font-family: inherit;
+  }
+  .icon-card:hover {
+    border-color: var(--accent);
+    background: var(--panel-2);
+    transform: translateY(-2px);
+  }
+  .icon-card.copied { border-color: var(--accent-2); }
+  .ic { stroke: var(--text); fill: none; stroke-width: 1.8; }
+  .icon-card:hover .ic { stroke: var(--accent); }
+  .ic-name {
+    font-size: 0.68rem; color: var(--text-dim); text-align: center;
+    font-family: var(--mono); word-break: break-word; line-height: 1.2;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%);
+    background: var(--accent-2); color: #06231a; font-weight: 600;
+    padding: 10px 18px; border-radius: 8px; font-size: 0.85rem;
+    transition: transform .2s ease; z-index: 50; font-family: var(--mono);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+  .empty-msg { color: var(--text-dim); text-align: center; padding: 40px; display:none; }
+  .howto {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; margin-bottom: 28px; font-size: 0.85rem; color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .howto code {
+    background: var(--panel-2); color: var(--accent); padding: 1px 6px; border-radius: 4px;
+    font-family: var(--mono); font-size: 0.82rem;
+  }
+  .howto strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="icon-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+  <path d="M22 10v6" />
+  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+<symbol id="icon-school" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M18 4.933V21" />
+  <path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" />
+  <path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" />
+  <path d="M6 4.933V21" />
+  <circle cx="12" cy="9" r="2" /></symbol>
+<symbol id="icon-school-2" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M18 12h.01" />
+  <path d="M18 16h.01" />
+  <path d="M22 7a1 1 0 0 0-1-1h-2a2 2 0 0 1-1.143-.359L13.143 2.36a2 2 0 0 0-2.286-.001L6.143 5.64A2 2 0 0 1 5 6H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z" />
+  <path d="M6 12h.01" />
+  <path d="M6 16h.01" />
+  <circle cx="12" cy="10" r="2" /></symbol>
+<symbol id="icon-book-open" viewBox="0 0 24 24"><path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+<symbol id="icon-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+<symbol id="icon-book-marked" viewBox="0 0 24 24"><path d="M10 2v8l3-3 3 3V2" />
+  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+<symbol id="icon-book-user" viewBox="0 0 24 24"><path d="M15 13a3 3 0 1 0-6 0" />
+  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+  <circle cx="12" cy="8" r="2" /></symbol>
+<symbol id="icon-notebook" viewBox="0 0 24 24"><path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <path d="M16 2v20" /></symbol>
+<symbol id="icon-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
+<symbol id="icon-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+  <path d="M8 10h8" />
+  <path d="M8 18h8" />
+  <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" />
+  <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="icon-pen-tool" viewBox="0 0 24 24"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" />
+  <path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" />
+  <path d="m2.3 2.3 7.286 7.286" />
+  <circle cx="11" cy="11" r="2" /></symbol>
+<symbol id="icon-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+  <path d="m14.5 12.5 2-2" />
+  <path d="m11.5 9.5 2-2" />
+  <path d="m8.5 6.5 2-2" />
+  <path d="m17.5 15.5 2-2" /></symbol>
+<symbol id="icon-puzzle" viewBox="0 0 24 24"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></symbol>
+<symbol id="icon-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" /></symbol>
+<symbol id="icon-brain" viewBox="0 0 24 24"><path d="M12 18V5" />
+  <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" />
+  <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" />
+  <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" />
+  <path d="M18 18a4 4 0 0 0 2-7.464" />
+  <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" />
+  <path d="M6 18a4 4 0 0 1-2-7.464" />
+  <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" /></symbol>
+<symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" /></symbol>
+<symbol id="icon-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="icon-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+  <circle cx="12" cy="7" r="4" /></symbol>
+<symbol id="icon-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <line x1="19" x2="19" y1="8" y2="14" />
+  <line x1="22" x2="16" y1="11" y2="11" /></symbol>
+<symbol id="icon-user-minus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <line x1="22" x2="16" y1="11" y2="11" /></symbol>
+<symbol id="icon-user-check" viewBox="0 0 24 24"><path d="m16 11 2 2 4-4" />
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="icon-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <line x1="17" x2="22" y1="8" y2="13" />
+  <line x1="22" x2="17" y1="8" y2="13" /></symbol>
+<symbol id="icon-user-cog" viewBox="0 0 24 24"><path d="M10 15H6a4 4 0 0 0-4 4v2" />
+  <path d="m14.305 16.53.923-.382" />
+  <path d="m15.228 13.852-.923-.383" />
+  <path d="m16.852 12.228-.383-.923" />
+  <path d="m16.852 17.772-.383.924" />
+  <path d="m19.148 12.228.383-.923" />
+  <path d="m19.53 18.696-.382-.924" />
+  <path d="m20.772 13.852.924-.383" />
+  <path d="m20.772 16.148.924.383" />
+  <circle cx="18" cy="15" r="3" />
+  <circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="icon-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol>
+<symbol id="icon-id-card" viewBox="0 0 24 24"><path d="M16 10h2" />
+  <path d="M16 14h2" />
+  <path d="M6.17 15a3 3 0 0 1 5.66 0" />
+  <circle cx="9" cy="11" r="2" />
+  <rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+<symbol id="icon-contact" viewBox="0 0 24 24"><path d="M16 2v2" />
+  <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+  <path d="M8 2v2" />
+  <circle cx="12" cy="11" r="3" />
+  <rect x="3" y="4" width="18" height="18" rx="2" /></symbol>
+<symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" /></symbol>
+<symbol id="icon-calendar-check" viewBox="0 0 24 24"><path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="m9 16 2 2 4-4" /></symbol>
+<symbol id="icon-calendar-x" viewBox="0 0 24 24"><path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="m14 14-4 4" />
+  <path d="m10 14 4 4" /></symbol>
+<symbol id="icon-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" />
+  <path d="M8 14h.01" />
+  <path d="M12 14h.01" />
+  <path d="M16 14h.01" />
+  <path d="M8 18h.01" />
+  <path d="M12 18h.01" />
+  <path d="M16 18h.01" /></symbol>
+<symbol id="icon-calendar-clock" viewBox="0 0 24 24"><path d="M16 14v2.2l1.6 1" />
+  <path d="M16 2v4" />
+  <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" />
+  <path d="M3 10h5" />
+  <path d="M8 2v4" />
+  <circle cx="16" cy="16" r="6" /></symbol>
+<symbol id="icon-calendar-plus" viewBox="0 0 24 24"><path d="M16 19h6" />
+  <path d="M16 2v4" />
+  <path d="M19 16v6" />
+  <path d="M21 12.598V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5" />
+  <path d="M3 10h18" />
+  <path d="M8 2v4" /></symbol>
+<symbol id="icon-calendar-minus" viewBox="0 0 24 24"><path d="M16 19h6" />
+  <path d="M16 2v4" />
+  <path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5" />
+  <path d="M3 10h18" />
+  <path d="M8 2v4" /></symbol>
+<symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6l4 2" /></symbol>
+<symbol id="icon-clock-3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" /></symbol>
+<symbol id="icon-dollar-sign" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22" />
+  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></symbol>
+<symbol id="icon-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2" />
+  <line x1="2" x2="22" y1="10" y2="10" /></symbol>
+<symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M12 17V7" />
+  <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8" />
+  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></symbol>
+<symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol>
+<symbol id="icon-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19" />
+  <circle cx="6.5" cy="6.5" r="2.5" />
+  <circle cx="17.5" cy="17.5" r="2.5" /></symbol>
+<symbol id="icon-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" /></symbol>
+<symbol id="icon-piggy-bank" viewBox="0 0 24 24"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z" />
+  <path d="M16 10h.01" />
+  <path d="M2 8v1a2 2 0 0 0 2 2h1" /></symbol>
+<symbol id="icon-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M6 12h.01M18 12h.01" /></symbol>
+<symbol id="icon-coins" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />
+  <path d="M15 6h1v4" />
+  <path d="m6.134 14.768.866-.5 2 3.464" />
+  <circle cx="16" cy="8" r="6" /></symbol>
+<symbol id="icon-trending-up" viewBox="0 0 24 24"><path d="M16 7h6v6" />
+  <path d="m22 7-8.5 8.5-5-5L2 17" /></symbol>
+<symbol id="icon-trending-down" viewBox="0 0 24 24"><path d="M16 17h6v-6" />
+  <path d="m22 17-8.5-8.5-5 5L2 7" /></symbol>
+<symbol id="icon-bar-chart" viewBox="0 0 24 24"><path d="M5 21v-6" />
+  <path d="M12 21V9" />
+  <path d="M19 21V3" /></symbol>
+<symbol id="icon-bar-chart-2" viewBox="0 0 24 24"><path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" /></symbol>
+<symbol id="icon-bar-chart-3" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M18 17V9" />
+  <path d="M13 17V5" />
+  <path d="M8 17v-3" /></symbol>
+<symbol id="icon-pie-chart" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+  <path d="M21.21 15.89A10 10 0 1 1 8 2.83" /></symbol>
+<symbol id="icon-line-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" /></symbol>
+<symbol id="icon-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+<symbol id="icon-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" />
+  <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol>
+<symbol id="icon-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" />
+  <circle cx="12" cy="8" r="6" /></symbol>
+<symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" />
+  <path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" />
+  <path d="M18 9h1.5a1 1 0 0 0 0-5H18" />
+  <path d="M4 22h16" />
+  <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
+  <path d="M6 9H4.5a1 1 0 0 1 0-5H6" /></symbol>
+<symbol id="icon-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+<symbol id="icon-medal" viewBox="0 0 24 24"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" />
+  <path d="M11 12 5.12 2.2" />
+  <path d="m13 12 5.88-9.8" />
+  <path d="M8 7h8" />
+  <circle cx="12" cy="17" r="5" />
+  <path d="M12 18v-2h-.5" /></symbol>
+<symbol id="icon-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></symbol>
+<symbol id="icon-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" /></symbol>
+<symbol id="icon-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="M12 11h4" />
+  <path d="M12 16h4" />
+  <path d="M8 11h.01" />
+  <path d="M8 16h.01" /></symbol>
+<symbol id="icon-clipboard-x" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m15 11-6 6" />
+  <path d="m9 11 6 6" /></symbol>
+<symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" /></symbol>
+<symbol id="icon-file-plus" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" /></symbol>
+<symbol id="icon-file-minus" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" /></symbol>
+<symbol id="icon-file-check" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="m9 15 2 2 4-4" /></symbol>
+<symbol id="icon-file-x" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="m14.5 12.5-5 5" />
+  <path d="m9.5 12.5 5 5" /></symbol>
+<symbol id="icon-files" viewBox="0 0 24 24"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+  <path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" />
+  <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /></symbol>
+<symbol id="icon-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+<symbol id="icon-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="icon-folder-plus" viewBox="0 0 24 24"><path d="M12 10v6" />
+  <path d="M9 13h6" />
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+<symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+  <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+<symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></symbol>
+<symbol id="icon-download-cloud" viewBox="0 0 24 24"><path d="M12 13v8l-4-4" />
+  <path d="m12 21 4-4" />
+  <path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284" /></symbol>
+<symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+<symbol id="icon-upload-cloud" viewBox="0 0 24 24"><path d="M12 13v8" />
+  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+  <path d="m8 17 4-4 4 4" /></symbol>
+<symbol id="icon-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
+<symbol id="icon-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <path d="M7 12h10" /></symbol>
+<symbol id="icon-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" />
+  <rect width="5" height="5" x="16" y="3" rx="1" />
+  <rect width="5" height="5" x="3" y="16" rx="1" />
+  <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+  <path d="M21 21v.01" />
+  <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+  <path d="M3 12h.01" />
+  <path d="M12 3h.01" />
+  <path d="M12 16v.01" />
+  <path d="M16 12h1" />
+  <path d="M21 12v.01" />
+  <path d="M12 21v-1" /></symbol>
+<symbol id="icon-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" /></symbol>
+<symbol id="icon-refresh-ccw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+  <path d="M16 16h5v5" /></symbol>
+<symbol id="icon-log-in" viewBox="0 0 24 24"><path d="m10 17 5-5-5-5" />
+  <path d="M15 12H3" />
+  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></symbol>
+<symbol id="icon-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" />
+  <path d="M21 12H9" />
+  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+<symbol id="icon-loader" viewBox="0 0 24 24"><path d="M12 2v4" />
+  <path d="m16.2 7.8 2.9-2.9" />
+  <path d="M18 12h4" />
+  <path d="m16.2 16.2 2.9 2.9" />
+  <path d="M12 18v4" />
+  <path d="m4.9 19.1 2.9-2.9" />
+  <path d="M2 12h4" />
+  <path d="m4.9 4.9 2.9 2.9" /></symbol>
+<symbol id="icon-loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
+<symbol id="icon-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+<symbol id="icon-bell-ring" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M22 8c0-2.3-.8-4.3-2-6" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+  <path d="M4 2C2.8 3.7 2 5.7 2 8" /></symbol>
+<symbol id="icon-bell-off" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" />
+  <path d="m2 2 20 20" />
+  <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" /></symbol>
+<symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="icon-settings-2" viewBox="0 0 24 24"><path d="M14 17H5" />
+  <path d="M19 7h-9" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" /></symbol>
+<symbol id="icon-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" /></symbol>
+<symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="icon-type" viewBox="0 0 24 24"><path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" /></symbol>
+<symbol id="icon-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="icon-filter" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" /></symbol>
+<symbol id="icon-filter-x" viewBox="0 0 24 24"><path d="M12.531 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14v6a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341l.427-.473" />
+  <path d="m16.5 3.5 5 5" />
+  <path d="m21.5 3.5-5 5" /></symbol>
+<symbol id="icon-sort-asc" viewBox="0 0 24 24"><path d="m3 8 4-4 4 4" />
+  <path d="M7 4v16" />
+  <path d="M11 12h4" />
+  <path d="M11 16h7" />
+  <path d="M11 20h10" /></symbol>
+<symbol id="icon-sort-desc" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4" />
+  <path d="M7 20V4" />
+  <path d="M11 4h10" />
+  <path d="M11 8h7" />
+  <path d="M11 12h4" /></symbol>
+<symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+  <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></symbol>
+<symbol id="icon-edit-2" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></symbol>
+<symbol id="icon-edit-3" viewBox="0 0 24 24"><path d="M13 21h8" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></symbol>
+<symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" /></symbol>
+<symbol id="icon-pencil-line" viewBox="0 0 24 24"><path d="M13 21h8" />
+  <path d="m15 5 4 4" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></symbol>
+<symbol id="icon-trash" viewBox="0 0 24 24"><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="icon-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol>
+<symbol id="icon-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M8 12h8" />
+  <path d="M12 8v8" /></symbol>
+<symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+<symbol id="icon-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M8 12h8" /></symbol>
+<symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="icon-check-circle" viewBox="0 0 24 24"><path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" /></symbol>
+<symbol id="icon-check-square" viewBox="0 0 24 24"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344" />
+  <path d="m9 11 3 3L22 4" /></symbol>
+<symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+<symbol id="icon-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="m15 9-6 6" />
+  <path d="m9 9 6 6" /></symbol>
+<symbol id="icon-x-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+  <path d="m15 9-6 6" />
+  <path d="m9 9 6 6" /></symbol>
+<symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="icon-lock-open" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+<symbol id="icon-unlock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+<symbol id="icon-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+<symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="icon-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="M12 8v4" />
+  <path d="M12 16h.01" /></symbol>
+<symbol id="icon-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+  <path d="m21 2-9.6 9.6" />
+  <circle cx="7.5" cy="15.5" r="5.5" /></symbol>
+<symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+  <path d="m2 2 20 20" /></symbol>
+<symbol id="icon-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+  <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+<symbol id="icon-mail-check" viewBox="0 0 24 24"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8" />
+  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+  <path d="m16 19 2 2 4-4" /></symbol>
+<symbol id="icon-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+<symbol id="icon-phone-call" viewBox="0 0 24 24"><path d="M13 2a9 9 0 0 1 9 9" />
+  <path d="M13 6a5 5 0 0 1 5 5" />
+  <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+<symbol id="icon-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
+<symbol id="icon-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" /></symbol>
+<symbol id="icon-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="icon-building" viewBox="0 0 24 24"><path d="M12 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M12 6h.01" />
+  <path d="M16 10h.01" />
+  <path d="M16 14h.01" />
+  <path d="M16 6h.01" />
+  <path d="M8 10h.01" />
+  <path d="M8 14h.01" />
+  <path d="M8 6h.01" />
+  <path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+  <rect x="4" y="2" width="16" height="20" rx="2" /></symbol>
+<symbol id="icon-building-2" viewBox="0 0 24 24"><path d="M10 12h4" />
+  <path d="M10 8h4" />
+  <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+  <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+  <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol>
+<symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+  <circle cx="12" cy="10" r="3" /></symbol>
+<symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" /></symbol>
+<symbol id="icon-languages" viewBox="0 0 24 24"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></symbol>
+<symbol id="icon-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+<symbol id="icon-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
+  <circle cx="12" cy="13" r="3" /></symbol>
+<symbol id="icon-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" />
+  <path d="M2 8.82a15 15 0 0 1 20 0" />
+  <path d="M5 12.859a10 10 0 0 1 14 0" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol>
+<symbol id="icon-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01" />
+  <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+  <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+  <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+  <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+  <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+  <path d="m2 2 20 20" /></symbol>
+<symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol>
+<symbol id="icon-cloud-off" viewBox="0 0 24 24"><path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057" />
+  <path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78" />
+  <path d="m2 2 20 20" /></symbol>
+<symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></symbol>
+<symbol id="icon-battery" viewBox="0 0 24 24"><path d="M 22 14 L 22 10" />
+  <rect x="2" y="6" width="16" height="12" rx="2" /></symbol>
+<symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 2v10" />
+  <path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>
+<symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="icon-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+<symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+<symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></symbol>
+<symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="icon-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></symbol>
+<symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" /></symbol>
+<symbol id="icon-list" viewBox="0 0 24 24"><path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" /></symbol>
+<symbol id="icon-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" /></symbol>
+<symbol id="icon-grid-3x3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M3 15h18" />
+  <path d="M9 3v18" />
+  <path d="M15 3v18" /></symbol>
+<symbol id="icon-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" />
+  <rect width="7" height="5" x="14" y="3" rx="1" />
+  <rect width="7" height="9" x="14" y="12" rx="1" />
+  <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" /></symbol>
+<symbol id="icon-help-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+  <path d="M12 17h.01" /></symbol>
+<symbol id="icon-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" /></symbol>
+<symbol id="icon-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+<symbol id="icon-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+<symbol id="icon-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" />
+  <path d="M10 14 21 3" />
+  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+<symbol id="icon-more-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+  <circle cx="12" cy="5" r="1" />
+  <circle cx="12" cy="19" r="1" /></symbol>
+<symbol id="icon-more-horizontal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" /></symbol>
+<symbol id="icon-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
+<symbol id="icon-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
+<symbol id="icon-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
+<symbol id="icon-thumbs-up" viewBox="0 0 24 24"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+  <path d="M7 10v12" /></symbol>
+<symbol id="icon-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
+<symbol id="icon-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+  <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="icon-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" />
+  <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" />
+  <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="icon-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" /></symbol>
+<symbol id="icon-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></symbol>
+<symbol id="icon-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" />
+  <circle cx="6" cy="12" r="3" />
+  <circle cx="18" cy="19" r="3" />
+  <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+  <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
+<symbol id="icon-undo" viewBox="0 0 24 24"><path d="M3 7v6h6" />
+  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" /></symbol>
+<symbol id="icon-redo" viewBox="0 0 24 24"><path d="M21 7v6h-6" />
+  <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" /></symbol>
+<symbol id="icon-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" /></symbol>
+<symbol id="icon-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" />
+  <line x1="21" x2="16.65" y1="21" y2="16.65" />
+  <line x1="11" x2="11" y1="8" y2="14" />
+  <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+<symbol id="icon-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" />
+  <line x1="21" x2="16.65" y1="21" y2="16.65" />
+  <line x1="8" x2="14" y1="11" y2="11" /></symbol>
+<symbol id="icon-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" />
+  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+  <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+<symbol id="icon-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3" />
+  <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+  <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+  <path d="M16 21v-3a2 2 0 0 1 2-2h3" /></symbol>
+<symbol id="icon-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="icon-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+  <path d="M12 18h.01" /></symbol>
+<symbol id="icon-tablet" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+  <line x1="12" x2="12.01" y1="18" y2="18" /></symbol>
+<symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" /></symbol>
+<symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol>
+<symbol id="icon-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+  <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
+</svg>
+
+
+<header>
+  <h1>École La Fontaine — <span>Icon Library</span></h1>
+  <p>190 icons · 23 categories · self-hosted Lucide SVG sprite · click any icon to copy its usage snippet</p>
+  <div class="controls">
+    <input id="search" type="text" placeholder="Search icons (e.g. fees, calendar, print)..." oninput="filterIcons()">
+    <select id="catFilter" onchange="filterIcons()">
+      <option value="">All categories</option>
+      <option value="Identity & Branding">Identity & Branding</option><option value="Students & Users">Students & Users</option><option value="Attendance & Calendar">Attendance & Calendar</option><option value="Fees & Finance">Fees & Finance</option><option value="Reports & Analytics">Reports & Analytics</option><option value="Grading & Achievement">Grading & Achievement</option><option value="Records & Documents">Records & Documents</option><option value="Print & Export">Print & Export</option><option value="Sync & Session">Sync & Session</option><option value="Notifications">Notifications</option><option value="Settings & Config">Settings & Config</option><option value="Search & Filter">Search & Filter</option><option value="Edit Actions">Edit Actions</option><option value="Add/Remove/Confirm">Add/Remove/Confirm</option><option value="Security">Security</option><option value="Contact & Communication">Contact & Communication</option><option value="Location & Building">Location & Building</option><option value="Media">Media</option><option value="Connectivity & Offline">Connectivity & Offline</option><option value="Theme">Theme</option><option value="Navigation">Navigation</option><option value="Status & Alerts">Status & Alerts</option><option value="Misc Actions">Misc Actions</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="howto">
+    <strong>How to use this sprite in your project:</strong><br>
+    1. Copy <code>sprite.svg</code> into <code>assets/icons/sprite.svg</code> in your repo.<br>
+    2. Load it once, right after <code>&lt;body&gt;</code> opens (fetch + inject, or inline it directly like this page does).<br>
+    3. Reference any icon anywhere with: <code>&lt;svg class="icon"&gt;&lt;use href="#icon-NAME"/&gt;&lt;/svg&gt;</code><br>
+    4. Style with CSS: <code>.icon { width: 20px; height: 20px; stroke: currentColor; fill: none; }</code> — icons inherit color from CSS.<br>
+    5. Add <code>assets/icons/sprite.svg</code> to your service worker's cache list so icons work fully offline.
+  </div>
+
+  <section class="cat-section" data-cat="Identity & Branding">
+<div class="cat-head"><h2>Identity & Branding</h2><p class="cat-note">Login screen, sidebar logo, app header, splash/loading screen</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="graduation-cap" data-id="icon-graduation-cap" onclick="copySnippet('icon-graduation-cap','graduation-cap', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-graduation-cap"/></svg>
+          <span class="ic-name">graduation-cap</span>
+        </button>
+
+        <button class="icon-card" data-name="school" data-id="icon-school" onclick="copySnippet('icon-school','school', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-school"/></svg>
+          <span class="ic-name">school</span>
+        </button>
+
+        <button class="icon-card" data-name="school-2" data-id="icon-school-2" onclick="copySnippet('icon-school-2','school-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-school-2"/></svg>
+          <span class="ic-name">school-2</span>
+        </button>
+
+        <button class="icon-card" data-name="book-open" data-id="icon-book-open" onclick="copySnippet('icon-book-open','book-open', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-book-open"/></svg>
+          <span class="ic-name">book-open</span>
+        </button>
+
+        <button class="icon-card" data-name="book" data-id="icon-book" onclick="copySnippet('icon-book','book', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-book"/></svg>
+          <span class="ic-name">book</span>
+        </button>
+
+        <button class="icon-card" data-name="book-marked" data-id="icon-book-marked" onclick="copySnippet('icon-book-marked','book-marked', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-book-marked"/></svg>
+          <span class="ic-name">book-marked</span>
+        </button>
+
+        <button class="icon-card" data-name="book-user" data-id="icon-book-user" onclick="copySnippet('icon-book-user','book-user', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-book-user"/></svg>
+          <span class="ic-name">book-user</span>
+        </button>
+
+        <button class="icon-card" data-name="notebook" data-id="icon-notebook" onclick="copySnippet('icon-notebook','notebook', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-notebook"/></svg>
+          <span class="ic-name">notebook</span>
+        </button>
+
+        <button class="icon-card" data-name="notebook-pen" data-id="icon-notebook-pen" onclick="copySnippet('icon-notebook-pen','notebook-pen', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-notebook-pen"/></svg>
+          <span class="ic-name">notebook-pen</span>
+        </button>
+
+        <button class="icon-card" data-name="backpack" data-id="icon-backpack" onclick="copySnippet('icon-backpack','backpack', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-backpack"/></svg>
+          <span class="ic-name">backpack</span>
+        </button>
+
+        <button class="icon-card" data-name="pen-tool" data-id="icon-pen-tool" onclick="copySnippet('icon-pen-tool','pen-tool', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-pen-tool"/></svg>
+          <span class="ic-name">pen-tool</span>
+        </button>
+
+        <button class="icon-card" data-name="ruler" data-id="icon-ruler" onclick="copySnippet('icon-ruler','ruler', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-ruler"/></svg>
+          <span class="ic-name">ruler</span>
+        </button>
+
+        <button class="icon-card" data-name="puzzle" data-id="icon-puzzle" onclick="copySnippet('icon-puzzle','puzzle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-puzzle"/></svg>
+          <span class="ic-name">puzzle</span>
+        </button>
+
+        <button class="icon-card" data-name="lightbulb" data-id="icon-lightbulb" onclick="copySnippet('icon-lightbulb','lightbulb', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-lightbulb"/></svg>
+          <span class="ic-name">lightbulb</span>
+        </button>
+
+        <button class="icon-card" data-name="brain" data-id="icon-brain" onclick="copySnippet('icon-brain','brain', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-brain"/></svg>
+          <span class="ic-name">brain</span>
+        </button>
+
+        <button class="icon-card" data-name="sparkles" data-id="icon-sparkles" onclick="copySnippet('icon-sparkles','sparkles', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-sparkles"/></svg>
+          <span class="ic-name">sparkles</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Students & Users">
+<div class="cat-head"><h2>Students & Users</h2><p class="cat-note">Student roster, teacher list, parent contacts, user management</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="users" data-id="icon-users" onclick="copySnippet('icon-users','users', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-users"/></svg>
+          <span class="ic-name">users</span>
+        </button>
+
+        <button class="icon-card" data-name="user" data-id="icon-user" onclick="copySnippet('icon-user','user', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user"/></svg>
+          <span class="ic-name">user</span>
+        </button>
+
+        <button class="icon-card" data-name="user-plus" data-id="icon-user-plus" onclick="copySnippet('icon-user-plus','user-plus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user-plus"/></svg>
+          <span class="ic-name">user-plus</span>
+        </button>
+
+        <button class="icon-card" data-name="user-minus" data-id="icon-user-minus" onclick="copySnippet('icon-user-minus','user-minus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user-minus"/></svg>
+          <span class="ic-name">user-minus</span>
+        </button>
+
+        <button class="icon-card" data-name="user-check" data-id="icon-user-check" onclick="copySnippet('icon-user-check','user-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user-check"/></svg>
+          <span class="ic-name">user-check</span>
+        </button>
+
+        <button class="icon-card" data-name="user-x" data-id="icon-user-x" onclick="copySnippet('icon-user-x','user-x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user-x"/></svg>
+          <span class="ic-name">user-x</span>
+        </button>
+
+        <button class="icon-card" data-name="user-cog" data-id="icon-user-cog" onclick="copySnippet('icon-user-cog','user-cog', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-user-cog"/></svg>
+          <span class="ic-name">user-cog</span>
+        </button>
+
+        <button class="icon-card" data-name="users-round" data-id="icon-users-round" onclick="copySnippet('icon-users-round','users-round', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-users-round"/></svg>
+          <span class="ic-name">users-round</span>
+        </button>
+
+        <button class="icon-card" data-name="id-card" data-id="icon-id-card" onclick="copySnippet('icon-id-card','id-card', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-id-card"/></svg>
+          <span class="ic-name">id-card</span>
+        </button>
+
+        <button class="icon-card" data-name="contact" data-id="icon-contact" onclick="copySnippet('icon-contact','contact', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-contact"/></svg>
+          <span class="ic-name">contact</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Attendance & Calendar">
+<div class="cat-head"><h2>Attendance & Calendar</h2><p class="cat-note">Attendance module, term dates, event scheduling, at-risk flags</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="calendar" data-id="icon-calendar" onclick="copySnippet('icon-calendar','calendar', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar"/></svg>
+          <span class="ic-name">calendar</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-check" data-id="icon-calendar-check" onclick="copySnippet('icon-calendar-check','calendar-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-check"/></svg>
+          <span class="ic-name">calendar-check</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-x" data-id="icon-calendar-x" onclick="copySnippet('icon-calendar-x','calendar-x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-x"/></svg>
+          <span class="ic-name">calendar-x</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-days" data-id="icon-calendar-days" onclick="copySnippet('icon-calendar-days','calendar-days', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-days"/></svg>
+          <span class="ic-name">calendar-days</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-clock" data-id="icon-calendar-clock" onclick="copySnippet('icon-calendar-clock','calendar-clock', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-clock"/></svg>
+          <span class="ic-name">calendar-clock</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-plus" data-id="icon-calendar-plus" onclick="copySnippet('icon-calendar-plus','calendar-plus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-plus"/></svg>
+          <span class="ic-name">calendar-plus</span>
+        </button>
+
+        <button class="icon-card" data-name="calendar-minus" data-id="icon-calendar-minus" onclick="copySnippet('icon-calendar-minus','calendar-minus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calendar-minus"/></svg>
+          <span class="ic-name">calendar-minus</span>
+        </button>
+
+        <button class="icon-card" data-name="clock" data-id="icon-clock" onclick="copySnippet('icon-clock','clock', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clock"/></svg>
+          <span class="ic-name">clock</span>
+        </button>
+
+        <button class="icon-card" data-name="clock-3" data-id="icon-clock-3" onclick="copySnippet('icon-clock-3','clock-3', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clock-3"/></svg>
+          <span class="ic-name">clock-3</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Fees & Finance">
+<div class="cat-head"><h2>Fees & Finance</h2><p class="cat-note">Fee Payment Status module, waivers, invoices, payment history</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="dollar-sign" data-id="icon-dollar-sign" onclick="copySnippet('icon-dollar-sign','dollar-sign', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-dollar-sign"/></svg>
+          <span class="ic-name">dollar-sign</span>
+        </button>
+
+        <button class="icon-card" data-name="credit-card" data-id="icon-credit-card" onclick="copySnippet('icon-credit-card','credit-card', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-credit-card"/></svg>
+          <span class="ic-name">credit-card</span>
+        </button>
+
+        <button class="icon-card" data-name="receipt" data-id="icon-receipt" onclick="copySnippet('icon-receipt','receipt', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-receipt"/></svg>
+          <span class="ic-name">receipt</span>
+        </button>
+
+        <button class="icon-card" data-name="wallet" data-id="icon-wallet" onclick="copySnippet('icon-wallet','wallet', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-wallet"/></svg>
+          <span class="ic-name">wallet</span>
+        </button>
+
+        <button class="icon-card" data-name="percent" data-id="icon-percent" onclick="copySnippet('icon-percent','percent', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-percent"/></svg>
+          <span class="ic-name">percent</span>
+        </button>
+
+        <button class="icon-card" data-name="calculator" data-id="icon-calculator" onclick="copySnippet('icon-calculator','calculator', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-calculator"/></svg>
+          <span class="ic-name">calculator</span>
+        </button>
+
+        <button class="icon-card" data-name="piggy-bank" data-id="icon-piggy-bank" onclick="copySnippet('icon-piggy-bank','piggy-bank', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-piggy-bank"/></svg>
+          <span class="ic-name">piggy-bank</span>
+        </button>
+
+        <button class="icon-card" data-name="banknote" data-id="icon-banknote" onclick="copySnippet('icon-banknote','banknote', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-banknote"/></svg>
+          <span class="ic-name">banknote</span>
+        </button>
+
+        <button class="icon-card" data-name="coins" data-id="icon-coins" onclick="copySnippet('icon-coins','coins', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-coins"/></svg>
+          <span class="ic-name">coins</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Reports & Analytics">
+<div class="cat-head"><h2>Reports & Analytics</h2><p class="cat-note">Report cards, KPI dashboard cards, attendance analytics charts</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="trending-up" data-id="icon-trending-up" onclick="copySnippet('icon-trending-up','trending-up', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-trending-up"/></svg>
+          <span class="ic-name">trending-up</span>
+        </button>
+
+        <button class="icon-card" data-name="trending-down" data-id="icon-trending-down" onclick="copySnippet('icon-trending-down','trending-down', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-trending-down"/></svg>
+          <span class="ic-name">trending-down</span>
+        </button>
+
+        <button class="icon-card" data-name="bar-chart" data-id="icon-bar-chart" onclick="copySnippet('icon-bar-chart','bar-chart', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bar-chart"/></svg>
+          <span class="ic-name">bar-chart</span>
+        </button>
+
+        <button class="icon-card" data-name="bar-chart-2" data-id="icon-bar-chart-2" onclick="copySnippet('icon-bar-chart-2','bar-chart-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bar-chart-2"/></svg>
+          <span class="ic-name">bar-chart-2</span>
+        </button>
+
+        <button class="icon-card" data-name="bar-chart-3" data-id="icon-bar-chart-3" onclick="copySnippet('icon-bar-chart-3','bar-chart-3', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bar-chart-3"/></svg>
+          <span class="ic-name">bar-chart-3</span>
+        </button>
+
+        <button class="icon-card" data-name="pie-chart" data-id="icon-pie-chart" onclick="copySnippet('icon-pie-chart','pie-chart', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-pie-chart"/></svg>
+          <span class="ic-name">pie-chart</span>
+        </button>
+
+        <button class="icon-card" data-name="line-chart" data-id="icon-line-chart" onclick="copySnippet('icon-line-chart','line-chart', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-line-chart"/></svg>
+          <span class="ic-name">line-chart</span>
+        </button>
+
+        <button class="icon-card" data-name="activity" data-id="icon-activity" onclick="copySnippet('icon-activity','activity', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-activity"/></svg>
+          <span class="ic-name">activity</span>
+        </button>
+
+        <button class="icon-card" data-name="gauge" data-id="icon-gauge" onclick="copySnippet('icon-gauge','gauge', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-gauge"/></svg>
+          <span class="ic-name">gauge</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Grading & Achievement">
+<div class="cat-head"><h2>Grading & Achievement</h2><p class="cat-note">Grade decisions, honor roll, pass/fail banners, top performers</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="award" data-id="icon-award" onclick="copySnippet('icon-award','award', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-award"/></svg>
+          <span class="ic-name">award</span>
+        </button>
+
+        <button class="icon-card" data-name="trophy" data-id="icon-trophy" onclick="copySnippet('icon-trophy','trophy', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-trophy"/></svg>
+          <span class="ic-name">trophy</span>
+        </button>
+
+        <button class="icon-card" data-name="star" data-id="icon-star" onclick="copySnippet('icon-star','star', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-star"/></svg>
+          <span class="ic-name">star</span>
+        </button>
+
+        <button class="icon-card" data-name="medal" data-id="icon-medal" onclick="copySnippet('icon-medal','medal', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-medal"/></svg>
+          <span class="ic-name">medal</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Records & Documents">
+<div class="cat-head"><h2>Records & Documents</h2><p class="cat-note">Student files, document uploads, report card PDFs</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="clipboard" data-id="icon-clipboard" onclick="copySnippet('icon-clipboard','clipboard', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clipboard"/></svg>
+          <span class="ic-name">clipboard</span>
+        </button>
+
+        <button class="icon-card" data-name="clipboard-check" data-id="icon-clipboard-check" onclick="copySnippet('icon-clipboard-check','clipboard-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clipboard-check"/></svg>
+          <span class="ic-name">clipboard-check</span>
+        </button>
+
+        <button class="icon-card" data-name="clipboard-list" data-id="icon-clipboard-list" onclick="copySnippet('icon-clipboard-list','clipboard-list', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clipboard-list"/></svg>
+          <span class="ic-name">clipboard-list</span>
+        </button>
+
+        <button class="icon-card" data-name="clipboard-x" data-id="icon-clipboard-x" onclick="copySnippet('icon-clipboard-x','clipboard-x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-clipboard-x"/></svg>
+          <span class="ic-name">clipboard-x</span>
+        </button>
+
+        <button class="icon-card" data-name="file-text" data-id="icon-file-text" onclick="copySnippet('icon-file-text','file-text', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-file-text"/></svg>
+          <span class="ic-name">file-text</span>
+        </button>
+
+        <button class="icon-card" data-name="file-plus" data-id="icon-file-plus" onclick="copySnippet('icon-file-plus','file-plus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-file-plus"/></svg>
+          <span class="ic-name">file-plus</span>
+        </button>
+
+        <button class="icon-card" data-name="file-minus" data-id="icon-file-minus" onclick="copySnippet('icon-file-minus','file-minus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-file-minus"/></svg>
+          <span class="ic-name">file-minus</span>
+        </button>
+
+        <button class="icon-card" data-name="file-check" data-id="icon-file-check" onclick="copySnippet('icon-file-check','file-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-file-check"/></svg>
+          <span class="ic-name">file-check</span>
+        </button>
+
+        <button class="icon-card" data-name="file-x" data-id="icon-file-x" onclick="copySnippet('icon-file-x','file-x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-file-x"/></svg>
+          <span class="ic-name">file-x</span>
+        </button>
+
+        <button class="icon-card" data-name="files" data-id="icon-files" onclick="copySnippet('icon-files','files', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-files"/></svg>
+          <span class="ic-name">files</span>
+        </button>
+
+        <button class="icon-card" data-name="folder" data-id="icon-folder" onclick="copySnippet('icon-folder','folder', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-folder"/></svg>
+          <span class="ic-name">folder</span>
+        </button>
+
+        <button class="icon-card" data-name="folder-open" data-id="icon-folder-open" onclick="copySnippet('icon-folder-open','folder-open', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-folder-open"/></svg>
+          <span class="ic-name">folder-open</span>
+        </button>
+
+        <button class="icon-card" data-name="folder-plus" data-id="icon-folder-plus" onclick="copySnippet('icon-folder-plus','folder-plus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-folder-plus"/></svg>
+          <span class="ic-name">folder-plus</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Print & Export">
+<div class="cat-head"><h2>Print & Export</h2><p class="cat-note">Excel export buttons, print report cards, print fee statements</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="printer" data-id="icon-printer" onclick="copySnippet('icon-printer','printer', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-printer"/></svg>
+          <span class="ic-name">printer</span>
+        </button>
+
+        <button class="icon-card" data-name="download" data-id="icon-download" onclick="copySnippet('icon-download','download', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-download"/></svg>
+          <span class="ic-name">download</span>
+        </button>
+
+        <button class="icon-card" data-name="download-cloud" data-id="icon-download-cloud" onclick="copySnippet('icon-download-cloud','download-cloud', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-download-cloud"/></svg>
+          <span class="ic-name">download-cloud</span>
+        </button>
+
+        <button class="icon-card" data-name="upload" data-id="icon-upload" onclick="copySnippet('icon-upload','upload', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-upload"/></svg>
+          <span class="ic-name">upload</span>
+        </button>
+
+        <button class="icon-card" data-name="upload-cloud" data-id="icon-upload-cloud" onclick="copySnippet('icon-upload-cloud','upload-cloud', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-upload-cloud"/></svg>
+          <span class="ic-name">upload-cloud</span>
+        </button>
+
+        <button class="icon-card" data-name="save" data-id="icon-save" onclick="copySnippet('icon-save','save', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-save"/></svg>
+          <span class="ic-name">save</span>
+        </button>
+
+        <button class="icon-card" data-name="scan-line" data-id="icon-scan-line" onclick="copySnippet('icon-scan-line','scan-line', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-scan-line"/></svg>
+          <span class="ic-name">scan-line</span>
+        </button>
+
+        <button class="icon-card" data-name="qr-code" data-id="icon-qr-code" onclick="copySnippet('icon-qr-code','qr-code', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-qr-code"/></svg>
+          <span class="ic-name">qr-code</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Sync & Session">
+<div class="cat-head"><h2>Sync & Session</h2><p class="cat-note">Login/logout, offline sync status, PWA data refresh</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="refresh-cw" data-id="icon-refresh-cw" onclick="copySnippet('icon-refresh-cw','refresh-cw', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-refresh-cw"/></svg>
+          <span class="ic-name">refresh-cw</span>
+        </button>
+
+        <button class="icon-card" data-name="refresh-ccw" data-id="icon-refresh-ccw" onclick="copySnippet('icon-refresh-ccw','refresh-ccw', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-refresh-ccw"/></svg>
+          <span class="ic-name">refresh-ccw</span>
+        </button>
+
+        <button class="icon-card" data-name="log-in" data-id="icon-log-in" onclick="copySnippet('icon-log-in','log-in', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-log-in"/></svg>
+          <span class="ic-name">log-in</span>
+        </button>
+
+        <button class="icon-card" data-name="log-out" data-id="icon-log-out" onclick="copySnippet('icon-log-out','log-out', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-log-out"/></svg>
+          <span class="ic-name">log-out</span>
+        </button>
+
+        <button class="icon-card" data-name="loader" data-id="icon-loader" onclick="copySnippet('icon-loader','loader', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-loader"/></svg>
+          <span class="ic-name">loader</span>
+        </button>
+
+        <button class="icon-card" data-name="loader-circle" data-id="icon-loader-circle" onclick="copySnippet('icon-loader-circle','loader-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-loader-circle"/></svg>
+          <span class="ic-name">loader-circle</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Notifications">
+<div class="cat-head"><h2>Notifications</h2><p class="cat-note">Fee due alerts, attendance alerts, system notices</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="bell" data-id="icon-bell" onclick="copySnippet('icon-bell','bell', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bell"/></svg>
+          <span class="ic-name">bell</span>
+        </button>
+
+        <button class="icon-card" data-name="bell-ring" data-id="icon-bell-ring" onclick="copySnippet('icon-bell-ring','bell-ring', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bell-ring"/></svg>
+          <span class="ic-name">bell-ring</span>
+        </button>
+
+        <button class="icon-card" data-name="bell-off" data-id="icon-bell-off" onclick="copySnippet('icon-bell-off','bell-off', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-bell-off"/></svg>
+          <span class="ic-name">bell-off</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Settings & Config">
+<div class="cat-head"><h2>Settings & Config</h2><p class="cat-note">School settings page, pass mark config, theme options</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="settings" data-id="icon-settings" onclick="copySnippet('icon-settings','settings', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-settings"/></svg>
+          <span class="ic-name">settings</span>
+        </button>
+
+        <button class="icon-card" data-name="settings-2" data-id="icon-settings-2" onclick="copySnippet('icon-settings-2','settings-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-settings-2"/></svg>
+          <span class="ic-name">settings-2</span>
+        </button>
+
+        <button class="icon-card" data-name="sliders-horizontal" data-id="icon-sliders-horizontal" onclick="copySnippet('icon-sliders-horizontal','sliders-horizontal', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-sliders-horizontal"/></svg>
+          <span class="ic-name">sliders-horizontal</span>
+        </button>
+
+        <button class="icon-card" data-name="palette" data-id="icon-palette" onclick="copySnippet('icon-palette','palette', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-palette"/></svg>
+          <span class="ic-name">palette</span>
+        </button>
+
+        <button class="icon-card" data-name="type" data-id="icon-type" onclick="copySnippet('icon-type','type', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-type"/></svg>
+          <span class="ic-name">type</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Search & Filter">
+<div class="cat-head"><h2>Search & Filter</h2><p class="cat-note">Fee status filters, student search, table sorting</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="search" data-id="icon-search" onclick="copySnippet('icon-search','search', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-search"/></svg>
+          <span class="ic-name">search</span>
+        </button>
+
+        <button class="icon-card" data-name="filter" data-id="icon-filter" onclick="copySnippet('icon-filter','filter', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-filter"/></svg>
+          <span class="ic-name">filter</span>
+        </button>
+
+        <button class="icon-card" data-name="filter-x" data-id="icon-filter-x" onclick="copySnippet('icon-filter-x','filter-x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-filter-x"/></svg>
+          <span class="ic-name">filter-x</span>
+        </button>
+
+        <button class="icon-card" data-name="sort-asc" data-id="icon-sort-asc" onclick="copySnippet('icon-sort-asc','sort-asc', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-sort-asc"/></svg>
+          <span class="ic-name">sort-asc</span>
+        </button>
+
+        <button class="icon-card" data-name="sort-desc" data-id="icon-sort-desc" onclick="copySnippet('icon-sort-desc','sort-desc', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-sort-desc"/></svg>
+          <span class="ic-name">sort-desc</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Edit Actions">
+<div class="cat-head"><h2>Edit Actions</h2><p class="cat-note">Inline edit buttons across all data tables</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="edit" data-id="icon-edit" onclick="copySnippet('icon-edit','edit', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-edit"/></svg>
+          <span class="ic-name">edit</span>
+        </button>
+
+        <button class="icon-card" data-name="edit-2" data-id="icon-edit-2" onclick="copySnippet('icon-edit-2','edit-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-edit-2"/></svg>
+          <span class="ic-name">edit-2</span>
+        </button>
+
+        <button class="icon-card" data-name="edit-3" data-id="icon-edit-3" onclick="copySnippet('icon-edit-3','edit-3', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-edit-3"/></svg>
+          <span class="ic-name">edit-3</span>
+        </button>
+
+        <button class="icon-card" data-name="pencil" data-id="icon-pencil" onclick="copySnippet('icon-pencil','pencil', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-pencil"/></svg>
+          <span class="ic-name">pencil</span>
+        </button>
+
+        <button class="icon-card" data-name="pencil-line" data-id="icon-pencil-line" onclick="copySnippet('icon-pencil-line','pencil-line', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-pencil-line"/></svg>
+          <span class="ic-name">pencil-line</span>
+        </button>
+
+        <button class="icon-card" data-name="trash" data-id="icon-trash" onclick="copySnippet('icon-trash','trash', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-trash"/></svg>
+          <span class="ic-name">trash</span>
+        </button>
+
+        <button class="icon-card" data-name="trash-2" data-id="icon-trash-2" onclick="copySnippet('icon-trash-2','trash-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-trash-2"/></svg>
+          <span class="ic-name">trash-2</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Add/Remove/Confirm">
+<div class="cat-head"><h2>Add/Remove/Confirm</h2><p class="cat-note">Add student/add payment buttons, confirm/cancel dialogs</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="plus" data-id="icon-plus" onclick="copySnippet('icon-plus','plus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-plus"/></svg>
+          <span class="ic-name">plus</span>
+        </button>
+
+        <button class="icon-card" data-name="plus-circle" data-id="icon-plus-circle" onclick="copySnippet('icon-plus-circle','plus-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-plus-circle"/></svg>
+          <span class="ic-name">plus-circle</span>
+        </button>
+
+        <button class="icon-card" data-name="minus" data-id="icon-minus" onclick="copySnippet('icon-minus','minus', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-minus"/></svg>
+          <span class="ic-name">minus</span>
+        </button>
+
+        <button class="icon-card" data-name="minus-circle" data-id="icon-minus-circle" onclick="copySnippet('icon-minus-circle','minus-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-minus-circle"/></svg>
+          <span class="ic-name">minus-circle</span>
+        </button>
+
+        <button class="icon-card" data-name="check" data-id="icon-check" onclick="copySnippet('icon-check','check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-check"/></svg>
+          <span class="ic-name">check</span>
+        </button>
+
+        <button class="icon-card" data-name="check-circle" data-id="icon-check-circle" onclick="copySnippet('icon-check-circle','check-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-check-circle"/></svg>
+          <span class="ic-name">check-circle</span>
+        </button>
+
+        <button class="icon-card" data-name="check-square" data-id="icon-check-square" onclick="copySnippet('icon-check-square','check-square', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-check-square"/></svg>
+          <span class="ic-name">check-square</span>
+        </button>
+
+        <button class="icon-card" data-name="x" data-id="icon-x" onclick="copySnippet('icon-x','x', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-x"/></svg>
+          <span class="ic-name">x</span>
+        </button>
+
+        <button class="icon-card" data-name="x-circle" data-id="icon-x-circle" onclick="copySnippet('icon-x-circle','x-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-x-circle"/></svg>
+          <span class="ic-name">x-circle</span>
+        </button>
+
+        <button class="icon-card" data-name="x-square" data-id="icon-x-square" onclick="copySnippet('icon-x-square','x-square', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-x-square"/></svg>
+          <span class="ic-name">x-square</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Security">
+<div class="cat-head"><h2>Security</h2><p class="cat-note">Role-based access, password fields, admin-only sections</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="lock" data-id="icon-lock" onclick="copySnippet('icon-lock','lock', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-lock"/></svg>
+          <span class="ic-name">lock</span>
+        </button>
+
+        <button class="icon-card" data-name="lock-open" data-id="icon-lock-open" onclick="copySnippet('icon-lock-open','lock-open', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-lock-open"/></svg>
+          <span class="ic-name">lock-open</span>
+        </button>
+
+        <button class="icon-card" data-name="unlock" data-id="icon-unlock" onclick="copySnippet('icon-unlock','unlock', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-unlock"/></svg>
+          <span class="ic-name">unlock</span>
+        </button>
+
+        <button class="icon-card" data-name="shield" data-id="icon-shield" onclick="copySnippet('icon-shield','shield', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-shield"/></svg>
+          <span class="ic-name">shield</span>
+        </button>
+
+        <button class="icon-card" data-name="shield-check" data-id="icon-shield-check" onclick="copySnippet('icon-shield-check','shield-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-shield-check"/></svg>
+          <span class="ic-name">shield-check</span>
+        </button>
+
+        <button class="icon-card" data-name="shield-alert" data-id="icon-shield-alert" onclick="copySnippet('icon-shield-alert','shield-alert', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-shield-alert"/></svg>
+          <span class="ic-name">shield-alert</span>
+        </button>
+
+        <button class="icon-card" data-name="key" data-id="icon-key" onclick="copySnippet('icon-key','key', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-key"/></svg>
+          <span class="ic-name">key</span>
+        </button>
+
+        <button class="icon-card" data-name="eye" data-id="icon-eye" onclick="copySnippet('icon-eye','eye', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-eye"/></svg>
+          <span class="ic-name">eye</span>
+        </button>
+
+        <button class="icon-card" data-name="eye-off" data-id="icon-eye-off" onclick="copySnippet('icon-eye-off','eye-off', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-eye-off"/></svg>
+          <span class="ic-name">eye-off</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Contact & Communication">
+<div class="cat-head"><h2>Contact & Communication</h2><p class="cat-note">Parent contact info, SMS/email notices</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="mail" data-id="icon-mail" onclick="copySnippet('icon-mail','mail', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-mail"/></svg>
+          <span class="ic-name">mail</span>
+        </button>
+
+        <button class="icon-card" data-name="mail-check" data-id="icon-mail-check" onclick="copySnippet('icon-mail-check','mail-check', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-mail-check"/></svg>
+          <span class="ic-name">mail-check</span>
+        </button>
+
+        <button class="icon-card" data-name="phone" data-id="icon-phone" onclick="copySnippet('icon-phone','phone', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-phone"/></svg>
+          <span class="ic-name">phone</span>
+        </button>
+
+        <button class="icon-card" data-name="phone-call" data-id="icon-phone-call" onclick="copySnippet('icon-phone-call','phone-call', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-phone-call"/></svg>
+          <span class="ic-name">phone-call</span>
+        </button>
+
+        <button class="icon-card" data-name="message-square" data-id="icon-message-square" onclick="copySnippet('icon-message-square','message-square', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-message-square"/></svg>
+          <span class="ic-name">message-square</span>
+        </button>
+
+        <button class="icon-card" data-name="send" data-id="icon-send" onclick="copySnippet('icon-send','send', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-send"/></svg>
+          <span class="ic-name">send</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Location & Building">
+<div class="cat-head"><h2>Location & Building</h2><p class="cat-note">School address, campus/branch selector (multi-school future)</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="home" data-id="icon-home" onclick="copySnippet('icon-home','home', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-home"/></svg>
+          <span class="ic-name">home</span>
+        </button>
+
+        <button class="icon-card" data-name="building" data-id="icon-building" onclick="copySnippet('icon-building','building', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-building"/></svg>
+          <span class="ic-name">building</span>
+        </button>
+
+        <button class="icon-card" data-name="building-2" data-id="icon-building-2" onclick="copySnippet('icon-building-2','building-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-building-2"/></svg>
+          <span class="ic-name">building-2</span>
+        </button>
+
+        <button class="icon-card" data-name="map-pin" data-id="icon-map-pin" onclick="copySnippet('icon-map-pin','map-pin', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-map-pin"/></svg>
+          <span class="ic-name">map-pin</span>
+        </button>
+
+        <button class="icon-card" data-name="globe" data-id="icon-globe" onclick="copySnippet('icon-globe','globe', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-globe"/></svg>
+          <span class="ic-name">globe</span>
+        </button>
+
+        <button class="icon-card" data-name="languages" data-id="icon-languages" onclick="copySnippet('icon-languages','languages', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-languages"/></svg>
+          <span class="ic-name">languages</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Media">
+<div class="cat-head"><h2>Media</h2><p class="cat-note">Student photos, school logo upload</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="image" data-id="icon-image" onclick="copySnippet('icon-image','image', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-image"/></svg>
+          <span class="ic-name">image</span>
+        </button>
+
+        <button class="icon-card" data-name="camera" data-id="icon-camera" onclick="copySnippet('icon-camera','camera', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-camera"/></svg>
+          <span class="ic-name">camera</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Connectivity & Offline">
+<div class="cat-head"><h2>Connectivity & Offline</h2><p class="cat-note">PWA offline banner, service worker sync status</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="wifi" data-id="icon-wifi" onclick="copySnippet('icon-wifi','wifi', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-wifi"/></svg>
+          <span class="ic-name">wifi</span>
+        </button>
+
+        <button class="icon-card" data-name="wifi-off" data-id="icon-wifi-off" onclick="copySnippet('icon-wifi-off','wifi-off', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-wifi-off"/></svg>
+          <span class="ic-name">wifi-off</span>
+        </button>
+
+        <button class="icon-card" data-name="cloud" data-id="icon-cloud" onclick="copySnippet('icon-cloud','cloud', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-cloud"/></svg>
+          <span class="ic-name">cloud</span>
+        </button>
+
+        <button class="icon-card" data-name="cloud-off" data-id="icon-cloud-off" onclick="copySnippet('icon-cloud-off','cloud-off', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-cloud-off"/></svg>
+          <span class="ic-name">cloud-off</span>
+        </button>
+
+        <button class="icon-card" data-name="database" data-id="icon-database" onclick="copySnippet('icon-database','database', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-database"/></svg>
+          <span class="ic-name">database</span>
+        </button>
+
+        <button class="icon-card" data-name="battery" data-id="icon-battery" onclick="copySnippet('icon-battery','battery', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-battery"/></svg>
+          <span class="ic-name">battery</span>
+        </button>
+
+        <button class="icon-card" data-name="power" data-id="icon-power" onclick="copySnippet('icon-power','power', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-power"/></svg>
+          <span class="ic-name">power</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Theme">
+<div class="cat-head"><h2>Theme</h2><p class="cat-note">Dark/light mode toggle</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="moon" data-id="icon-moon" onclick="copySnippet('icon-moon','moon', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-moon"/></svg>
+          <span class="ic-name">moon</span>
+        </button>
+
+        <button class="icon-card" data-name="sun" data-id="icon-sun" onclick="copySnippet('icon-sun','sun', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-sun"/></svg>
+          <span class="ic-name">sun</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Navigation">
+<div class="cat-head"><h2>Navigation</h2><p class="cat-note">Sidebar menu, breadcrumbs, pagination, dashboard layout switch</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="chevron-down" data-id="icon-chevron-down" onclick="copySnippet('icon-chevron-down','chevron-down', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-chevron-down"/></svg>
+          <span class="ic-name">chevron-down</span>
+        </button>
+
+        <button class="icon-card" data-name="chevron-up" data-id="icon-chevron-up" onclick="copySnippet('icon-chevron-up','chevron-up', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-chevron-up"/></svg>
+          <span class="ic-name">chevron-up</span>
+        </button>
+
+        <button class="icon-card" data-name="chevron-left" data-id="icon-chevron-left" onclick="copySnippet('icon-chevron-left','chevron-left', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-chevron-left"/></svg>
+          <span class="ic-name">chevron-left</span>
+        </button>
+
+        <button class="icon-card" data-name="chevron-right" data-id="icon-chevron-right" onclick="copySnippet('icon-chevron-right','chevron-right', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-chevron-right"/></svg>
+          <span class="ic-name">chevron-right</span>
+        </button>
+
+        <button class="icon-card" data-name="arrow-left" data-id="icon-arrow-left" onclick="copySnippet('icon-arrow-left','arrow-left', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-arrow-left"/></svg>
+          <span class="ic-name">arrow-left</span>
+        </button>
+
+        <button class="icon-card" data-name="arrow-right" data-id="icon-arrow-right" onclick="copySnippet('icon-arrow-right','arrow-right', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-arrow-right"/></svg>
+          <span class="ic-name">arrow-right</span>
+        </button>
+
+        <button class="icon-card" data-name="arrow-up-right" data-id="icon-arrow-up-right" onclick="copySnippet('icon-arrow-up-right','arrow-up-right', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-arrow-up-right"/></svg>
+          <span class="ic-name">arrow-up-right</span>
+        </button>
+
+        <button class="icon-card" data-name="menu" data-id="icon-menu" onclick="copySnippet('icon-menu','menu', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-menu"/></svg>
+          <span class="ic-name">menu</span>
+        </button>
+
+        <button class="icon-card" data-name="list" data-id="icon-list" onclick="copySnippet('icon-list','list', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-list"/></svg>
+          <span class="ic-name">list</span>
+        </button>
+
+        <button class="icon-card" data-name="list-checks" data-id="icon-list-checks" onclick="copySnippet('icon-list-checks','list-checks', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-list-checks"/></svg>
+          <span class="ic-name">list-checks</span>
+        </button>
+
+        <button class="icon-card" data-name="grid-3x3" data-id="icon-grid-3x3" onclick="copySnippet('icon-grid-3x3','grid-3x3', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-grid-3x3"/></svg>
+          <span class="ic-name">grid-3x3</span>
+        </button>
+
+        <button class="icon-card" data-name="layout-dashboard" data-id="icon-layout-dashboard" onclick="copySnippet('icon-layout-dashboard','layout-dashboard', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-layout-dashboard"/></svg>
+          <span class="ic-name">layout-dashboard</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Status & Alerts">
+<div class="cat-head"><h2>Status & Alerts</h2><p class="cat-note">Form validation, error/warning/success toasts</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="info" data-id="icon-info" onclick="copySnippet('icon-info','info', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-info"/></svg>
+          <span class="ic-name">info</span>
+        </button>
+
+        <button class="icon-card" data-name="help-circle" data-id="icon-help-circle" onclick="copySnippet('icon-help-circle','help-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-help-circle"/></svg>
+          <span class="ic-name">help-circle</span>
+        </button>
+
+        <button class="icon-card" data-name="alert-triangle" data-id="icon-alert-triangle" onclick="copySnippet('icon-alert-triangle','alert-triangle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-alert-triangle"/></svg>
+          <span class="ic-name">alert-triangle</span>
+        </button>
+
+        <button class="icon-card" data-name="alert-circle" data-id="icon-alert-circle" onclick="copySnippet('icon-alert-circle','alert-circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-alert-circle"/></svg>
+          <span class="ic-name">alert-circle</span>
+        </button>
+</div></section>
+<section class="cat-section" data-cat="Misc Actions">
+<div class="cat-head"><h2>Misc Actions</h2><p class="cat-note">General-purpose actions used across multiple modules</p></div>
+<div class="grid">
+
+        <button class="icon-card" data-name="copy" data-id="icon-copy" onclick="copySnippet('icon-copy','copy', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-copy"/></svg>
+          <span class="ic-name">copy</span>
+        </button>
+
+        <button class="icon-card" data-name="link" data-id="icon-link" onclick="copySnippet('icon-link','link', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-link"/></svg>
+          <span class="ic-name">link</span>
+        </button>
+
+        <button class="icon-card" data-name="external-link" data-id="icon-external-link" onclick="copySnippet('icon-external-link','external-link', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-external-link"/></svg>
+          <span class="ic-name">external-link</span>
+        </button>
+
+        <button class="icon-card" data-name="more-vertical" data-id="icon-more-vertical" onclick="copySnippet('icon-more-vertical','more-vertical', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-more-vertical"/></svg>
+          <span class="ic-name">more-vertical</span>
+        </button>
+
+        <button class="icon-card" data-name="more-horizontal" data-id="icon-more-horizontal" onclick="copySnippet('icon-more-horizontal','more-horizontal', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-more-horizontal"/></svg>
+          <span class="ic-name">more-horizontal</span>
+        </button>
+
+        <button class="icon-card" data-name="square" data-id="icon-square" onclick="copySnippet('icon-square','square', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-square"/></svg>
+          <span class="ic-name">square</span>
+        </button>
+
+        <button class="icon-card" data-name="circle" data-id="icon-circle" onclick="copySnippet('icon-circle','circle', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-circle"/></svg>
+          <span class="ic-name">circle</span>
+        </button>
+
+        <button class="icon-card" data-name="heart" data-id="icon-heart" onclick="copySnippet('icon-heart','heart', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-heart"/></svg>
+          <span class="ic-name">heart</span>
+        </button>
+
+        <button class="icon-card" data-name="thumbs-up" data-id="icon-thumbs-up" onclick="copySnippet('icon-thumbs-up','thumbs-up', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-thumbs-up"/></svg>
+          <span class="ic-name">thumbs-up</span>
+        </button>
+
+        <button class="icon-card" data-name="flag" data-id="icon-flag" onclick="copySnippet('icon-flag','flag', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-flag"/></svg>
+          <span class="ic-name">flag</span>
+        </button>
+
+        <button class="icon-card" data-name="tag" data-id="icon-tag" onclick="copySnippet('icon-tag','tag', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-tag"/></svg>
+          <span class="ic-name">tag</span>
+        </button>
+
+        <button class="icon-card" data-name="tags" data-id="icon-tags" onclick="copySnippet('icon-tags','tags', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-tags"/></svg>
+          <span class="ic-name">tags</span>
+        </button>
+
+        <button class="icon-card" data-name="archive" data-id="icon-archive" onclick="copySnippet('icon-archive','archive', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-archive"/></svg>
+          <span class="ic-name">archive</span>
+        </button>
+
+        <button class="icon-card" data-name="inbox" data-id="icon-inbox" onclick="copySnippet('icon-inbox','inbox', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-inbox"/></svg>
+          <span class="ic-name">inbox</span>
+        </button>
+
+        <button class="icon-card" data-name="share-2" data-id="icon-share-2" onclick="copySnippet('icon-share-2','share-2', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-share-2"/></svg>
+          <span class="ic-name">share-2</span>
+        </button>
+
+        <button class="icon-card" data-name="undo" data-id="icon-undo" onclick="copySnippet('icon-undo','undo', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-undo"/></svg>
+          <span class="ic-name">undo</span>
+        </button>
+
+        <button class="icon-card" data-name="redo" data-id="icon-redo" onclick="copySnippet('icon-redo','redo', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-redo"/></svg>
+          <span class="ic-name">redo</span>
+        </button>
+
+        <button class="icon-card" data-name="rotate-ccw" data-id="icon-rotate-ccw" onclick="copySnippet('icon-rotate-ccw','rotate-ccw', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-rotate-ccw"/></svg>
+          <span class="ic-name">rotate-ccw</span>
+        </button>
+
+        <button class="icon-card" data-name="zoom-in" data-id="icon-zoom-in" onclick="copySnippet('icon-zoom-in','zoom-in', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-zoom-in"/></svg>
+          <span class="ic-name">zoom-in</span>
+        </button>
+
+        <button class="icon-card" data-name="zoom-out" data-id="icon-zoom-out" onclick="copySnippet('icon-zoom-out','zoom-out', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-zoom-out"/></svg>
+          <span class="ic-name">zoom-out</span>
+        </button>
+
+        <button class="icon-card" data-name="maximize" data-id="icon-maximize" onclick="copySnippet('icon-maximize','maximize', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-maximize"/></svg>
+          <span class="ic-name">maximize</span>
+        </button>
+
+        <button class="icon-card" data-name="minimize" data-id="icon-minimize" onclick="copySnippet('icon-minimize','minimize', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-minimize"/></svg>
+          <span class="ic-name">minimize</span>
+        </button>
+
+        <button class="icon-card" data-name="monitor" data-id="icon-monitor" onclick="copySnippet('icon-monitor','monitor', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-monitor"/></svg>
+          <span class="ic-name">monitor</span>
+        </button>
+
+        <button class="icon-card" data-name="smartphone" data-id="icon-smartphone" onclick="copySnippet('icon-smartphone','smartphone', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-smartphone"/></svg>
+          <span class="ic-name">smartphone</span>
+        </button>
+
+        <button class="icon-card" data-name="tablet" data-id="icon-tablet" onclick="copySnippet('icon-tablet','tablet', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-tablet"/></svg>
+          <span class="ic-name">tablet</span>
+        </button>
+
+        <button class="icon-card" data-name="target" data-id="icon-target" onclick="copySnippet('icon-target','target', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-target"/></svg>
+          <span class="ic-name">target</span>
+        </button>
+
+        <button class="icon-card" data-name="compass" data-id="icon-compass" onclick="copySnippet('icon-compass','compass', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-compass"/></svg>
+          <span class="ic-name">compass</span>
+        </button>
+
+        <button class="icon-card" data-name="briefcase" data-id="icon-briefcase" onclick="copySnippet('icon-briefcase','briefcase', this)">
+          <svg class="ic" width="26" height="26"><use href="#icon-briefcase"/></svg>
+          <span class="ic-name">briefcase</span>
+        </button>
+</div></section>
+
+  <div class="empty-msg" id="emptyMsg">No icons match your search.</div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function copySnippet(id, name, el) {
+  const snippet = `<svg class="icon"><use href="#${id}"/></svg>`;
+  navigator.clipboard.writeText(snippet).then(() => {
+    const toast = document.getElementById('toast');
+    toast.textContent = `Copied: ${name} → <use href="#${id}"/>`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1600);
+    el.classList.add('copied');
+    setTimeout(() => el.classList.remove('copied'), 900);
+  });
+}
+
+function filterIcons() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const cat = document.getElementById('catFilter').value;
+  let anyVisible = false;
+  document.querySelectorAll('.cat-section').forEach(sec => {
+    const secCat = sec.dataset.cat;
+    let sectionHasMatch = false;
+    sec.querySelectorAll('.icon-card').forEach(card => {
+      const name = card.dataset.name;
+      const matchesText = !q || name.includes(q);
+      const matchesCat = !cat || cat === secCat;
+      const show = matchesText && matchesCat;
+      card.classList.toggle('hidden', !show);
+      if (show) sectionHasMatch = true;
+    });
+    sec.classList.toggle('hidden', !sectionHasMatch);
+    if (sectionHasMatch) anyVisible = true;
+  });
+  document.getElementById('emptyMsg').style.display = anyVisible ? 'none' : 'block';
+}
+</script>
+
+</body>
+</html>

@@ -3,17 +3,17 @@
   const { el, icon } = ELF.utils, D = ELF.dash, ui = ELF.ui;
   const rpc = (fn, a) => ELF.api.rpc(fn, a);
   const put = (node, ...k) => node.replaceChildren(...k.flat().filter(x => x != null && x !== false));
-  const S = { year: null }; let host = null, years = null;
+  let host = null;
+  const H = ELF.hol;
 
   async function load(){
-    try { put(host, D.skeleton()); const o = await rpc('_hs_options', { p_year: S.year }); S.year = o.year.id; years = o.years;
-      const mine = await rpc('_hs_mine', { p_year: S.year }); list(o, mine); } catch (e) { put(host, D.failed(e, load)); }
+    try { put(host, D.skeleton()); const o = await rpc('_hs_options', { p_after: H.after() });
+      const mine = await rpc('_hs_mine', { p_after: o.period.after_term_id }); list(o, mine); } catch (e) { put(host, D.failed(e, load)); }
   }
   function list(o, mine){
-    const ys = ui.field({ label: 'Year', type: 'select', value: String(S.year), options: years.map(y => ({ value: String(y.id), label: y.name + (y.active ? ' (current)' : '') })) });
-    ys.input.onchange = () => { S.year = Number(ys.input.value); load(); };
-    put(host, ELF.shell.pageHead({ title: 'Holiday session · Marks', sub: o.year.name }), el('div', { class: 'hs-top' }, ys.wrap),
-      mine.length ? el('div', { class: 'hm-list' }, mine.map(m => block(m))) : ui.empty({ icon: 'sun', title: 'Nothing to mark', text: o.role === 'teacher' ? 'You are not assigned to a holiday-session subject this year.' : 'Create classes and subjects in Holiday session · Enrolment first.' }));
+    put(host, ELF.shell.pageHead({ title: 'Holiday marks entry', sub: H.sub(o.period) }), H.banner(o.period),
+      mine.length ? el('div', { class: 'hm-list' }, mine.map(m => block(m)))
+        : ui.empty({ icon: 'sun', title: 'Nothing to mark', text: o.role === 'teacher' ? 'You are not assigned to a subject in this holiday.' : 'Create the classes and subjects of this holiday on Holiday enrolment first.' }));
   }
   function block(m){
     return el('div', { class: 'card hm-block' }, el('div', { class: 'hm-block__h' }, el('div', {}, el('b', {}, m.subject), el('small', {}, ` · ${m.class} · ${m.learners} learners`)),

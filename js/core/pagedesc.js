@@ -8,7 +8,7 @@
     teachers:'Staff accounts and roles', 'teacher-assignments':'Who teaches what, and where', timetable:'The weekly timetable', 'timetable-builder':'Build and print timetables',
     'finance-dashboard':'Money in, money owed', 'record-payment':'Receive a fee payment', receipts:'All receipts and reprints', 'fee-structure':'Fee types and prices per class',
     'fee-waivers':'Discounts and cancellations', 'payment-reversals':'Correct a wrong payment', balances:'Who owes what', statements:'A learner\'s account for the year', 'finance-audit':'Who did what with money',
-    'holidays-enrolment':'Who joined the holiday programme', 'holidays-marks':'Holiday test marks', 'holidays-reports':'Holiday results and reports',
+    'holidays-enrolment':'Holiday classes, teachers and learners', 'holidays-approvals':'Approve who joins the holiday coaching', 'holidays-marks':'Enter holiday test marks', 'holidays-database':'Every holiday mark of a class', 'holidays-register':'Holiday results of a class', 'holidays-reports':'Holiday report cards to print',
     announcements:'Messages to staff', reminders:'Things to remember and when', notifications:'Your messages',
     'bulk-import':'Add many learners from a file', 'bulk-export':'Download data as files', backup:'Save a copy of the data',
     'years-terms':'School years, terms and dates', 'classes-subjects':'Classes, subjects and marks out of', 'users-roles':'Accounts and what each may do',

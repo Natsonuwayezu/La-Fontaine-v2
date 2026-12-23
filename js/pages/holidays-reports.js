@@ -1,43 +1,54 @@
-// Holiday session: results of a class (average per subject, overall %, position). Print it or save as CSV.
+// Holiday report cards: one card per learner for a holiday class, printed one per page. The results table is on Holiday class register.
 (function(){
-  const { el, icon } = ELF.utils, D = ELF.dash, ui = ELF.ui, K = ELF.printkit;
+  const { el, icon } = ELF.utils, D = ELF.dash, ui = ELF.ui, K = ELF.printkit, H = ELF.hol;
   const rpc = (fn, a) => ELF.api.rpc(fn, a);
   const put = (node, ...k) => node.replaceChildren(...k.flat().filter(x => x != null && x !== false));
-  const S = { year: null, cls: null }; let host = null, opts = null, body = null, data = null;
-  const red = v => v != null && v < 50;
+  const S = { cls: null }; let host = null, lst = null, body = null, data = null;
+  const pos = r => r.pos == null ? '–' : H.pos(r.pos, data.ranked);
 
   async function load(){
-    try { put(host, D.skeleton()); opts = await rpc('_hs_options', { p_year: S.year }); S.year = opts.year.id;
-      if (!opts.classes.some(c => c.id === S.cls)) S.cls = opts.classes.length ? opts.classes[0].id : null; draw(); fetch1(); } catch (e) { put(host, D.failed(e, load)); }
-  }
-  function draw(){
-    const ys = ui.field({ label: 'Year', type: 'select', value: String(S.year), options: opts.years.map(y => ({ value: String(y.id), label: y.name + (y.active ? ' (current)' : '') })) });
-    ys.input.onchange = () => { S.year = Number(ys.input.value); S.cls = null; load(); };
-    body = el('div', {});
-    put(host, ELF.shell.pageHead({ title: 'Holiday session · Reports', sub: opts.year.name, actions: [el('button', { class: 'btn btn--soft', id: 'hr-csv', onclick: csv }, icon('file-csv'), 'CSV'), el('button', { class: 'btn btn--primary', id: 'hr-print', onclick: printIt }, icon('print'), 'Print')] }),
-      el('div', { class: 'hs-top' }, ys.wrap), el('div', { class: 'stu-chips tt-pick' }, opts.classes.map(c => el('button', { type: 'button', class: 'chip' + (c.id === S.cls ? ' is-on' : ''), onclick: () => { S.cls = c.id; draw(); fetch1(); } }, c.name))), body);
+    try {
+      put(host, D.skeleton()); lst = await rpc('_hs_class_list', { p_after: H.after() });
+      if (!lst.classes.some(c => c.id === S.cls)) S.cls = lst.classes.length ? lst.classes[0].id : null;
+      put(host, ELF.shell.pageHead({ title: 'Holiday report cards', sub: H.sub(lst.period), actions: [el('button', { class: 'btn btn--soft', id: 'hr-csv', onclick: csv }, icon('file-csv'), 'CSV'), el('button', { class: 'btn btn--primary', id: 'hr-all', onclick: () => printCards(null) }, icon('print'), 'Print all cards')] }), H.banner(lst.period),
+        lst.classes.length ? el('div', { class: 'stu-chips tt-pick' }, lst.classes.map(c => el('button', { type: 'button', class: 'chip' + (c.id === S.cls ? ' is-on' : ''), onclick: () => { S.cls = c.id; load(); } }, `${c.name} (${c.learners})`))) : null,
+        body = el('div', {}));
+      fetch1();
+    } catch (e) { put(host, D.failed(e, load)); }
   }
   async function fetch1(){
-    if (!S.cls) { put(body, ui.empty({ icon: 'sun', title: 'No class to show', text: 'Holiday-session classes appear here.' })); return; }
+    if (!S.cls) { put(body, ui.empty({ icon: 'sun', title: 'No class to show', text: 'Holiday classes appear here once they exist and you are allowed to see them.' })); return; }
     put(body, D.skeleton());
-    try { data = await rpc('_hs_report', { p_class: S.cls }); table(); } catch (e) { put(body, D.failed(e, fetch1)); }
+    try { data = await rpc('_hs_report', { p_class: S.cls }); list(); } catch (e) { put(body, D.failed(e, fetch1)); }
   }
-  function table(){
+  function list(){
     const d = data;
-    if (!d.rows.length) { put(body, ui.empty({ icon: 'users', title: 'No learners', text: 'Enrol learners first.' })); return; }
+    if (!d.rows.length) { put(body, ui.empty({ icon: 'users', title: 'No learners', text: 'Nobody attends this class yet.' })); return; }
     put(body, el('div', { class: 'hm-sum' }, el('span', {}, 'Learners ', el('b', {}, d.size)), el('span', {}, 'With marks ', el('b', {}, d.ranked)), el('span', {}, 'Class average ', el('b', {}, d.average == null ? '–' : d.average + '%'))),
-      el('div', { class: 'card md-wrap' }, el('table', { class: 'md-table' }, el('thead', {}, el('tr', {}, el('th', { class: 'md-sticky' }, 'Learner'), ...d.subjects.map(s => el('th', { class: 'md-col' }, s.name)), el('th', { class: 'md-col' }, 'Overall %'), el('th', { class: 'md-col' }, 'Position'))),
-        el('tbody', {}, d.rows.map(r => el('tr', {}, el('td', { class: 'md-sticky md-name' }, r.name), ...d.subjects.map(s => { const v = r.subjects[String(s.id)]; return el('td', { class: 'md-col' + (red(v) ? ' is-low' : '') }, v == null ? '–' : v + '%'); }),
-          el('td', { class: 'md-col md-avg' + (red(r.pct) ? ' is-low' : '') }, r.pct == null ? '–' : r.pct + '%'), el('td', { class: 'md-col' }, r.pos == null ? '–' : ELF.reportCard ? ELF.reportCard.position(r.pos, d.ranked, 'en') : r.pos)))))));
+      el('div', { class: 'hr-list' }, d.rows.map(r => el('div', { class: 'card hr-row' }, el('div', { class: 'hr-who' }, el('b', {}, r.name), el('small', {}, r.code)),
+        el('div', { class: 'hr-n' + (H.low(r.pct) ? ' is-low' : '') }, r.pct == null ? 'No marks' : r.pct + '%'), el('div', { class: 'hr-p' }, pos(r)),
+        el('button', { class: 'btn btn--soft btn--sm', disabled: r.pct == null, onclick: () => printCards(r.id) }, icon('print'), 'Card')))),
+      el('p', { class: 'hs-hint' }, 'A learner with no marks has no card. Absent is never counted as zero.'));
   }
-  const fn = ext => `Holiday session - ${data.class}.${ext}`.replace(/[\\/:*?"<>|]/g, '');
-  function csv(){ if (!data) return; K.csv(fn('csv'), [['Learner', ...data.subjects.map(s => s.name), 'Overall %', 'Position'], ...data.rows.map(r => [r.name, ...data.subjects.map(s => r.subjects[String(s.id)] ?? ''), r.pct ?? '', r.pos ?? ''])]); }
-  function printIt(){
+  const cardHtml = r => {
+    const d = data, p = d.period, subj = d.subjects.filter(s => r.detail[String(s.id)]);
+    return `<section class="hc">${K.header('Holiday report card', `${p.name} · ${p.year}`)}
+      <div class="hc-id"><div><small>Learner</small><b>${K.esc(r.name)}</b></div><div><small>Code</small><b>${K.esc(r.code)}</b></div><div><small>Class</small><b>${K.esc(d.class)}</b></div></div>
+      <table><thead><tr><th>Subject</th><th class="n">Marks</th><th class="n">Out of</th><th class="n">%</th></tr></thead><tbody>${subj.map(s => { const x = r.detail[String(s.id)], v = r.subjects[String(s.id)];
+        return `<tr><td>${K.esc(s.name)}</td><td class="n">${Number(x.got)}</td><td class="n">${Number(x.possible)}</td><td class="n${H.low(v) ? ' bad' : ''}">${v}%</td></tr>`; }).join('')}
+        <tr class="hc-tot"><td>Overall</td><td class="n">${Number(r.got)}</td><td class="n">${Number(r.possible)}</td><td class="n${H.low(r.pct) ? ' bad' : ''}">${r.pct}%</td></tr></tbody></table>
+      <div class="hc-pos"><span>Position in class</span><b>${K.esc(pos(r))}</b></div>
+      <div class="hc-note"><small>Teacher's comment</small></div>
+      <div class="pk-sig"><div>Class teacher</div><div>Head teacher</div></div></section>`;
+  };
+  function printCards(id){
+    if (!data) return; const rows = data.rows.filter(r => r.pct != null && (id == null || r.id === id));
+    if (!rows.length) { ui.toast('Nobody has marks to print yet.', 'warn'); return; }
+    K.print(rows.map(cardHtml).join(''), '.hc{page-break-after:always}.hc:last-child{page-break-after:auto}.hc-id{display:flex;gap:18px;margin:6px 0 12px}.hc-id div{flex:1;border:1px solid #ccd;border-radius:6px;padding:6px 8px}.hc-id small{display:block;color:#666;font-size:9.5px}.hc-id b{font-size:12.5px}.hc-tot td{font-weight:800;border-top:2px solid #1a3a5c}.hc-pos{display:flex;justify-content:space-between;margin:14px 0;padding:8px 10px;background:#eef3f8;border-radius:6px;font-size:13px}.hc-note{height:80px;border:1px solid #ccd;border-radius:6px;padding:6px 8px;margin-top:10px}.hc-note small{color:#666}');
+  }
+  function csv(){
     if (!data) return; const d = data;
-    const html = K.header('Holiday session results', `${d.class} · ${opts.year.name}`) + `<table><thead><tr><th>#</th><th>Learner</th>${d.subjects.map(s => `<th class="n">${K.esc(s.name)}</th>`).join('')}<th class="n">Overall</th></tr></thead><tbody>` +
-      d.rows.map(r => `<tr><td>${r.pos ?? '–'}</td><td>${K.esc(r.name)}</td>${d.subjects.map(s => { const v = r.subjects[String(s.id)]; return `<td class="n${red(v) ? ' bad' : ''}">${v == null ? '–' : v + '%'}</td>`; }).join('')}<td class="n${red(r.pct) ? ' bad' : ''}"><b>${r.pct == null ? '–' : r.pct + '%'}</b></td></tr>`).join('') +
-      `</tbody></table><div class="pk-f">Class average ${d.average == null ? '–' : d.average + '%'} · ${d.ranked} of ${d.size} learners have marks · absent is never counted as zero</div><div class="pk-sig"><div>Coordinator</div><div>Headteacher</div></div>`;
-    K.print(html, '', d.subjects.length > 6);
+    K.csv(`Holiday results - ${d.class}.csv`.replace(/[\\/:*?"<>|]/g, ''), [['Learner', 'Code', ...d.subjects.map(s => s.name), 'Overall %', 'Position'], ...d.rows.map(r => [r.name, r.code, ...d.subjects.map(s => r.subjects[String(s.id)] ?? ''), r.pct ?? '', r.pos ?? ''])]);
   }
   ELF.pages['holidays-reports'] = { render(root){ host = root; load(); } };
 })();

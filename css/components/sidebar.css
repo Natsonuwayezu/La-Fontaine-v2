@@ -207,3 +207,47 @@
 .hub-card-desc{margin-top:2px}
 .sidebar-nav{overscroll-behavior:contain}
 .nav-live{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:rgba(16,185,129,.16);color:var(--success);margin-right:6px;flex-shrink:0}
+
+/* ───────── stage 18: term mode and holiday mode ───────── */
+.mode-switch{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--sidebar-border);background:var(--sidebar-surface);color:var(--sidebar-text);cursor:pointer;text-align:left;font:inherit;transition:background .15s,border-color .15s,transform .15s}
+.mode-switch:hover{background:var(--sidebar-hover);border-color:var(--sidebar-active-color)}
+.mode-switch:active{transform:scale(.99)}
+.mode-switch[hidden]{display:none}
+.mode-switch .ms-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sidebar-active-bg);color:var(--sidebar-active-color);font-size:.9rem;flex:0 0 auto}
+.mode-switch .ms-text{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.mode-switch .ms-text b{font-size:.8rem;font-weight:700;letter-spacing:.2px}
+.mode-switch .ms-text small{font-size:.68rem;color:var(--sidebar-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-switch .ms-go{font-size:.78rem;color:var(--sidebar-text-muted);flex:0 0 auto}
+.mode-switch.is-holiday{background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(217,119,6,.1));border-color:rgba(217,119,6,.45)}
+.mode-switch.is-holiday .ms-ic{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff}
+.badge-dropdown-item.is-holiday{border-top:1px dashed var(--sidebar-border);margin-top:2px;padding-top:9px}
+.badge-dropdown-item.is-holiday > i.fa-umbrella-beach{color:#d97706;font-size:.8rem}
+
+/* the whole interface warms up while the school is on holiday */
+html[data-theme="light"] body.mode-holiday :is(.sidebar,.topbar,.hub-overlay,.sidebar-overlay,.view-note,.bnav){
+  --sidebar-bg:#fff7e8; --sidebar-surface:#fdeccb; --sidebar-border:#f0d9a8; --sidebar-hover:#fdeccb; --sidebar-text:#3d2a0c; --sidebar-text-muted:#8a6a35; --sidebar-text-dim:#a98a52;
+  --sidebar-active-bg:rgba(217,119,6,.14); --sidebar-active-color:#b45309; --topbar-bg:#fff3dc; --topbar-border:#f0d9a8; --topbar-text:#3d2a0c; --topbar-text-muted:#8a6a35; --topbar-hover:#fdeccb;
+  --accent:#d97706; --accent-glow:rgba(217,119,6,.2); --accent-light:#f59e0b; --card-bg:#fffaf0; --card-border:#f0d9a8; --card-hover:#fdeccb; --dropdown-bg:#fffaf0; --dropdown-border:#f0d9a8; --dropdown-hover:#fdeccb; --badge-dropdown-bg:#fffaf0;
+}
+html[data-theme="dark"] body.mode-holiday :is(.sidebar,.topbar,.hub-overlay,.sidebar-overlay,.view-note,.bnav){
+  --sidebar-bg:#1b1407; --sidebar-surface:#271c0b; --sidebar-border:rgba(255,196,110,.14); --sidebar-hover:rgba(255,196,110,.07); --sidebar-text:#f6ead2; --sidebar-text-muted:#b99a62; --sidebar-text-dim:#9a7f4e;
+  --sidebar-active-bg:rgba(245,158,11,.18); --sidebar-active-color:#fbbf24; --topbar-bg:#221808; --topbar-border:rgba(255,196,110,.14); --topbar-text:#f6ead2; --topbar-text-muted:#b99a62; --topbar-hover:rgba(255,196,110,.08);
+  --accent:#f59e0b; --accent-glow:rgba(245,158,11,.2); --accent-light:#fbbf24; --card-bg:rgba(255,196,110,.04); --card-border:rgba(255,196,110,.12); --card-hover:rgba(245,158,11,.1); --dropdown-bg:#241a09; --dropdown-border:rgba(255,196,110,.14); --dropdown-hover:rgba(255,196,110,.08); --badge-dropdown-bg:#1f1608;
+}
+body.mode-holiday{--accent:#c2650a;--accent-soft:#fdeacc}
+html[data-theme="dark"] body.mode-holiday{--accent:#e08a0b;--accent-soft:rgba(245,158,11,.16)}
+body.mode-holiday .topbar{box-shadow:inset 0 -3px 0 var(--accent)}
+body.mode-holiday .sidebar{box-shadow:inset -3px 0 0 var(--accent)}
+body.mode-holiday .phase-badge.holiday{background:rgba(245,158,11,.16);color:#b45309;border-color:rgba(217,119,6,.35)}
+html[data-theme="dark"] body.mode-holiday .phase-badge.holiday{color:#fbbf24}
+@media(prefers-reduced-motion:no-preference){body.mode-holiday .sidebar,body.mode-holiday .topbar{transition:background .4s}}
+
+/* stage 18: the closed selector shows the short holiday name and cuts it with an ellipsis if the sidebar is narrow */
+#currentTermLabel,#termDisplay{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.badge-dropdown-item.is-holiday{white-space:nowrap}
+
+/* holiday pages: the banner that names the holiday on screen */
+.hol-banner{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:2px 0 14px;border-radius:12px;border:1px solid color-mix(in srgb,#e08a0b 38%,transparent);background:color-mix(in srgb,#e08a0b 11%,var(--surface))}
+.hol-banner__ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#e08a0b;color:#fff;flex:none}
+.hol-banner__t{display:flex;flex-direction:column;min-width:0;flex:1}.hol-banner__t small{color:var(--text-muted)}
+@media (max-width:520px){.hol-banner{flex-wrap:wrap}}

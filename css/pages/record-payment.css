@@ -41,3 +41,4 @@
 .rp-bar .btn{white-space:nowrap}
 @media (max-width:560px){.rp-two{grid-template-columns:1fr}.rp-bar{flex-direction:column;align-items:stretch;text-align:center}.rp-amount{font-size:1.6rem}.rp-fee-in{width:100px}}
 .fb-tel{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;margin-left:6px}
+.rp-pend{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#e08a0b 12%,var(--surface))}

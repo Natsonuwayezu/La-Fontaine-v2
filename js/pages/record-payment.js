@@ -72,16 +72,18 @@
     const notes = el('input', { type: 'text', class: 'input', placeholder: 'Optional note (prints on the receipt)', value: state.notes, maxlength: 200 }); notes.oninput = () => { state.notes = notes.value; };
 
     const fees = L.fees.filter(f => f.outstanding > 0);
+    const pend = (L.pending_fees || []).map(f => ({ ...f, pending: true }));   // holiday fees waiting for approval: paying one approves it
     const share = el('div', { class: 'rp-share' });
     const paintShare = () => {
       const sw = el('label', { class: 'rp-switch' }, el('input', { type: 'checkbox', checked: state.choose, onchange: e => { state.choose = e.target.checked; if (!state.choose) state.alloc = {}; paintShare(); summary(); } }), el('span', {}, 'Choose which fees this pays'));
       put(share, el('h3', {}, 'What it pays'),
         fees.length ? el('p', { class: 'faint small' }, state.choose ? 'Enter an amount against the fees you want. Whatever is left is shared automatically, oldest first.' : 'It is shared automatically, oldest fee first. Anything extra stays as credit for the next fees.') : el('p', { class: 'faint small' }, 'Nothing is due right now. The money is kept as credit and used when new fees are added.'),
-        fees.length ? sw : null,
-        fees.length ? el('div', { class: 'rp-fees' }, fees.map(f => {
+        pend.length && !state.choose ? el('p', { class: 'faint small rp-pend' }, icon('hourglass-half'), ' This learner has holiday fees waiting for approval. Turn on "Choose which fees this pays" to pay one. Paying it approves the holiday place.') : null,
+        fees.length || pend.length ? sw : null,
+        fees.length || pend.length ? el('div', { class: 'rp-fees' }, (state.choose ? fees.concat(pend) : fees).map(f => {
           const inp = el('input', { class: 'input rp-fee-in', inputmode: 'numeric', placeholder: '0', 'aria-label': 'Amount for ' + f.name, value: state.alloc[f.fee_id] ? rwf(state.alloc[f.fee_id]) : '' });
           inp.oninput = () => { const v = inp.value.replace(/[^\d]/g, ''); state.alloc[f.fee_id] = v ? Math.min(Number(v), f.outstanding) : 0; inp.value = v ? rwf(state.alloc[f.fee_id]) : ''; summary(); };
-          return el('div', { class: 'rp-fee' }, el('div', { class: 'rp-fee__n' }, el('b', {}, f.name), el('small', {}, [f.term, f.due_date ? 'due ' + day(f.due_date) : null].filter(Boolean).join(' · '))),
+          return el('div', { class: 'rp-fee' }, el('div', { class: 'rp-fee__n' }, el('b', {}, f.name), el('small', {}, [f.pending ? 'Holiday fee · waiting for approval' : null, f.term, f.due_date ? 'due ' + day(f.due_date) : null].filter(Boolean).join(' · '))),
             el('div', { class: 'rp-fee__d' }, el('span', { class: 'rp-fee__o' }, rwf(f.outstanding)), state.choose ? el('div', { class: 'rp-fee__i' }, inp, el('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => { state.alloc[f.fee_id] = Math.min(f.outstanding, Math.max(0, amountNum() - chosenTotal() + (Number(state.alloc[f.fee_id]) || 0))); inp.value = state.alloc[f.fee_id] ? rwf(state.alloc[f.fee_id]) : ''; summary(); } }, 'Fill')) : null));
         })) : null);
     };

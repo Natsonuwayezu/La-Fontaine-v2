@@ -8,9 +8,11 @@
   const rwf = n => n == null ? '' : Math.round(Number(n)).toLocaleString('en-US');
   const FREQ = { termly: 'Every term', yearly: 'Once a year', once: 'One time' };
 
+  let HF = {};
   async function load(){
     host.replaceChildren(D.skeleton());
     data = await rpc('_fee_structure', { p_year: F.year });
+    try { HF = await rpc('_fee_holiday_flags', {}); } catch (e) { HF = {}; }   // which fee types are charged for holiday coaching
     F.year = data.year.id;
     draw();
   }
@@ -43,7 +45,7 @@
     const head = el('tr', {}, el('th', { class: 'md-sticky' }, 'Fee'), ...data.classes.map(c => el('th', { class: 'md-col' }, c.name)), data.can_edit ? el('th', { class: 'md-col' }, '') : null);
     const rows = types.map(t => el('tr', { class: t.is_retired ? 'is-retired' : '' },
       el('td', { class: 'md-sticky md-name fs-name' }, el('b', {}, t.name),
-        el('small', {}, [t.kind, FREQ[t.frequency], t.is_mandatory ? 'Compulsory' : 'Optional'].filter(Boolean).join(' · ')),
+        el('small', {}, [t.kind, FREQ[t.frequency], HF[String(t.id)] ? 'Holiday fee' : t.is_mandatory ? 'Compulsory' : 'Optional'].filter(Boolean).join(' · ')),
         t.lines ? el('small', { class: 'fs-used' }, `${t.lines} learner lines · ${rwf(t.billed)} RWF billed`) : null),
       ...data.classes.map(c => priceCell(t, c)),
       data.can_edit ? el('td', { class: 'fs-actions' },
@@ -65,13 +67,18 @@
     const kind = ui.field({ label: 'Kind', type: 'text', value: t ? (t.kind || '') : '', placeholder: 'e.g. Tuition, Meals, Uniform' });
     const freq = ui.field({ label: 'How often', type: 'select', value: t ? t.frequency : 'termly', options: Object.entries(FREQ).map(([value, label]) => ({ value, label })) });
     const must = ui.field({ label: 'Compulsory for every learner', type: 'switch', value: t ? t.is_mandatory : true });
+    const hol = ui.field({ label: 'Charged for holiday coaching (never created for the whole school; added when a learner\'s holiday place is approved)', type: 'switch', value: t ? !!HF[String(t.id)] : false });
     const old = t ? ui.field({ label: 'Retired (no longer charged; old figures stay)', type: 'switch', value: t.is_retired }) : null;
     const order = ui.field({ label: 'Order in the list', type: 'number', value: t ? t.sort_order : 100, hint: 'Smaller numbers come first.' });
-    ui.modal({ title: t ? 'Edit fee type' : 'New fee type', body: el('div', { class: 'stack' }, name.wrap, kind.wrap, freq.wrap, must.wrap, old ? old.wrap : null, order.wrap),
+    ui.modal({ title: t ? 'Edit fee type' : 'New fee type', body: el('div', { class: 'stack' }, name.wrap, kind.wrap, freq.wrap, must.wrap, hol.wrap, old ? old.wrap : null, order.wrap),
       actions: [{ label: 'Cancel', kind: 'ghost' }, { label: t ? 'Save changes' : 'Create', kind: 'primary', close: false, onclick: async (e, api) => {
         const p = { id: t ? t.id : null, name: name.value(), kind: kind.value(), frequency: freq.value(), is_mandatory: !!must.value(), is_retired: old ? !!old.value() : false, sort_order: order.value() };
         const r = await ui.act(e.currentTarget, () => rpc('_fee_type_save', { p }), t ? 'Changes saved.' : 'Fee type created. Now set its prices.');
-        if (r) { api.close(); load(); } return false; } }] });
+        if (r) {
+          const id = (r && r.id) || (t && t.id), want = !!hol.value();
+          if (id && want !== !!HF[String(id)]) { try { await rpc('_fee_holiday_set', { p_type: id, p_on: want }); } catch (e) { ui.toast(ui.errText(e), 'bad'); } }
+          api.close(); load();
+        } return false; } }] });
   }
 
   async function generate(){

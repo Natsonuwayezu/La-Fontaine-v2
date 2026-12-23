@@ -22,18 +22,19 @@
     const sup = ELF.perm.isSuper();
     return g.pages.filter(pg => pg.status === 'ready' ? ELF.perm.canSee(pg) : sup);
   }
-  const SECTION = { overview: 'Overview', data: 'System & Configurations', settings: 'System & Configurations', help: 'System & Configurations' };
+  const SECTION = { overview: 'Overview', 'holiday-academics': 'Holiday session', 'holiday-setup': 'Holiday session', data: 'System & Configurations', settings: 'System & Configurations', help: 'System & Configurations' };
   const GROUP_DESC = {
     people: 'Learners, families and guardians.', academics: 'Assessments, marks, registers, report cards and promotion.', attendance: 'Daily registers and attendance reports.',
-    teaching: 'Teachers, assignments and timetables.', finance: 'Fees, payments, receipts, balances and approvals.', fees: 'Fees, balances and statements.', holidays: 'The holiday coaching programme.',
+    teaching: 'Teachers, assignments and timetables.', finance: 'Fees, payments, receipts, balances and approvals.', fees: 'Fees, balances and statements.', holidays: 'The holiday coaching programme.', 'holiday-academics': 'Marks, registers and report cards of the holiday programme.', 'holiday-setup': 'Holiday classes, teachers, learners and approvals.',
     communication: 'Notifications, announcements and reminders.', data: 'Export, import and backups.', settings: 'The school, years, classes, accounts and access.', records: 'Transcripts and the audit trail.'
   };
-  let openGroup = null;
+  let openGroup = null, navMode = null;
 
   function buildNav(){
+    navMode = ELF.state.inHoliday();
     const nav = el('nav', { class: 'sidebar-nav', id: 'sidebarNav', 'aria-label': 'Main menu' });
     let lastSection = null;
-    for (const g of ELF.registry.menuFor(Sh.menuRole())) {
+    for (const g of ELF.registry.menuFor(Sh.menuRole(), ELF.state.inHoliday())) {
       const pages = visiblePages(g); if (!pages.length) continue;
       const sec = SECTION[g.id] || 'Management & Reports';
       if (sec !== lastSection) { nav.appendChild(el('div', { class: 'nav-section-label' }, sec)); lastSection = sec; }
@@ -68,7 +69,7 @@
 
   Sh.refreshNav = function(){
     const old = $('#sidebarNav'); if (!old) return;
-    openGroup = null; old.replaceWith(buildNav());
+    openGroup = null; navMode = ELF.state.inHoliday(); old.replaceWith(buildNav());
     const chip = $('.side__preview'); if (chip) chip.remove();
     if (Sh.previewing()) $('.sidebar-header').insertAdjacentElement('afterend', el('div', { class: 'side__preview' }, icon('eye'),
       el('span', {}, 'Viewing the ', el('b', {}, roleLabel(Sh.menuRole())), ' menu'), el('button', { type: 'button', onclick: () => Sh.setMenuAs('super_admin') }, 'Exit')));
@@ -112,7 +113,7 @@
     const d = $('#' + id), p = $('#' + pillId), was = d.classList.contains('open'); closeDrops();
     if (!was) { d.classList.add('open'); p.classList.add('open'); }
   }
-  function afterChange(msg){ closeDrops(); Sh.updateView(); ELF.ui.toast(msg, 'info'); if (ELF.router && ELF.router.reload) ELF.router.reload(true); }
+  function afterChange(msg){ closeDrops(); Sh.updateView(); ELF.ui.toast(msg, 'info'); if (ensurePageInMenu()) return; if (ELF.router && ELF.router.reload) ELF.router.reload(true); }
   function chooseYear(y){
     const S = ELF.state, cur = S.viewYear(); if (cur && cur.id === y.id) return closeDrops();
     const t = S.termByDate(y.id); S.setView(y.id, t ? t.id : null); afterChange('Now showing ' + yLabel(y.name) + (t ? ' · ' + t.name : ''));
@@ -121,35 +122,64 @@
     const S = ELF.state, cur = S.viewTerm(); if (cur && cur.id === t.id) return closeDrops();
     S.setView(S.viewYear().id, t.id); afterChange('Now showing ' + yLabel(S.viewYear().name) + ' · ' + t.name);
   }
+  function chooseHoliday(tt){
+    const S = ELF.state; if (S.holAfter() === tt.id) return closeDrops();
+    S.setHoliday(tt.id); afterChange('Now showing ' + S.holName(tt) + ' · ' + yLabel((S.data.years || []).find(x => x.id === tt.year_id).name));
+  }
+  const curPage = () => (location.hash || '').replace(/^#\//, '').split(/[/?]/)[0];
+  // after the menu changes (term mode <-> holiday mode), a page that is not in the new menu is left for the dashboard
+  function ensurePageInMenu(){
+    const cur = curPage(); if (!cur || cur === 'dashboard') return false;
+    const ids = ELF.registry.menuFor(Sh.menuRole(), ELF.state.inHoliday()).flatMap(g => g.pages.map(p => p.id));
+    if (ids.includes(cur)) return false;
+    location.hash = '#/dashboard'; return true;
+  }
+  // step into the holiday of the term that just ended (or the latest one), or back into term mode
+  Sh.switchMode = function(){
+    const S = ELF.state; closeDrops();
+    if (S.inHoliday()) { S.setTermMode(); afterChange('Term mode'); return; }
+    let a = S.holAfterCalendar();
+    if (!a) { const td = S.today(), ended = (S.data.terms || []).filter(x => x.end_date && x.end_date < td).sort((p, q) => p.end_date < q.end_date ? 1 : -1)[0]; a = ended && ended.id; }
+    if (!a) { ELF.ui.toast('No term has ended yet, so there is no holiday to show.', 'info'); return; }
+    S.setHoliday(a); afterChange('Holiday mode · ' + S.holName((S.data.terms || []).find(x => x.id === a)));
+  };
   Sh.backToNow = function(){ ELF.state.resetView(); afterChange('Back to the current period'); };
 
   Sh.updateView = function(){
-    const S = ELF.state, y = S.viewYear(), t = S.viewTerm(); if (!$('#yearBadge')) return;
-    const per = S.period(), other = S.viewingOther();
-    const holiday = !other && per.mode === 'holiday';
-    const info = holiday ? { pct: per.pct, phase: 'holiday', label: 'Holiday', days: per.daysLeft, dayText: 'days to reopen' }
+    const S = ELF.state, t = S.viewTerm(); if (!$('#yearBadge')) return;
+    const per = S.period(), other = S.viewingOther(), hAfter = S.holAfter(), hol = hAfter ? S.holInfo(hAfter) : null, holiday = !!hol;
+    const hy = hol ? (S.data.years || []).find(x => x.id === hol.year_id) : null, y = hy || S.viewYear();
+    document.body.classList.toggle('mode-holiday', holiday);
+    const msb = $('#modeSwitch'); if (msb) { msb.classList.toggle('is-holiday', holiday); $('#msIc').replaceChildren(icon(holiday ? 'umbrella-beach' : 'school'));
+      $('#msMain').textContent = holiday ? 'Holiday mode' : 'Term mode'; $('#msSub').textContent = holiday ? 'Switch to term mode' : 'Go to holiday mode'; }
+    if (navMode !== null && navMode !== holiday) { Sh.refreshNav(); ensurePageInMenu(); if (ELF.bnav && ELF.bnav.refresh) ELF.bnav.refresh(); }
+    const info = hol ? { pct: hol.pct, phase: hol.phase === 'holiday' ? 'holiday' : hol.phase === 'complete' ? 'complete' : 'upcoming', label: hol.phase === 'holiday' ? 'Holiday' : hol.phase === 'complete' ? 'Completed' : 'Upcoming', days: hol.daysLeft, dayText: 'days to reopen' }
       : (!other && per.mode === 'term') ? { pct: per.pct, phase: per.phase, label: per.label, days: per.daysLeft }
       : termInfo(t);
     $('#currentYearLabel').textContent = y ? yLabel(y.name) : 'No year';
-    $('#currentTermLabel').textContent = holiday ? 'Holiday' : (t ? t.name : 'No term');
+    const ctl = $('#currentTermLabel'); ctl.textContent = holiday ? S.holShort(hol.term) : (t ? t.name : 'No term'); ctl.title = holiday ? S.holName(hol.term) : '';
     const dot = $('#yearDot'); dot.className = 'dot ' + (!y ? 'amber' : y.is_active ? 'green' : y.is_locked ? 'locked' : 'blue'); dot.replaceChildren(y && !y.is_active && y.is_locked ? icon('lock') : '');
     const td = $('#termDot'); td.className = 'dot ' + (info.phase === 'complete' ? 'green' : (info.phase === 'upcoming' || info.phase === 'holiday') ? 'amber' : 'blue');
     const yd = $('#yearDropdown'), tdn = $('#termDropdown');
     yd.replaceChildren(...(S.data.years || []).slice().sort((a, b) => b.name.localeCompare(a.name)).map(yy => el('div', { class: 'badge-dropdown-item' + (y && yy.id === y.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseYear(yy), onkeydown: e => { if (e.key === 'Enter') chooseYear(yy); } },
       el('span', { class: 'check' }, icon('check')), yLabel(yy.name), yy.is_active ? el('span', { class: 'bd-tag now' }, 'current') : yy.is_locked ? el('span', { class: 'bd-tag' }, icon('lock')) : null)));
-    tdn.replaceChildren(...(y ? S.termsOf(y.id) : []).map(tt => { const ti = termInfo(tt); return el('div', { class: 'badge-dropdown-item' + (t && tt.id === t.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseTerm(tt), onkeydown: e => { if (e.key === 'Enter') chooseTerm(tt); } },
-      el('span', { class: 'check' }, icon('check')), tt.name, ti.phase === 'pre' || ti.phase === 'post' ? el('span', { class: 'bd-tag now' }, 'now') : ti.phase === 'upcoming' ? el('span', { class: 'bd-tag' }, 'upcoming') : tt.is_locked ? el('span', { class: 'bd-tag' }, icon('lock')) : null); }));
+    const calAfter = S.holAfterCalendar();
+    const termItem = tt => { const ti = termInfo(tt); return el('div', { class: 'badge-dropdown-item' + (!holiday && t && tt.id === t.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseTerm(tt), onkeydown: e => { if (e.key === 'Enter') chooseTerm(tt); } },
+      el('span', { class: 'check' }, icon('check')), tt.name, ti.phase === 'pre' || ti.phase === 'post' ? el('span', { class: 'bd-tag now' }, 'now') : ti.phase === 'upcoming' ? el('span', { class: 'bd-tag' }, 'upcoming') : tt.is_locked ? el('span', { class: 'bd-tag' }, icon('lock')) : null); };
+    const holItem = tt => el('div', { class: 'badge-dropdown-item is-holiday' + (holiday && hol.after === tt.id ? ' active' : ''), role: 'option', tabindex: '0', onclick: () => chooseHoliday(tt), onkeydown: e => { if (e.key === 'Enter') chooseHoliday(tt); } },
+      el('span', { class: 'check' }, icon('check')), icon('umbrella-beach'), S.holName(tt), calAfter === tt.id ? el('span', { class: 'bd-tag now' }, 'now') : null);
+    tdn.replaceChildren(...(y ? S.termsOf(y.id) : []).flatMap(tt => tt.end_date ? [termItem(tt), holItem(tt)] : [termItem(tt)]));
     // second row of the top bar
     const ys = $('#yearStatus'); ys.className = 'status-dot ' + (!y ? 'inactive' : y.is_active ? 'active' : y.is_locked ? 'locked' : 'inactive'); ys.replaceChildren(y && !y.is_active && y.is_locked ? icon('lock') : '');
     $('#academicYear').textContent = y ? yLabel(y.name) : '—';
-    $('#termDisplay').textContent = holiday ? 'Holiday' : (t ? t.name : '—'); $('#termBadge').title = holiday ? per.text : 'Choose the term';
+    $('#termDisplay').textContent = holiday ? S.holShort(hol.term) : (t ? t.name : '—'); $('#termDisplay').title = holiday ? S.holName(hol.term) : ''; $('#termBadge').title = holiday ? 'Choose the term or a holiday' : 'Choose the term or a holiday';
     $('#progressFill').style.width = info.pct + '%'; $('#progressText').textContent = info.pct + '%';
     const pb = $('#phaseBadge'); pb.className = 'phase-badge ' + info.phase; pb.textContent = info.label;
     const dl = $('#daysLeftWrap'); if (info.days == null) dl.hidden = true; else { dl.hidden = false; $('#daysLeft').textContent = info.days; $('#daysLeftText').textContent = info.dayText || (info.until ? 'days to start' : 'days left'); }
     // a strip while the person is looking at a period that is not the current one
     const note = $('#viewNote'); if (note) {
       const other = S.viewingOther(); note.hidden = !other;
-      if (other) { const sp = note.querySelector('span'); sp.replaceChildren('Viewing ', el('b', {}, yLabel(y.name) + ' · ' + (t ? t.name : ''))); sp.title = 'This is not the current period, so entering data only works in the active year.'; }
+      if (other) { const sp = note.querySelector('span'); sp.replaceChildren('Viewing ', el('b', {}, yLabel(y.name) + ' · ' + (holiday ? S.holName(hol.term) : (t ? t.name : '')))); sp.title = 'This is not the current period, so entering data only works in the active year.'; }
     }
   };
   Sh.refreshTerm = Sh.updateView;
@@ -211,11 +241,13 @@
           el('span', { class: 'badge-pill', id: 'termBadge', role: 'button', tabindex: '0', 'aria-haspopup': 'listbox', title: 'Choose the term', onclick: e => { e.stopPropagation(); toggleDrop('termDropdown', 'termBadge'); }, onkeydown: e => { if (e.key === 'Enter') toggleDrop('termDropdown', 'termBadge'); } },
             el('span', { class: 'dot blue', id: 'termDot' }), el('strong', { id: 'currentTermLabel' }, '…'), el('i', { class: 'fa-solid fa-chevron-down badge-chevron' })),
           el('div', { class: 'badge-dropdown', id: 'termDropdown', role: 'listbox' }),
-          el('a', { class: 'faq-button', href: '#/help-center', 'aria-label': 'Help', onclick: closeSide }, el('i', { class: 'fa-solid fa-question' }), el('span', { class: 'tooltip' }, 'HELP')))),
+          el('a', { class: 'faq-button', href: '#/help-center', 'aria-label': 'Help', onclick: closeSide }, el('i', { class: 'fa-solid fa-question' }), el('span', { class: 'tooltip' }, 'HELP'))),
+        el('button', { class: 'mode-switch', id: 'modeSwitch', type: 'button', onclick: Sh.switchMode, hidden: u.role === 'accountant' },
+          el('span', { class: 'ms-ic', id: 'msIc' }), el('span', { class: 'ms-text' }, el('b', { id: 'msMain' }, 'Term mode'), el('small', { id: 'msSub' }, 'Go to holiday mode')), el('span', { class: 'ms-go' }, icon('right-left')))),
       buildNav(),
       el('div', { class: 'user-profile' },
         el('div', { class: 'user-avatar' }, initials(u.name)),
-        el('div', { class: 'user-info' }, el('div', { class: 'user-name' }, u.name), el('div', { class: 'user-role' }, roleLabel(u.role) + (ELF.config.env === 'test' ? ' · TEST' : ''))),
+        el('div', { class: 'user-info' }, el('div', { class: 'user-name' }, u.name), el('div', { class: 'user-role' }, roleLabel(u.role))),
         el('button', { class: 'logout-btn', type: 'button', title: 'Sign out', 'aria-label': 'Sign out', onclick: () => ELF.auth.logout() }, icon('right-from-bracket'))));
 
     const topbar = el('header', { class: 'topbar', id: 'topbar' },

@@ -53,23 +53,58 @@
     }
     return { mode: 'none', pct: 0, daysLeft: null, phase: 'upcoming', label: 'No dates yet', key: 'N' };
   };
-  St.view = { year: null, term: null };
+  St.view = { year: null, term: null, mode: null, hol: null };
   St.viewYear = () => (St.data.years || []).find(y => y.id === St.view.year) || St.activeYear() || (St.data.years || []).slice(-1)[0] || null;
   St.viewTerm = function(){
     const y = St.viewYear(); if (!y) return null;
     return St.termsOf(y.id).find(t => t.id === St.view.term) || St.termByDate(y.id);
   };
   St.viewIds = () => { const y = St.viewYear(), t = St.viewTerm(); return { year: y ? y.id : null, term: t ? t.id : null }; };
-  St.viewingOther = () => { const y = St.viewYear(), t = St.viewTerm(), ay = St.activeYear(), at = ay ? St.termByDate(ay.id) : null; return !!(y && ay && (y.id !== ay.id || (t && at && t.id !== at.id))); };
-  St.setView = function(yearId, termId){
-    St.view = { year: yearId, term: termId };
-    try { sessionStorage.setItem('elf.view', JSON.stringify({ u: St.user && St.user.id, y: yearId, t: termId })); } catch (e) {}
+  /* ───── holiday mode ─────
+     A holiday period is "the holidays after Term N", named by that term. By default the calendar decides: on holiday the school is in
+     holiday mode for the term that just ended. The person can step into any holiday, or back into term mode to see the finished term. */
+  St.holName = t => t ? 'Term ' + t.term_number + ' Holidays' : '';
+  St.holShort = t => t ? 'T' + t.term_number + ' Holidays' : '';   // closed selector: short; the dropdown shows holName
+  St.holAfterCalendar = () => { const p = St.period(); return p.mode === 'holiday' && p.prev ? p.prev.id : null; };
+  St.holAfter = function(){
+    const v = St.view;
+    if (v.mode === 'term') return null;
+    if (v.mode === 'holiday' && v.hol) return v.hol;
+    return St.holAfterCalendar();
   };
-  St.resetView = function(){ St.view = { year: null, term: null }; try { sessionStorage.removeItem('elf.view'); } catch (e) {} };
+  St.inHoliday = () => St.holAfter() != null;
+  St.holTerm = () => { const id = St.holAfter(); return id ? (St.data.terms || []).find(t => t.id === id) || null : null; };
+  // from, to and today's progress of a holiday, from the term dates alone
+  St.holInfo = function(afterId){
+    const terms = (St.data.terms || []).filter(t => t.start_date && t.end_date).slice().sort((a, b) => a.start_date < b.start_date ? -1 : 1);
+    const t = terms.find(x => x.id === afterId); if (!t) return null;
+    const next = terms.find(x => x.start_date > t.end_date), td = ymd(), t0 = dayNum(td), s0 = dayNum(t.end_date) + 1, e0 = next ? dayNum(next.start_date) - 1 : null;
+    const from = new Date((s0) * DAYMS).toISOString().slice(0, 10), to = e0 != null ? new Date(e0 * DAYMS).toISOString().slice(0, 10) : null;
+    const phase = t0 < s0 ? 'upcoming' : (e0 != null && t0 > e0 ? 'complete' : 'holiday');
+    const pct = phase === 'upcoming' ? 0 : phase === 'complete' || e0 == null ? (e0 == null ? 0 : 100) : Math.max(0, Math.min(100, Math.round((t0 - s0) / Math.max(1, e0 - s0 + 1) * 100)));
+    return { after: t.id, term: t, year_id: t.year_id, name: St.holName(t), from, to, phase, pct, daysLeft: phase === 'holiday' && e0 != null ? Math.max(0, e0 - t0 + 1) : null, next };
+  };
+  St.viewingOther = () => {
+    if (St.inHoliday()) return St.holAfter() !== St.holAfterCalendar();
+    const y = St.viewYear(), t = St.viewTerm(), ay = St.activeYear(), at = ay ? St.termByDate(ay.id) : null;
+    const per = St.period();   // on holiday, the finished term is the period that is "current" in term mode
+    if (per.mode === 'holiday' && per.prev) return !(t && t.id === per.prev.id);
+    return !!(y && ay && (y.id !== ay.id || (t && at && t.id !== at.id)));
+  };
+  const saveView = () => { try { sessionStorage.setItem('elf.view', JSON.stringify({ u: St.user && St.user.id, y: St.view.year, t: St.view.term, m: St.view.mode, h: St.view.hol })); } catch (e) {} };
+  St.setView = function(yearId, termId){ St.view = { year: yearId, term: termId, mode: 'term', hol: null }; saveView(); };
+  St.setHoliday = function(afterId){
+    const t = (St.data.terms || []).find(x => x.id === afterId); if (!t) return;
+    St.view = { year: t.year_id, term: t.id, mode: 'holiday', hol: afterId }; saveView();
+  };
+  St.setTermMode = function(){
+    const t = St.holTerm(); St.view = { year: t ? t.year_id : St.view.year, term: t ? t.id : St.view.term, mode: 'term', hol: null }; saveView();
+  };
+  St.resetView = function(){ St.view = { year: null, term: null, mode: null, hol: null }; try { sessionStorage.removeItem('elf.view'); } catch (e) {} };
   St.restoreView = function(){
     try {
       const v = JSON.parse(sessionStorage.getItem('elf.view') || 'null');
-      if (v && St.user && v.u === St.user.id && (St.data.years || []).some(y => y.id === v.y)) St.view = { year: v.y, term: v.t };
+      if (v && St.user && v.u === St.user.id && (St.data.years || []).some(y => y.id === v.y)) St.view = { year: v.y, term: v.t, mode: v.m || null, hol: v.h || null };
     } catch (e) {}
   };
   // Pages that offer their own term picker start on the term chosen in the sidebar when it is in their list.

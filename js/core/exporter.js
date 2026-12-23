@@ -3,7 +3,7 @@
 // cleaned and sent to the printer (Save as PDF) or saved as a CSV file. Nothing is stored.
 (function(){
   const { el, icon } = ELF.utils;
-  const PAGES = ['class-register', 'rankings', 'statistics', 'marks-database', 'attendance-reports', 'balances'];
+  const PAGES = ['class-register', 'rankings', 'statistics', 'marks-database', 'attendance-reports', 'balances', 'holidays-database', 'holidays-register'];
 
   const txt = n => String(n.innerText || n.textContent || '').replace(/\s+/g, ' ').trim();
   const isNum = s => /^[-+]?[\d\s.,]+%?$/.test(s) && /\d/.test(s);

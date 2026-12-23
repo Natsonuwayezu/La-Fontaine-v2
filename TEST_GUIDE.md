@@ -394,3 +394,16 @@ Run `sql/041_approval_notices.sql`, `042_school_settings.sql` and `043_promotion
 3. Open the menu on a phone: each page has a small pin. A pinned page always stays in the bar (up to four).
 4. Scroll down: the bar slides away. Scroll up: it returns. Tap a text box: it hides while you type.
 5. Record payment and Record attendance keep their Save bar above the bottom bar.
+
+
+## Stage 18: holiday mode (run `sql/044_holiday_mode.sql` after 028, 034 and 037)
+
+When today is between two terms the menu, colours and pages change by themselves. The period pill reads `T1 Holidays` (full name `Term 1 Holidays` in the list). The Holiday / Term button under the term pill switches between the two views.
+
+1. **Fee type:** Fee structure > edit a fee type > switch on *Charged for holiday coaching*, then set its price per class. It is never created for the whole school.
+2. **Register:** Holiday enrolment > *Register Primary 3 to 6* (after the term has ended). Everyone lands on Holiday approvals as *Waiting*, with the fee beside the name. Nothing is in any balance yet.
+3. **Approve:** Holiday approvals > select learners (or none, to act on all) > *Register with fees*, *Register only* or *Reject*. Check Balances: only approved fees appear.
+4. **Pay first:** Record payment for a waiting learner > turn on *Choose which fees this pays* > the holiday fee is listed as *waiting for approval*. Paying it approves the place.
+5. **Manual:** Holiday enrolment > open a class > *Add learners*: pick by term class or search, tick *Charge the holiday fee*. Registered at once.
+6. **Next holiday:** *Copy from last holiday* copies classes, subjects and teachers, never learners or marks.
+7. **Teachers:** Holiday marks entry > only your own subjects. Holiday marks database, class register and report cards follow the same class and period.

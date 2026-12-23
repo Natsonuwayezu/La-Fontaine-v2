@@ -218,7 +218,24 @@ with expected(file, name, kind) as (values
   ('040_timetable_builder.sql','_tt_bulk_save','function'),
   ('040_timetable_builder.sql','_tt_quota_save','function'),
   ('040_timetable_builder.sql','_tt_quota_seed','function'),
-  ('040_timetable_builder.sql','_tt_rules_save','function')
+  ('040_timetable_builder.sql','_tt_rules_save','function'),
+  ('041_approval_notices.sql','_edit_request_notice','function'),
+  ('042_school_settings.sql','_settings_load','function'),
+  ('042_school_settings.sql','_settings_save','function'),
+  ('043_promotion_history.sql','_promotion_history_legacy','table'),
+  ('043_promotion_history.sql','_promo_history_legacy','function'),
+  ('044_holiday_mode.sql','_hs_runs','table'),
+  ('044_holiday_mode.sql','_hs_periods','function'),
+  ('044_holiday_mode.sql','_hs_options','function'),
+  ('044_holiday_mode.sql','_hs_copy_from','function'),
+  ('044_holiday_mode.sql','_hs_pool','function'),
+  ('044_holiday_mode.sql','_hs_enrol','function'),
+  ('044_holiday_mode.sql','_hs_auto_enrol','function'),
+  ('044_holiday_mode.sql','_hs_queue','function'),
+  ('044_holiday_mode.sql','_hs_decide','function'),
+  ('044_holiday_mode.sql','_hs_grid','function'),
+  ('044_holiday_mode.sql','_hs_class_list','function'),
+  ('044_holiday_mode.sql','_fee_holiday_set','function')
 )
 select e.file as run_this_file, e.kind, e.name as missing
   from expected e

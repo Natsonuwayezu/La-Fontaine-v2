@@ -9,7 +9,7 @@
 
   const PAGES = {
     // overview
-    'dashboard': ['Dashboard', 'house', 'ready'], 'approvals': ['Approvals', 'circle-check', 'draft'], 'finance-dashboard': ['Finance dashboard', 'chart-pie', 'ready'],
+    'dashboard': ['Dashboard', 'house', 'ready'], 'approvals': ['Approvals', 'circle-check', 'ready'], 'finance-dashboard': ['Finance dashboard', 'chart-pie', 'ready'],
     // learners
     'students': ['Students', 'user-graduate', 'ready'], 'families': ['Families', 'people-roof', 'ready'], 'enrolment': ['Enrolment', 'user-plus'],
     'student-archive': ['Archive', 'box-archive'], 'promotion': ['Promotion', 'arrow-up-right-dots', 'ready'],
@@ -25,12 +25,13 @@
     'record-payment': ['Record payment', 'hand-holding-dollar', 'ready'], 'receipts': ['Receipts', 'receipt', 'ready'], 'fee-structure': ['Fees', 'tags', 'ready'], 'fee-waivers': ['Waivers', 'ban', 'ready'],
     'payment-reversals': ['Reversals', 'rotate-left', 'ready'], 'balances': ['Balances', 'scale-balanced', 'ready'], 'statements': ['Statements', 'file-invoice', 'ready'], 'finance-audit': ['Finance audit', 'magnifying-glass-dollar', 'ready'],
     // holidays
-    'holidays-enrolment': ['Enrolment', 'user-plus', 'ready'], 'holidays-marks': ['Marks', 'pen-to-square', 'ready'], 'holidays-reports': ['Reports', 'file-lines', 'ready'],
+    'holidays-enrolment': ['Holiday enrolment', 'user-plus', 'ready'], 'holidays-approvals': ['Holiday approvals', 'circle-check', 'ready'], 'holidays-marks': ['Holiday marks entry', 'pen-to-square', 'ready'],
+    'holidays-database': ['Holiday marks database', 'table-list', 'ready'], 'holidays-register': ['Holiday class register', 'clipboard-list', 'ready'], 'holidays-reports': ['Holiday report cards', 'file-lines', 'ready'],
     // communication
     'announcements': ['Announcements', 'bullhorn', 'ready'], 'reminders': ['Reminders', 'bell-concierge', 'ready'], 'notifications': ['Notifications', 'bell', 'ready'],
     // records and system
     'audit-log': ['Audit log', 'clock-rotate-left', 'ready'], 'bulk-import': ['Import', 'file-import', 'ready'], 'bulk-export': ['Export', 'file-export', 'ready'], 'backup': ['Backup & restore', 'cloud-arrow-up', 'ready'],
-    'years-terms': ['Years & terms', 'calendar-check', 'draft'], 'classes-subjects': ['Classes & subjects', 'layer-group', 'draft'], 'users-roles': ['Users & roles', 'user-shield', 'draft'],
+    'years-terms': ['Years & terms', 'calendar-check', 'ready'], 'classes-subjects': ['Classes & subjects', 'layer-group', 'ready'], 'school-settings': ['School settings', 'building-columns', 'ready'], 'users-roles': ['Users & roles', 'user-shield', 'ready'],
     'interface-control': ['Interface control', 'sliders', 'ready'], 'system-logs': ['System logs', 'heart-pulse', 'ready'], 'help-center': ['Help centre', 'life-ring', 'ready']
   };
 
@@ -46,10 +47,9 @@
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
-      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('data', 'Data', 'server', ['bulk-import', 'bulk-export', 'backup']),
-      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'interface-control', 'system-logs']),
+      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
     // The supervisor: reviews and oversees, never enters marks or takes registers.
@@ -60,7 +60,6 @@
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
-      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-enrolment', 'holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('records', 'Records', 'folder-open', ['audit-log', 'bulk-export']),
       g('help', 'Help', 'circle-question', ['help-center'])
@@ -71,7 +70,6 @@
       g('people', 'My classes', 'chalkboard', ['students', 'timetable']),
       g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'second-sitting']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
-      g('holidays', 'Holidays', 'umbrella-beach', ['holidays-marks', 'holidays-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
@@ -86,25 +84,60 @@
     ]
   };
 
+  // While the school is on holiday the sidebar changes: the term's academics are replaced by the holiday programme.
+  const hg = pages => g('holiday-academics', 'Holiday academics', 'umbrella-beach', pages);
+  const HOLIDAY = {
+    [S]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard', 'approvals']),
+      g('people', 'People', 'users', ['students', 'families', 'promotion']),
+      hg(['holidays-marks', 'holidays-database', 'holidays-register', 'holidays-reports']),
+      g('holiday-setup', 'Holiday programme', 'sun', ['holidays-enrolment', 'holidays-approvals']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments']),
+      g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
+      g('data', 'Data', 'server', ['bulk-import', 'bulk-export', 'backup']),
+      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ],
+    [A]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard']),
+      g('people', 'Learners', 'users', ['students', 'families', 'promotion']),
+      hg(['holidays-database', 'holidays-register', 'holidays-reports']),
+      g('holiday-setup', 'Holiday programme', 'sun', ['holidays-enrolment', 'holidays-approvals']),
+      g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments']),
+      g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
+      g('records', 'Records', 'folder-open', ['audit-log', 'bulk-export']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ],
+    [T]: [
+      g('overview', 'Overview', 'gauge-high', ['dashboard']),
+      hg(['holidays-marks', 'holidays-database', 'holidays-register']),
+      g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
+      g('help', 'Help', 'circle-question', ['help-center'])
+    ]
+  };
+  HOLIDAY[C] = LAYOUT[C];
+
   // who may open each page = every role whose layout contains it
   const roleOf = {};
-  for (const role of [A, T, C]) for (const grp of LAYOUT[role]) for (const id of grp.pages) (roleOf[id] = roleOf[id] || []).push(role);
+  for (const role of [A, T, C]) for (const grp of LAYOUT[role].concat(HOLIDAY[role])) for (const id of grp.pages) { roleOf[id] = roleOf[id] || []; if (!roleOf[id].includes(role)) roleOf[id].push(role); }
   // Pages a teacher sees only when she is the class teacher of a class this year (her own class only).
   const CLASS_TEACHER_ONLY = ['class-register', 'attendance-entry', 'attendance-reports'];
   const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [], classTeacherOnly: CLASS_TEACHER_ONLY.includes(id) }; };
 
   // Layout for a role as groups of page objects.
-  const menuFor = role => (LAYOUT[role] || LAYOUT[S]).map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));
+  const menuFor = (role, holiday) => ((holiday ? HOLIDAY : LAYOUT)[role] || (holiday ? HOLIDAY : LAYOUT)[S]).map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));
   const groups = menuFor(S);
 
   ELF.registry = {
     groups,
     menuFor,
-    all: () => groups.flatMap(grp => grp.pages),
+    all: () => { const seen = new Set(); return groups.concat(menuFor(S, true)).flatMap(grp => grp.pages).filter(p => !seen.has(p.id) && seen.add(p.id)); },
     // finds a page inside the menu this person is looking at, so the breadcrumb matches the sidebar
     find: id => {
       const now = (ELF.shell && ELF.shell.menuRole && ELF.shell.menuRole()) || (ELF.state && ELF.state.user && ELF.state.user.role) || S;
-      for (const list of [menuFor(now), groups]) for (const grp of list) { const pg = grp.pages.find(x => x.id === id); if (pg) return pg; }
+      for (const list of [menuFor(now, ELF.state && ELF.state.inHoliday && ELF.state.inHoliday()), menuFor(now, true), menuFor(now), groups]) for (const grp of list) { const pg = grp.pages.find(x => x.id === id); if (pg) return pg; }
       return PAGES[id] ? { ...page(id), group: null } : null;
     }
   };

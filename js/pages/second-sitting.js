@@ -17,7 +17,7 @@
     const chips = el('div', { class: 'ss-chips stu-chips', role: 'group', 'aria-label': 'Class' }, opts.classes.map(c => el('button', { type: 'button', class: 'chip' + (c.id === S.cls ? ' is-on' : ''), onclick: () => { S.cls = c.id; draw(); loadSheet(); } },
       c.name, el('span', { class: 'ss-n' }, c.count ? (c.waiting ? ` ${c.waiting}/${c.count}` : ` ${c.count}`) : ''))));
     body = el('div', { class: 'ss-body' });
-    put(host, ELF.shell.pageHead({ title: 'Second sitting', sub: 'Learners below their class promotion mark sit core subjects again. Marks are percentages from 0 to 100.' }),
+    put(host, ELF.shell.pageHead({ title: 'Second sitting marks', sub: 'Learners below their class promotion mark sit core subjects again. Marks are percentages from 0 to 100.' }),
       el('div', { class: 'ss-top' }, ys.wrap), opts.classes.length ? chips : ui.empty({ icon: 'rotate', title: 'No class to show', text: 'Classes assigned to you appear here.' }), body);
   }
   async function loadSheet(){
@@ -29,7 +29,7 @@
     const sh = sheet, P = sh.profiles;
     const info = el('div', { class: 'card ss-info' }, el('div', { class: 'card__body' },
       el('p', {}, icon('circle-info'), ` ${sh.class.name} · ${sh.year}. Promotion mark ${num(sh.pass_pct)}%. A learner who reaches ${num(sh.resit_pass_pct)}% on average in the core subjects moves up; below that, the learner repeats.`),
-      !sh.ready ? el('p', { class: 'ss-warn' }, icon('hourglass-half'), ' Learners are registered here automatically once the last term has marks.') : null,
+      !sh.ready ? el('p', { class: 'ss-warn' }, icon('hourglass-half'), ' Learners are registered here automatically once the End of term report cards of the last term are confirmed.') : null,
       P.length === 0 ? el('p', { class: 'ss-warn' }, 'This class has no core subjects in its report profile.') : null));
     if (!sh.learners.length) { put(body, info, ui.empty({ icon: 'face-smile', title: 'Nobody is registered', text: 'Every learner reached the promotion mark, or the last term has no marks yet.' })); return; }
     const rows = sh.learners.map(l => {

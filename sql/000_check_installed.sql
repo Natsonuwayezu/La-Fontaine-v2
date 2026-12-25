@@ -235,7 +235,24 @@ with expected(file, name, kind) as (values
   ('044_holiday_mode.sql','_hs_decide','function'),
   ('044_holiday_mode.sql','_hs_grid','function'),
   ('044_holiday_mode.sql','_hs_class_list','function'),
-  ('044_holiday_mode.sql','_fee_holiday_set','function')
+  ('044_holiday_mode.sql','_fee_holiday_set','function'),
+  ('045_report_locks_notices.sql','_report_locks','table'),
+  ('045_report_locks_notices.sql','_rl_status','function'),
+  ('045_report_locks_notices.sql','_rl_review','function'),
+  ('045_report_locks_notices.sql','_rl_confirm','function'),
+  ('045_report_locks_notices.sql','_rl_reopen','function'),
+  ('045_report_locks_notices.sql','_notify_staff','function'),
+  ('045_report_locks_notices.sql','_audit_notify','function'),
+  ('045_report_locks_notices.sql','_housekeeping','function'),
+  ('045_report_locks_notices.sql','_ss_status','function'),
+  ('045_report_locks_notices.sql','_ss_enrolments','function'),
+  ('045_report_locks_notices.sql','_ss_pool','function'),
+  ('045_report_locks_notices.sql','_ss_enrol','function'),
+  ('045_report_locks_notices.sql','_ss_unenrol','function'),
+  ('045_report_locks_notices.sql','_hs_lock_state','function'),
+  ('045_report_locks_notices.sql','_hs_confirm','function'),
+  ('045_report_locks_notices.sql','_hs_reopen','function'),
+  ('046_card_decisions.sql','_report_card_extras','function')
 )
 select e.file as run_this_file, e.kind, e.name as missing
   from expected e

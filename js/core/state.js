@@ -152,6 +152,9 @@
     if (fresh) { St.data = { ...fresh }; St.settings = fresh.settings || {}; delete St.data.settings;
       await ELF.store.db.set('snapshot', { userId: St.user.id, loadedAt: Date.now(), data: St.data, settings: St.settings }); }
     else { St.data = snap.data; St.settings = snap.settings; }
+    // not cached: what the system does by itself (term-end notices, holiday and second-sitting registration), then whether the second sitting is open
+    try { await ELF.api.rpc('_housekeeping', {}); } catch (e) { /* never blocks sign-in */ }
+    try { St.ss = await ELF.api.rpc('_ss_status', {}); } catch (e) { St.ss = { active: false }; }
   };
 
   // reload some of the loaded groups after a change (ids are step ids: 'settings','calendar','classes','subjects','grading','access')
@@ -164,5 +167,6 @@
     await ELF.store.db.set('snapshot', { userId: St.user.id, loadedAt: snap ? snap.loadedAt : Date.now(), data: St.data, settings: St.settings });
   };
 
+  St.ss = { active: false };
   St.reset = function(){ St.user = null; St.settings = {}; St.data = {}; St.resetView(); };
 })();

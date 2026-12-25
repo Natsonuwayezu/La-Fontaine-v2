@@ -12,7 +12,7 @@
   }
   function draw(){
     const seen = new Set();   // the holiday menu adds its own groups; a page is listed once
-    const groups = ELF.registry.groups.concat(ELF.registry.menuFor('super_admin', true).filter(g => g.id === 'holiday-academics' || g.id === 'holiday-setup'))
+    const groups = ELF.registry.groups.concat(ELF.registry.menuFor('super_admin', true, false).filter(g => g.id === 'holiday-academics' || g.id === 'holiday-setup'), ELF.registry.menuFor('super_admin', false, true).filter(g => g.id === 'second-sitting'))
       .map(g => ({ g, pages: g.pages.filter(p => p.status === 'ready' && p.roles.some(r => r !== 'super_admin') && p.id !== 'dashboard' && p.id !== 'help-center' && !seen.has(p.id) && seen.add(p.id)) })).filter(x => x.pages.length);
     top = el('div', { class: 'ic-top' }); tops();
     put(host, ELF.shell.pageHead({ title: 'Interface control', sub: 'Switch pages on or off for each role. Changes apply the next time each person signs in.' }), top,

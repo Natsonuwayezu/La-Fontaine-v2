@@ -50,13 +50,43 @@
       ['Adding another device', 'On a device that is already confirmed, open your name menu, then My devices, then Add another device. It shows a code that works once, for 10 minutes. Type it on the new device after the password.']] }];
   let host = null;
 
+  const WA = 'https://wa.me/250798791859?text=' + encodeURIComponent('Hello NATSON, I would like to request for help about ');
+  const QUICK = [['marks-entry', 'Enter marks'], ['class-register', 'Class register'], ['report-cards', 'Report cards'], ['record-payment', 'Record a payment'], ['attendance-entry', 'Take attendance'], ['students', 'Find a learner'], ['approvals', 'Approvals'], ['notifications', 'Notifications']];
+  const pageOf = id => { try { const e = ELF.registry.find(id); return e && ELF.perm.canSee(e) ? e : null; } catch (x) { return null; } };
+  const recent = () => { try { return JSON.parse(localStorage.getItem('elf.recent.' + (ELF.state.user.id || 'x')) || '[]').map(pageOf).filter(Boolean).slice(0, 4); } catch (x) { return []; } };
+  const go = id => { location.hash = '#/' + id; };
+
   function draw(q){
     const role = ELF.state.user.role; const needle = (q || '').trim().toLowerCase();
     const secs = H.filter(s => s.roles.includes(role)).map(s => ({ ...s, items: s.items.filter(i => !needle || (i[0] + ' ' + i[1]).toLowerCase().includes(needle)) })).filter(s => s.items.length);
     put(box, secs.length ? secs.map(s => el('section', { class: 'card hp-sec' }, el('h3', {}, icon(s.ic), s.t), s.items.map(i => el('details', { class: 'hp-q', open: needle ? '' : null }, el('summary', {}, i[0]), el('p', {}, i[1])))))
-      : ui.empty({ icon: 'magnifying-glass', title: 'No answer found', text: 'Try fewer words, or ask the super administrator.' }));
+      : ui.empty({ icon: 'magnifying-glass', title: 'No answer found', text: 'Try fewer words, or message the school administrator on WhatsApp.' }));
   }
-  let box = null;
-  ELF.pages['help-center'] = { render(root){ host = root; box = el('div', { class: 'hp-grid' }); const q = el('input', { class: 'input', type: 'search', placeholder: 'Search the help', 'aria-label': 'Search the help' }); q.oninput = () => draw(q.value);
-    put(host, ELF.shell.pageHead({ title: 'Help centre', sub: 'Short answers for your role.' }), el('div', { class: 'hp-search' }, q), box); draw(''); } };
+  // pages that match what was typed, shown as buttons above the answers
+  function drawPages(q){
+    const n = (q || '').trim().toLowerCase(); if (!n) return put(hits);
+    const found = ELF.registry.all().filter(p => (p.title + ' ' + p.id.replace(/-/g, ' ')).toLowerCase().includes(n) && pageOf(p.id)).slice(0, 6);
+    put(hits, found.length ? el('div', { class: 'hp-hits' }, el('small', {}, 'Open a page'), found.map(p => el('a', { class: 'hp-chip', href: '#/' + p.id }, icon(p.icon || 'file'), p.title))) : null);
+  }
+  let box = null, hits = null;
+  function fab(){
+    let a = document.getElementById('hp-wa'); if (a) return;
+    a = el('a', { id: 'hp-wa', class: 'hp-wa', href: WA, target: '_blank', rel: 'noopener', 'aria-label': 'Ask for help on WhatsApp' }, el('i', { class: 'fa-brands fa-whatsapp' }), el('span', {}, 'Need help? Chat with us'));
+    document.body.appendChild(a);
+    const off = () => { if (!/^#\/help-center/.test(location.hash)) { a.remove(); window.removeEventListener('hashchange', off); } };
+    window.addEventListener('hashchange', off);
+  }
+  ELF.pages['help-center'] = { render(root){
+    host = root; box = el('div', { class: 'hp-grid' }); hits = el('div', {});
+    const bar = ELF.uk.searchBar({ placeholder: 'Search pages, actions and answers', onInput: v => { drawPages(v); draw(v); } });
+    const rec = recent(), quick = QUICK.map(([id, label]) => [pageOf(id), label]).filter(x => x[0]).slice(0, 4);
+    const dark = ELF.shell.theme() === 'dark';
+    put(host, ELF.shell.pageHead({ title: 'Help centre', sub: 'Find a page, do something fast, or read a short answer.' }),
+      el('div', { class: 'hp-top' }, bar), hits,
+      rec.length ? el('section', { class: 'hp-blk' }, el('h3', {}, 'Recently opened'), el('div', { class: 'hp-cards' }, rec.map(e => el('a', { class: 'hp-card', href: '#/' + e.id }, el('span', { class: 'hp-card__ic' }, icon(e.icon || 'file')), el('b', {}, e.title), el('small', {}, e.group && e.group.title ? e.group.title : 'Open'))))) : null,
+      el('section', { class: 'hp-blk' }, el('h3', {}, 'Quick actions'), el('div', { class: 'hp-cards' },
+        quick.map(([e, label]) => el('a', { class: 'hp-card hp-card--q', href: '#/' + e.id }, el('span', { class: 'hp-card__ic' }, icon(e.icon || 'bolt')), el('b', {}, label), el('small', {}, e.title))),
+        el('button', { class: 'hp-card hp-card--q', type: 'button', onclick: () => { ELF.shell.setTheme(ELF.shell.theme() === 'dark' ? 'light' : 'dark'); ELF.router.reload(); } }, el('span', { class: 'hp-card__ic' }, icon(dark ? 'sun' : 'moon')), el('b', {}, dark ? 'Light mode' : 'Dark mode'), el('small', {}, 'Change the look')))),
+      el('section', { class: 'hp-blk' }, el('h3', {}, 'Questions and answers'), box));
+    draw(''); fab(); } };
 })();

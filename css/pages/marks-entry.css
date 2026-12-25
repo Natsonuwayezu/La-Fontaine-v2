@@ -1,1 +1,101 @@
-/* marks-entry: this page uses the shared styles (kit.css, dashkit.css, gridkit.css). Kept so the browser never asks for a missing file. */
+/* Marks entry: the chooser, the whole-class list, the mark box with its three dots, the menu and the save summary. */
+
+/* ── chooser ── */
+.mkx-form{display:grid;gap:14px}
+.mkx-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mkx-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mkx-combo{position:relative;display:flex}
+.mkx-combo .input{width:100%;padding-right:84px}
+.mkx-tool{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--text-faint,#8a93a6);cursor:pointer;display:grid;place-items:center;font-size:.95rem}
+.mkx-tool:hover,.mkx-tool:focus-visible{background:var(--accent-soft);color:var(--accent)}
+.mkx-tool:first-of-type{right:42px}
+.mkx-tool:last-of-type{right:4px}
+.mkx-hint{min-height:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mkx-sub{margin-top:-6px}
+.linklike{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline}
+.mkx-actions{display:flex}
+.mkx-load{min-width:210px}
+
+/* ── sheet header ── */
+.mkx-tophead{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.mkx-titles{display:grid;gap:4px;min-width:0}
+.mkx-titles h2{margin:0;display:flex;gap:8px;align-items:center;font-size:1.25rem}
+.mkx-titles h2 i{font-size:.85rem;color:#b45309}
+.mkx-titles .btn{justify-self:start;margin-left:-8px}
+.mkx-topact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mkx-save.is-ready{box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* ── the class, one learner per line ── */
+.mkx-sheet{margin-top:12px}
+.mkx-legend{padding:12px 16px 4px}
+.mkx-list{display:grid}
+.mkx-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:6px 16px;border-top:1px solid var(--border)}
+.mkx-row:first-child{border-top:0}
+.mkx-row:hover{background:var(--surface-2,rgba(120,130,160,.07))}
+.mkx-row.is-dirty{background:var(--accent-soft)}
+.mkx-row.is-off .mkx-name b{color:var(--text-faint,#8a93a6)}
+.mkx-n{font-size:.8rem;color:var(--text-faint,#8a93a6);text-align:right}
+.mkx-name{min-width:0;display:flex;gap:8px;align-items:baseline}
+.mkx-name b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mkx-code{font-size:.76rem;color:var(--text-faint,#8a93a6);white-space:nowrap;flex:none}
+
+/* the mark box: number on the left, three dots inside on the right */
+.mkx-box{position:relative;width:128px;transition:box-shadow .15s}
+.mkx-input{width:100%;height:42px;padding:0 38px 0 12px;border:1px solid var(--border-strong,var(--border));border-radius:11px;background:var(--surface,#fff);color:var(--text);font:inherit;font-size:1.05rem;font-weight:600;text-align:center;outline:none;transition:border-color .15s,background .15s}
+.mkx-input:focus{border-color:var(--blue-500);box-shadow:0 0 0 3px var(--accent-soft)}
+.mkx-input::placeholder{color:var(--text-faint,#9aa3b5);font-weight:500;font-size:.9rem}
+.mkx-input:disabled{background:var(--surface-2,rgba(120,130,160,.1));color:var(--text-faint,#8a93a6)}
+.mkx-dots{position:absolute;top:3px;right:3px;width:34px;height:36px;border:0;border-radius:9px;background:transparent;color:var(--text-faint,#8a93a6);cursor:pointer;font-size:1rem}
+.mkx-dots:hover:not(:disabled),.mkx-dots:focus-visible{background:var(--accent-soft);color:var(--accent)}
+.mkx-dots:disabled{opacity:.35;cursor:default}
+.mkx-box.is-low .mkx-input{color:#dc2626}
+.mkx-box.is-refused .mkx-input{border-color:#dc2626;background:rgba(220,38,38,.1);animation:mkxShake .35s}
+@keyframes mkxShake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.mkx-pct{justify-self:end;min-width:54px;text-align:center;padding:4px 8px;border-radius:999px;font-size:.82rem;font-weight:700}
+.mkx-pct:empty{background:none}
+
+/* ── bottom: progress, summary, save ── */
+.mkx-foot{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:14px 16px 16px;border-top:1px solid var(--border)}
+.mkx-prog{grid-column:1/-1;height:8px;border-radius:999px;background:var(--surface-2,rgba(120,130,160,.16));overflow:hidden}
+.mkx-prog span{display:block;height:100%;width:0;background:var(--blue-500);border-radius:inherit;transition:width .3s}
+.mkx-prog span.is-done{background:#16a34a}
+.mkx-sum{font-size:.9rem;min-width:0}
+.mkx-sum b{margin-right:2px}
+
+/* ── small menu (existing assessments, absent / excused) ── */
+.mkx-pop{position:fixed;z-index:3000;min-width:210px;max-width:min(340px,calc(100vw - 16px));max-height:min(60vh,420px);overflow:auto;padding:6px;border:1px solid var(--border);border-radius:14px;background:var(--surface,#fff);box-shadow:var(--shadow-3,0 14px 40px rgba(10,20,50,.22))}
+.mkx-pop__head{padding:8px 10px 6px;font-size:.78rem;font-weight:600;color:var(--text-faint,#8a93a6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mkx-pop__it{width:100%;display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;text-align:left;padding:10px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;cursor:pointer}
+.mkx-pop__it:hover,.mkx-pop__it:focus-visible{background:var(--accent-soft);outline:none}
+.mkx-pop__it.is-bad{color:#dc2626}
+.mkx-pop__it small{color:var(--text-faint,#8a93a6);font-size:.76rem}
+
+/* ── save summary ── */
+.mkx-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mkx-tile{border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.mkx-tile b{font-size:1.2rem;line-height:1.1}
+.mkx-tile span{font-size:.74rem;color:var(--text-faint,#8a93a6);text-transform:uppercase;letter-spacing:.04em}
+.mkx-bars{display:grid;gap:7px}
+.mkx-bar{display:grid;grid-template-columns:minmax(96px,128px) 1fr 28px;gap:10px;align-items:center;font-size:.86rem}
+.mkx-bar__l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkx-bar__t{height:16px;border-radius:6px;background:var(--surface-2,rgba(120,130,160,.14));overflow:hidden}
+.mkx-bar__t i{display:block;height:100%;min-width:2px;border-radius:6px;background:hsl(var(--h) 62% 46%);transition:width .5s var(--ease,ease)}
+.mkx-bar__t i.is-grey{background:#94a3b8}
+.mkx-bar__n{text-align:right;font-weight:700}
+.mkx-changes{display:grid;gap:6px;max-height:260px;overflow:auto}
+.mkx-changes>div{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;padding:6px 0;border-bottom:1px solid var(--border)}
+
+@media (max-width:760px){
+  .mkx-grid3{grid-template-columns:1fr 1fr}
+  .mkx-grid3>label:first-child{grid-column:1/-1}
+  .mkx-grid2{grid-template-columns:1fr}
+  .mkx-load{width:100%}
+  .mkx-row{grid-template-columns:22px minmax(0,1fr) auto 50px;gap:8px;padding:6px 12px}
+  .mkx-code{display:none}
+  .mkx-box{width:112px}
+  .mkx-pct{min-width:48px;padding:3px 4px;font-size:.78rem}
+  .mkx-foot{grid-template-columns:1fr}
+  .mkx-foot .mkx-save{width:100%;justify-content:center}
+  .mkx-topact{width:100%}.mkx-topact .btn{flex:1;justify-content:center}
+  .mkx-bar{grid-template-columns:92px 1fr 24px}
+}

@@ -16,7 +16,7 @@
     // marks and reports
     'assessments': ['Assessments', 'clipboard-list', 'ready'], 'marks-entry': ['Marks entry', 'pen-to-square', 'ready'], 'marks-database': ['Marks database', 'database', 'ready'],
     'class-register': ['Class register', 'table-list', 'ready'], 'report-cards': ['Report cards', 'file-lines', 'ready'],
-    'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll', 'ready'], 'second-sitting': ['Second sitting', 'rotate-right', 'ready'],
+    'rankings': ['Rankings', 'ranking-star', 'ready'], 'statistics': ['Statistics', 'chart-column', 'ready'], 'transcripts': ['Transcripts', 'scroll', 'ready'], 'second-sitting': ['Second sitting marks', 'pen-to-square', 'ready'], 'second-sitting-enrolments': ['Second sitting enrolments', 'user-check', 'ready'], 'second-sitting-database': ['Second sitting database', 'table-cells', 'ready'], 'second-sitting-register': ['Second sitting register', 'list-check', 'ready'], 'report-confirmation': ['Confirm reports', 'clipboard-check', 'ready'],
     // attendance
     'attendance-entry': ['Record attendance', 'user-check', 'ready'], 'attendance-reports': ['Attendance reports', 'chart-line', 'ready'],
     // teaching
@@ -32,7 +32,7 @@
     // records and system
     'audit-log': ['Audit log', 'clock-rotate-left', 'ready'], 'bulk-import': ['Import', 'file-import', 'ready'], 'bulk-export': ['Export', 'file-export', 'ready'], 'backup': ['Backup & restore', 'cloud-arrow-up', 'ready'],
     'years-terms': ['Years & terms', 'calendar-check', 'ready'], 'classes-subjects': ['Classes & subjects', 'layer-group', 'ready'], 'school-settings': ['School settings', 'building-columns', 'ready'], 'users-roles': ['Users & roles', 'user-shield', 'ready'],
-    'interface-control': ['Interface control', 'sliders', 'ready'], 'system-logs': ['System logs', 'heart-pulse', 'ready'], 'help-center': ['Help centre', 'life-ring', 'ready']
+    'interface-control': ['Interface control', 'sliders', 'ready'], 'system-logs': ['System logs', 'heart-pulse', 'ready'], 'help-center': ['Help centre', 'life-ring', 'ready'], 'ui-kit': ['UI kit', 'swatchbook', 'ready']
   };
 
   // g(id, title, icon, [page ids]). The group id is shared between roles so the sidebar remembers which groups were open.
@@ -43,20 +43,20 @@
     [S]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard', 'approvals']),
       g('people', 'People', 'users', ['students', 'families', 'promotion']),
-      g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('academics', 'Academics', 'book-open', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'report-cards', 'report-confirmation', 'rankings', 'statistics', 'transcripts']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('data', 'Data', 'server', ['bulk-import', 'bulk-export', 'backup']),
-      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs']),
+      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs', 'ui-kit']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
     // The supervisor: reviews and oversees, never enters marks or takes registers.
     [A]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
       g('people', 'Learners', 'users', ['students', 'families', 'promotion']),
-      g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'report-cards', 'rankings', 'statistics', 'transcripts', 'second-sitting']),
+      g('academics', 'Academics', 'book-open', ['marks-database', 'class-register', 'report-cards', 'report-confirmation', 'rankings', 'statistics', 'transcripts']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-reports']),
       g('teaching', 'Teaching', 'chalkboard-user', ['teachers', 'teacher-assignments', 'timetable', 'timetable-builder']),
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
@@ -68,7 +68,7 @@
     [T]: [
       g('overview', 'Overview', 'gauge-high', ['dashboard']),
       g('people', 'My classes', 'chalkboard', ['students', 'timetable']),
-      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register', 'second-sitting']),
+      g('academics', 'Marks & reports', 'pen-to-square', ['assessments', 'marks-entry', 'marks-database', 'class-register']),
       g('attendance', 'Attendance', 'clipboard-user', ['attendance-entry', 'attendance-reports']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('help', 'Help', 'circle-question', ['help-center'])
@@ -96,7 +96,7 @@
       g('finance', 'Finance', 'coins', ['finance-dashboard', 'record-payment', 'receipts', 'fee-structure', 'fee-waivers', 'payment-reversals', 'balances', 'statements', 'finance-audit']),
       g('communication', 'Communication', 'bullhorn', ['announcements', 'reminders', 'notifications']),
       g('data', 'Data', 'server', ['bulk-import', 'bulk-export', 'backup']),
-      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs']),
+      g('settings', 'Settings', 'gear', ['years-terms', 'classes-subjects', 'users-roles', 'school-settings', 'interface-control', 'system-logs', 'ui-kit']),
       g('help', 'Help', 'circle-question', ['help-center'])
     ],
     [A]: [
@@ -118,26 +118,38 @@
     ]
   };
   HOLIDAY[C] = LAYOUT[C];
+  // Second sitting: the group appears (for these roles) only while learners are registered for it
+  const SITTING = {
+    [S]: g('second-sitting', 'Second sitting', 'rotate-right', ['second-sitting-enrolments', 'second-sitting', 'second-sitting-database', 'second-sitting-register']),
+    [A]: g('second-sitting', 'Second sitting', 'rotate-right', ['second-sitting-enrolments', 'second-sitting-database', 'second-sitting-register']),
+    [T]: g('second-sitting', 'Second sitting', 'rotate-right', ['second-sitting', 'second-sitting-database', 'second-sitting-register'])
+  };
 
   // who may open each page = every role whose layout contains it
   const roleOf = {};
-  for (const role of [A, T, C]) for (const grp of LAYOUT[role].concat(HOLIDAY[role])) for (const id of grp.pages) { roleOf[id] = roleOf[id] || []; if (!roleOf[id].includes(role)) roleOf[id].push(role); }
+  for (const role of [A, T, C]) for (const grp of LAYOUT[role].concat(HOLIDAY[role], SITTING[role] ? [SITTING[role]] : [])) for (const id of grp.pages) { roleOf[id] = roleOf[id] || []; if (!roleOf[id].includes(role)) roleOf[id].push(role); }
   // Pages a teacher sees only when she is the class teacher of a class this year (her own class only).
   const CLASS_TEACHER_ONLY = ['class-register', 'attendance-entry', 'attendance-reports'];
   const page = id => { const d = PAGES[id]; if (!d) throw new Error('registry: unknown page ' + id); return { id, title: d[0], icon: d[1], status: d[2] || 'planned', roles: roleOf[id] || [], classTeacherOnly: CLASS_TEACHER_ONLY.includes(id) }; };
 
   // Layout for a role as groups of page objects.
-  const menuFor = (role, holiday) => ((holiday ? HOLIDAY : LAYOUT)[role] || (holiday ? HOLIDAY : LAYOUT)[S]).map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));
-  const groups = menuFor(S);
+  const menuFor = (role, holiday, withSitting) => {
+    const base = ((holiday ? HOLIDAY : LAYOUT)[role] || (holiday ? HOLIDAY : LAYOUT)[S]).slice();
+    const on = withSitting === undefined ? !!(ELF.state && ELF.state.ss && ELF.state.ss.active) : withSitting;
+    const sit = SITTING[role];
+    if (on && sit) { const i = base.findIndex(x => x.id === 'academics' || x.id === 'holiday-academics'); base.splice(i >= 0 ? i + 1 : base.length - 1, 0, sit); }
+    return base.map(grp => ({ ...grp, pages: grp.pages.map(id => ({ ...page(id), group: grp })) }));
+  };
+  const groups = menuFor(S, false, false);
 
   ELF.registry = {
     groups,
     menuFor,
-    all: () => { const seen = new Set(); return groups.concat(menuFor(S, true)).flatMap(grp => grp.pages).filter(p => !seen.has(p.id) && seen.add(p.id)); },
+    all: () => { const seen = new Set(); return groups.concat(menuFor(S, true, false), menuFor(S, false, true).filter(x => x.id === 'second-sitting')).flatMap(grp => grp.pages).filter(p => !seen.has(p.id) && seen.add(p.id)); },
     // finds a page inside the menu this person is looking at, so the breadcrumb matches the sidebar
     find: id => {
       const now = (ELF.shell && ELF.shell.menuRole && ELF.shell.menuRole()) || (ELF.state && ELF.state.user && ELF.state.user.role) || S;
-      for (const list of [menuFor(now, ELF.state && ELF.state.inHoliday && ELF.state.inHoliday()), menuFor(now, true), menuFor(now), groups]) for (const grp of list) { const pg = grp.pages.find(x => x.id === id); if (pg) return pg; }
+      for (const list of [menuFor(now, ELF.state && ELF.state.inHoliday && ELF.state.inHoliday()), menuFor(now, true, true), menuFor(now, false, true), groups]) for (const grp of list) { const pg = grp.pages.find(x => x.id === id); if (pg) return pg; }
       return PAGES[id] ? { ...page(id), group: null } : null;
     }
   };

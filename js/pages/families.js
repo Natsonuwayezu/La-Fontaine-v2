@@ -93,5 +93,5 @@
       const r = await ui.act(e.currentTarget, () => rpc('_guardian_save', { p_id: isNew ? null : g.id, p }), isNew ? 'Guardian added.' : 'Saved.'); if (r) { api.close(); openFamily(d.family.id); } return false; } }] });
   }
 
-  ELF.pages['families'] = { async render(root){ host = root; data = null; rows = []; try { await loadList(); } catch (e) { put(host, D.failed(e, () => ELF.pages['families'].render(root))); } } };
+  ELF.pages['families'] = { async render(root){ host = root; data = null; rows = []; if (ELF.handoff && ELF.handoff.q) { F.q = ELF.handoff.q; F.only = 'all'; ELF.handoff = null; } try { await loadList(); } catch (e) { put(host, D.failed(e, () => ELF.pages['families'].render(root))); } } };
 })();

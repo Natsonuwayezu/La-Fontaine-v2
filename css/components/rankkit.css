@@ -25,3 +25,7 @@
 .rk-alert--bad{border-color:color-mix(in srgb,var(--bad,#c0392b) 40%,var(--border))}
 .rk-alert--bad i{color:var(--bad,#c0392b)}.rk-alert--warn i{color:var(--warn,#d98e04)}.rk-alert--info i{color:var(--text-faint)}
 @media (max-width:700px){.rk-bar{gap:8px}.rk-table .rk-avg{min-width:110px}}
+.rk-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.74rem;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.rk-chip--bad{background:rgba(220,38,38,.14);color:#dc2626}.rk-chip--warn{background:rgba(217,119,6,.15);color:#b45309}
+[data-theme="dark"] .rk-chip--warn{color:#fbbf24}
+.rk-barwrap{margin:0}

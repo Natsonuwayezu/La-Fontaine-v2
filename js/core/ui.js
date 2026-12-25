@@ -100,7 +100,7 @@
     if (e.code === '23514') return 'One of the values is not allowed.';
     if (e.code === '42501' || e.status === 401 || e.status === 403) return 'You are not allowed to do this.';
     // Database messages start with a code such as BAD_INPUT: or CLASH:. The person should read only the sentence.
-    const m = e.message ? String(e.message).replace(/^(BAD_INPUT|NOT_ALLOWED|NOT_FOUND|CLASH|BLOCKED|NOTHING|NOT_READY):\s*/, '') : '';
+    const m = e.message ? String(e.message).replace(/^(BAD_INPUT|INVALID|NOT_ALLOWED|NOT_FOUND|CLASH|BLOCKED|NOTHING|NOT_READY):\s*/, '') : '';
     return m || 'Something went wrong.';
   };
 

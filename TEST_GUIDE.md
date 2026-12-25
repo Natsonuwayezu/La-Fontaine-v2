@@ -407,3 +407,15 @@ When today is between two terms the menu, colours and pages change by themselves
 5. **Manual:** Holiday enrolment > open a class > *Add learners*: pick by term class or search, tick *Charge the holiday fee*. Registered at once.
 6. **Next holiday:** *Copy from last holiday* copies classes, subjects and teachers, never learners or marks.
 7. **Teachers:** Holiday marks entry > only your own subjects. Holiday marks database, class register and report cards follow the same class and period.
+
+
+## Stage 19: confirming reports, locked marks, notices and second sitting (run `sql/045_report_locks_notices.sql` after 044)
+
+1. **Confirm reports** (administrator or super administrator): choose a class and a report. *Review & lock* shows how many marks are entered and who is missing. Confirm, and the marks become view-only. The teachers, class teacher and administrators get a notice such as "NATSON confirmed the End of term report of PRIMARY 5 and locked 6 assessments".
+2. **Locked marks:** in Marks database a locked cell is view-only. A teacher or administrator sends a request; the super administrator approves it. The teacher then gets "mark changed from 45 to 47".
+3. **Term end:** the day after a term's end date all of its marks lock by themselves, and everyone is told once.
+4. **Second sitting:** it starts after the End of term report cards of the last term are confirmed. Learners below the class promotion mark are registered by the system. *Second sitting enrolments* lets an administrator add or remove others with a reason. The subject teachers enter percentages on *Second sitting marks*; *Second sitting marks database* and *Second sitting class register* are read-only views.
+5. **Holidays:** on *Holiday report cards*, *Confirm and lock* closes the holiday marks of a class. Only the super administrator can reopen them.
+6. **Bell:** every action above, and every newly registered learner, writes a notice for the people concerned.
+
+7. **Annual card decisions** (run `sql/046_card_decisions.sql`): print an annual card. *First decision* ticks Promoted or 2nd sitting from the class promotion mark. *Final decision* ticks Promoted or Repeated once the second sitting has its marks (or the administrator has decided), and stays empty while it is waiting.

@@ -13,15 +13,14 @@
   const termOf = () => (opt.terms.find(t => t.id === F.term) || null);
 
   async function loadOptions(){
-    opt = await rpc('_register_options', { p_year: F.year });
-    F.year = opt.year.id;
+    opt = await rpc('_register_options', { p_year: null });   // the year is the one chosen in the sidebar
     if (!opt.terms.some(t => t.id === F.term)) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
     if (!opt.classes.some(c => String(c.id) === String(F.cls))) F.cls = opt.classes[0] ? String(opt.classes[0].id) : '';
     if (F.kind === 'welcoming' && isNursery()) F.kind = 'midterm';
   }
 
   const ctx = () => ({
-    school: extras.school, headmaster: extras.headmaster, portalUrl: extras.portal_url, tokens: extras.tokens || {},
+    school: extras.school, headmaster: extras.headmaster, portalUrl: extras.portal_url, tokens: extras.tokens || {}, decisions: extras.decisions || {},
     termNumber: F.kind === 'annual' ? null : (termOf() && termOf().number)
   });
 
@@ -45,17 +44,13 @@
 
   let body = null;
   function drawPage(){
-    const years = el('select', { class: 'select', 'aria-label': 'Year', onchange: async e => { F.year = Number(e.target.value); F.term = null; F.cls = ''; await loadOptions(); drawPage(); load(); } },
-      opt.years.map(y => el('option', { value: y.id, selected: y.id === F.year }, y.name + (y.active ? ' · now' : ''))));
-    const head = ELF.shell.pageHead({ title: 'Report cards', sub: 'The same card parents see on the portal. Print one learner or the whole class.', actions: years });
-    const kinds = el('div', { class: 'stu-chips' }, KINDS.map(([k, t]) => el('button', { type: 'button', class: 'chip' + (F.kind === k ? ' is-on' : ''), disabled: k === 'welcoming' && isNursery(),
-      title: k === 'welcoming' && isNursery() ? 'Welcoming tests exist for primary classes only' : null, onclick: () => { F.kind = k; F.idx = 0; drawPage(); load(); } }, t)));
-    const terms = F.kind === 'annual' ? null : el('div', { class: 'stu-chips' }, opt.terms.map(t => el('button', { type: 'button', class: 'chip' + (F.term === t.id ? ' is-on' : ''), onclick: () => { F.term = t.id; F.idx = 0; drawPage(); load(); } },
-      t.name, t.status === 'active' ? el('span', { class: 'chip__n' }, 'now') : null)));
-    const cls = el('select', { class: 'select', 'aria-label': 'Class', onchange: e => { F.cls = e.target.value; F.idx = 0; if (F.kind === 'welcoming' && isNursery()) F.kind = 'midterm'; drawPage(); load(); } },
-      opt.classes.map(x => el('option', { value: x.id, selected: String(x.id) === F.cls }, x.name)));
+    const tb = ELF.tb;
+    const head = ELF.shell.pageHead({ title: 'Report cards', sub: 'The same card parents see on the portal.', refresh: true });
+    const bar = tb.bar(
+      tb.period({ F, terms: opt.terms, noWelcoming: isNursery(), onChange: () => { F.idx = 0; drawPage(); load(); } }),
+      tb.field({ label: 'Class', value: F.cls, options: opt.classes.map(x => [x.id, x.name]), onChange: v => { F.cls = v; F.idx = 0; if (F.kind === 'welcoming' && isNursery()) F.kind = 'midterm'; drawPage(); load(); } }));
     body = el('div', { class: 'rcp-body' }, ui.skeleton(5));
-    host.replaceChildren(head, el('div', { class: 'card' }, el('div', { class: 'card__body stu-top' }, kinds, terms, el('div', { class: 'cr-filters' }, cls))), body);
+    host.replaceChildren(head, bar, body);
   }
 
   const items = async list => {
@@ -113,17 +108,18 @@
       L.map((l, i) => el('option', { value: i, selected: i === F.idx }, `${l.name}${l.rank != null ? ' · ' + RC().ordinal(l.rank, m.lang) : ''}`)));
     const prev = el('button', { type: 'button', class: 'btn btn--soft btn--icon', 'aria-label': 'Previous learner', disabled: F.idx === 0, onclick: () => { F.idx--; drawBody(); } }, icon('chevron-left'));
     const next = el('button', { type: 'button', class: 'btn btn--soft btn--icon', 'aria-label': 'Next learner', disabled: F.idx >= L.length - 1, onclick: () => { F.idx++; drawBody(); } }, icon('chevron-right'));
-    const one = el('button', { type: 'button', class: 'btn btn--soft', onclick: e => printList([L[F.idx]], 'one', e.currentTarget) }, icon('print'), ' Print this card');
-    const all = el('button', { type: 'button', class: 'btn btn--primary', onclick: e => printList(L, 'class', e.currentTarget) }, icon('print'), ` Print all ${L.length} cards`);
-    const dl1 = el('button', { type: 'button', class: 'btn btn--soft', onclick: e => downloadList([L[F.idx]], 'one', e.currentTarget) }, icon('download'), el('span', { class: 'dl-label' }, ' Download PDF'));
-    const dlAll = el('button', { type: 'button', class: 'btn btn--soft', onclick: e => downloadList(L, 'class', e.currentTarget) }, icon('file-arrow-down'), el('span', { class: 'dl-label' }, ` Download all ${L.length} (PDF)`));
+    const exp = ELF.tb.exportButton([
+      { icon: 'print', label: 'Print this card', sub: L[F.idx].name, run: btn => printList([L[F.idx]], 'one', btn) },
+      { icon: 'print', label: `Print all ${L.length} cards`, sub: 'One A4 page for each learner', run: btn => printList(L, 'class', btn) },
+      { icon: 'file-pdf', label: 'Download this card as PDF', sub: L[F.idx].name, run: btn => downloadList([L[F.idx]], 'one', btn) },
+      { icon: 'file-arrow-down', label: `Download all ${L.length} cards as PDF`, sub: 'One PDF file for the whole class', run: btn => downloadList(L, 'class', btn) }], 'Export report cards');
     qrNote = el('div', { class: 'rcp-note' });
     stage = el('div', { class: 'rcp-stage' });
     const notes = [];
     if (!withQr) notes.push(ui.alert('warn', 'No QR links for this class yet', 'The cards will print with an empty QR box. The QR links are created when the learners are copied to the portal.'));
     else if (withQr < L.length) notes.push(ui.alert('info', `${L.length - withQr} learner${L.length - withQr === 1 ? '' : 's'} without a QR link`, 'Their cards print with an empty QR box.'));
     body.replaceChildren(
-      el('div', { class: 'card' }, el('div', { class: 'card__body rcp-bar' }, el('div', { class: 'rcp-nav' }, prev, pick, next), el('div', { class: 'rcp-actions' }, one, all, dl1, dlAll))),
+      el('div', { class: 'card' }, el('div', { class: 'card__body rcp-bar' }, el('div', { class: 'rcp-nav' }, prev, pick, next), el('div', { class: 'rcp-actions' }, exp))),
       ...notes, qrNote, stage);
     drawCard();
   }

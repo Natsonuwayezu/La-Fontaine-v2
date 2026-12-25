@@ -22,8 +22,7 @@
   const classOf = () => (opt && opt.classes.find(c => String(c.id) === String(F.cls))) || null;
 
   async function loadOptions(){
-    opt = await rpc('_register_options', { p_year: F.year });
-    F.year = opt.year.id;
+    opt = await rpc('_register_options', { p_year: null });   // the year is the one chosen in the sidebar
     if (!opt.terms.some(t => t.id === F.term)) { const t = ELF.state.pickTerm(opt.terms); F.term = t ? t.id : null; }
     if (!opt.classes.some(c => String(c.id) === String(F.cls))) F.cls = opt.classes[0] ? String(opt.classes[0].id) : '';
     fixKind();
@@ -45,20 +44,14 @@
   }
 
   function drawPage(){
-    const c = classOf(), nursery = c && String(c.level).toLowerCase() === 'nursery';
-    const years = el('select', { class: 'select', 'aria-label': 'Year', onchange: async e => { F.year = Number(e.target.value); F.term = null; F.cls = ''; await loadOptions(); drawPage(); load(); } },
-      opt.years.map(y => el('option', { value: y.id, selected: y.id === F.year }, y.name + (y.active ? ' · now' : ''))));
-    const head = ELF.shell.pageHead({ title: 'Class register', sub: 'The marks of a whole class, with totals and positions.', actions: years });
-    const kinds = el('div', { class: 'stu-chips' }, KINDS.map(([k, t]) => el('button', { type: 'button', class: 'chip' + (F.kind === k ? ' is-on' : ''), disabled: k === 'welcoming' && nursery, title: k === 'welcoming' && nursery ? 'Welcoming tests are for primary classes only' : '',
-      onclick: () => { F.kind = k; drawPage(); load(); } }, t)));
-    const terms = F.kind === 'annual' ? null : el('div', { class: 'stu-chips' }, opt.terms.map(t => el('button', { type: 'button', class: 'chip' + (F.term === t.id ? ' is-on' : ''), onclick: () => { F.term = t.id; drawPage(); load(); } },
-      t.name, t.status === 'active' ? el('span', { class: 'chip__n' }, 'now') : null)));
-    const cls = el('select', { class: 'select', 'aria-label': 'Class', onchange: e => { F.cls = e.target.value; fixKind(); drawPage(); load(); } },
-      opt.classes.map(x => el('option', { value: x.id, selected: String(x.id) === F.cls }, x.name)));
-    const sort = el('select', { class: 'select', 'aria-label': 'Order', onchange: e => { F.sort = e.target.value; drawTable(); } },
-      [['rank', 'Order: position'], ['name', 'Order: name']].map(([v, t]) => el('option', { value: v, selected: F.sort === v }, t)));
+    const c = classOf(), nursery = c && String(c.level).toLowerCase() === 'nursery', tb = ELF.tb;
+    const head = ELF.shell.pageHead({ title: 'Class register', sub: 'The marks of a whole class, with totals and positions.' });
+    const bar = tb.bar(
+      tb.period({ F, terms: opt.terms, noWelcoming: nursery, onChange: () => { drawPage(); load(); } }),
+      tb.field({ label: 'Class', value: F.cls, options: opt.classes.map(x => [x.id, x.name]), onChange: v => { F.cls = v; fixKind(); drawPage(); load(); } }),
+      tb.field({ label: 'Order', value: F.sort, options: [['rank', 'Position'], ['name', 'Name']], onChange: v => { F.sort = v; drawTable(); } }));
     box = el('div', { class: 'cr-box' }, ui.skeleton(5));
-    host.replaceChildren(head, el('div', { class: 'card' }, el('div', { class: 'card__body stu-top' }, kinds, terms, el('div', { class: 'cr-filters' }, cls, sort))), box);
+    host.replaceChildren(head, bar, box);
   }
 
   /* ─────────── the table ─────────── */
@@ -97,7 +90,7 @@
     const cellTd = (txt, bad, extra) => el('td', { class: 'cr-c' + (bad ? ' is-low' : '') + (extra ? ' ' + extra : '') }, txt);
     const rows = L.map(l => {
       const tr = el('tr', { class: l.status && l.status !== 'Active' ? 'is-off' : '' },
-        el('td', { class: 'md-sticky cr-name' }, el('div', { class: 'md-name' }, el('b', {}, l.name), el('span', { class: 'faint small' }, l.code + (l.status && l.status !== 'Active' ? ' · ' + l.status : '')))));
+        el('td', { class: 'md-sticky cr-name' }, el('div', { class: 'md-name', title: l.name + ' · ' + l.code }, el('b', {}, l.name), el('span', { class: 'faint small' }, l.code + (l.status && l.status !== 'Active' ? ' · ' + l.status : '')))));
       S.forEach(s => {
         const c = l.cells[s.id];
         if (kind === 'midterm' || kind === 'welcoming') tr.append(cellTd(c ? num(c.mark) : '–', c && low(c.mark, c.max), c ? '' : 'is-none'));

@@ -40,8 +40,8 @@
       body.replaceChildren(D.skeleton());
       if (K.F.kind !== 'annual' && !K.F.term) { body.replaceChildren(D.empty('This year has no terms yet.', 'calendar')); return; }
       try {
-        const args = { p_year: K.F.year, p_kind: K.F.kind, p_term: K.F.kind === 'annual' ? null : K.F.term };
-        const [data, extra] = await Promise.all([rpc('_rank_data', args), cfg.extra ? rpc('_stats_completion', { p_year: K.F.year, p_term: K.F.kind === 'annual' ? null : K.F.term }) : Promise.resolve(null)]);
+        const args = { p_year: null, p_kind: K.F.kind, p_term: K.F.kind === 'annual' ? null : K.F.term };
+        const [data, extra] = await Promise.all([rpc('_rank_data', args), cfg.extra ? rpc('_stats_completion', { p_year: null, p_term: K.F.kind === 'annual' ? null : K.F.term }) : Promise.resolve(null)]);
         if (my !== seq) return;
         const shown = { ...data, classes: data.classes.filter(c => K.F.level === 'all' || String(c.level).toLowerCase() === K.F.level) };
         const out = cfg.build(shown, extra, data);
@@ -49,23 +49,19 @@
       } catch (e) { if (my === seq) body.replaceChildren(D.failed(e, draw)); }
     };
     const drawBar = () => {
-      const chips = (items, cur, set, disabled) => el('div', { class: 'stu-chips' }, items.map(([k, t, extra]) => el('button', { type: 'button', class: 'chip' + (cur === k ? ' is-on' : ''), disabled: disabled && disabled(k), onclick: () => { set(k); drawBar(); draw(); } }, t, extra || null)));
-      const years = opt.years.length > 1 ? D.select({ label: 'Year', value: K.F.year, options: opt.years.map(y => ({ value: y.id, label: y.name + (y.active ? ' (current)' : '') })), onChange: async v => { K.F.year = Number(v); await load(); } }) : null;
-      bar.replaceChildren(el('div', { class: 'card__body rk-bar' },
-        years,
-        chips(K.KINDS.map(([k, t]) => [k, t]), K.F.kind, k => { K.F.kind = k; }),
-        K.F.kind === 'annual' ? null : chips(opt.terms.map(t => [t.id, t.name, t.status === 'active' ? el('span', { class: 'chip__n' }, 'now') : null]), K.F.term, k => { K.F.term = k; }),
-        chips([['all', 'All'], ['nursery', 'Nursery'], ['primary', 'Primary']], K.F.level, k => { K.F.level = k; })));
+      const tb = ELF.tb;
+      bar.replaceChildren(tb.bar(
+        tb.period({ F: K.F, terms: opt.terms, onChange: () => { drawBar(); draw(); } }),
+        tb.field({ label: 'Level', value: K.F.level, options: [['all', 'All'], ['nursery', 'Nursery'], ['primary', 'Primary']], onChange: v => { K.F.level = v; draw(); } })));
     };
     const load = async () => {
       try {
-        opt = await rpc('_register_options', { p_year: K.F.year });
-        K.F.year = opt.year.id;
+        opt = await rpc('_register_options', { p_year: null });   // the year is the one chosen in the sidebar
         if (!opt.terms.some(t => t.id === K.F.term)) { const t = opt.terms.find(x => x.status === 'active') || opt.terms[opt.terms.length - 1]; K.F.term = t ? t.id : null; }
         drawBar(); await draw();
       } catch (e) { body.replaceChildren(D.failed(e, load)); }
     };
-    bar = el('div', { class: 'card rk-barwrap' });
+    bar = el('div', { class: 'rk-barwrap' });
     body = el('div', { class: 'rk-body' });
     root.replaceChildren(ELF.shell.pageHead({ title: cfg.title, sub: cfg.sub }), bar, body);
     await load();

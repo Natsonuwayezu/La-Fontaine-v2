@@ -14,7 +14,7 @@ If any of them is older than the pages, a menu item shows "soon" and cannot open
 2. If it returns rows, run the file named in the first column, and every file after it in number order, then run the check again until it returns nothing.
 **FIRST, before anything else: run `sql/033_role_never_null.sql`.** It closes a hole where someone with only the public key and no sign-in could read finance data. It is safe to run twice.
 
-3. Full order if starting from nothing: 001, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 034, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044 (020 only once, to copy the first data). 024 copies the old attendance; run 025 after it, so the dashboards read the new attendance table. Each file is safe to run twice.
+3. Full order if starting from nothing: 001, 005, 006, 007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 034, 035, 036, 037, 038, 039, 040, 041, 042, 043, 044, 045, 046 (020 only once, to copy the first data). 024 copies the old attendance; run 025 after it, so the dashboards read the new attendance table. Each file is safe to run twice.
 
 ## After that
 Delete `check.html` and `manifest.json` from the website when you are done, or keep them: they change nothing.

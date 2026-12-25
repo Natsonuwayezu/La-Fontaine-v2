@@ -68,5 +68,5 @@
     drawList();
   }
 
-  ELF.pages['receipts'] = { async render(root){ host = root; data = null; rows = []; try { await load(); } catch (e) { host.replaceChildren(D.failed(e, () => ELF.pages['receipts'].render(root))); } } };
+  ELF.pages['receipts'] = { async render(root){ host = root; data = null; rows = []; if (ELF.handoff && ELF.handoff.q) { F.q = ELF.handoff.q; F.range = 'all'; F.from = ''; F.to = ''; ELF.handoff = null; } try { await load(); } catch (e) { host.replaceChildren(D.failed(e, () => ELF.pages['receipts'].render(root))); } } };
 })();

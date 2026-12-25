@@ -57,7 +57,8 @@
 .center{text-align:center}
 
 /* loader */
-.loader{width:min(440px,100%);text-align:center;animation:rise .6s var(--ease) both}
+.loader{width:min(440px,100%);text-align:center;animation:rise .6s var(--ease) both;transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.loader.is-out{opacity:0;transform:scale(.97)}
 .ring{margin:0 auto 20px;display:flex;justify-content:center}
 .ring .emblem{margin:0}.ring .emblem img{max-height:120px}
 .hello{font-family:var(--font-serif);font-size:2.4rem;font-weight:500;margin:0 0 4px;line-height:1.1}
@@ -74,3 +75,19 @@
 .loader .actions{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
 .loader .motto{margin-top:6px}
 @media (max-width:420px){.card-e{padding:28px 20px 22px}.hello{font-size:2rem}}
+
+/* loader: logo, 3D mark, greeting, a ticker of what is loading */
+.ld-logo{display:flex;justify-content:center;margin-bottom:2px}.ld-logo .emblem{margin:0}.ld-logo .emblem img{max-height:46px}
+.ld-orb{display:flex;justify-content:center;margin:-6px 0 -4px;position:relative;z-index:2}
+.loader .hello{position:relative;z-index:2}.loader .hello-sub{margin-bottom:14px;position:relative;z-index:2}
+.ld-tick{position:relative;height:92px;width:min(340px,100%);margin:0 auto 12px;overflow:hidden;z-index:1;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%)}
+.ld-line{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--e-muted);
+  transform:translateY(calc(var(--age,0) * -30px));opacity:calc(1 - var(--age,0) * .34);transition:transform .45s var(--ease),opacity .45s var(--ease),color .2s;animation:ld-in .45s var(--ease) both}
+.ld-line.run,.ld-line.done{color:var(--e-text)}.ld-line.fail{color:#ffb4b4}
+.ld-ic{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:.6rem;flex:none}
+.ld-line.run .ld-ic{border-color:var(--blue-400);border-top-color:transparent;animation:spin .8s linear infinite}
+.ld-line.done .ld-ic{background:#27c585;border-color:#27c585;color:#062b1b}.ld-line.fail .ld-ic{background:var(--bad);border-color:var(--bad);color:#fff}
+@keyframes ld-in{from{transform:translateY(40px);opacity:0}}
+@media (max-width:420px){.ld-tick{height:86px}}
+@media (prefers-reduced-motion:reduce){.ld-line{animation:none;transition:none}}

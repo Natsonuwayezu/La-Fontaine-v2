@@ -3,7 +3,7 @@
   const { el, icon } = ELF.utils, D = ELF.dash, ui = ELF.ui, K = ELF.printkit, H = ELF.hol;
   const rpc = (fn, a) => ELF.api.rpc(fn, a);
   const put = (node, ...k) => node.replaceChildren(...k.flat().filter(x => x != null && x !== false));
-  const S = { cls: null }; let host = null, lst = null, body = null, data = null;
+  const S = { cls: null }; let host = null, lst = null, body = null, data = null, lk = null;
   const pos = r => r.pos == null ? '–' : H.pos(r.pos, data.ranked);
 
   async function load(){
@@ -19,12 +19,31 @@
   async function fetch1(){
     if (!S.cls) { put(body, ui.empty({ icon: 'sun', title: 'No class to show', text: 'Holiday classes appear here once they exist and you are allowed to see them.' })); return; }
     put(body, D.skeleton());
-    try { data = await rpc('_hs_report', { p_class: S.cls }); list(); } catch (e) { put(body, D.failed(e, fetch1)); }
+    try { data = await rpc('_hs_report', { p_class: S.cls }); lk = null; try { lk = await rpc('_hs_lock_state', { p_class: S.cls }); } catch (e) { lk = null; } list(); } catch (e) { put(body, D.failed(e, fetch1)); }
+  }
+  // Confirming the holiday report cards locks their marks; reopening is for the super administrator.
+  function lockBar(){
+    if (!lk || !lk.total) return null;
+    const done = lk.locked === lk.total;
+    return el('div', { class: 'card hr-lock' }, el('div', { class: 'card__body hr-lock__in' },
+      el('span', {}, icon(done ? 'lock' : 'lock-open'), done ? ' These report cards are confirmed. The marks are locked.' : ` Marks are open (${lk.total - lk.locked} of ${lk.total} assessments).`),
+      done ? (lk.can_reopen ? el('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: reopenHol }, 'Reopen') : null)
+           : (lk.can_confirm ? el('button', { class: 'btn btn--primary btn--sm', type: 'button', onclick: confirmHol }, 'Confirm and lock') : null)));
+  }
+  function confirmHol(){
+    ui.modal({ title: 'Confirm holiday report cards', body: el('p', {}, `This locks every mark of ${lk.class}. A later change needs a request that the super administrator approves. The holiday teachers and administrators are told.`),
+      actions: [{ label: 'Cancel', kind: 'ghost', close: true }, { label: 'Confirm and lock', kind: 'primary', onclick: async e => {
+        const r = await ui.act(e.currentTarget, () => rpc('_hs_confirm', { p_class: S.cls }), 'Holiday report cards confirmed'); if (!r) return false; fetch1(); } }] });
+  }
+  function reopenHol(){
+    const why = ui.field({ label: 'Why is it being reopened?', type: 'text', value: '' });
+    ui.modal({ title: 'Reopen holiday marks', body: why.wrap, actions: [{ label: 'Cancel', kind: 'ghost', close: true }, { label: 'Reopen', kind: 'danger', onclick: async e => {
+      const r = await ui.act(e.currentTarget, () => rpc('_hs_reopen', { p_class: S.cls, p_reason: why.value() }), 'Marks reopened'); if (!r) return false; fetch1(); } }] });
   }
   function list(){
     const d = data;
     if (!d.rows.length) { put(body, ui.empty({ icon: 'users', title: 'No learners', text: 'Nobody attends this class yet.' })); return; }
-    put(body, el('div', { class: 'hm-sum' }, el('span', {}, 'Learners ', el('b', {}, d.size)), el('span', {}, 'With marks ', el('b', {}, d.ranked)), el('span', {}, 'Class average ', el('b', {}, d.average == null ? '–' : d.average + '%'))),
+    put(body, lockBar(), el('div', { class: 'hm-sum' }, el('span', {}, 'Learners ', el('b', {}, d.size)), el('span', {}, 'With marks ', el('b', {}, d.ranked)), el('span', {}, 'Class average ', el('b', {}, d.average == null ? '–' : d.average + '%'))),
       el('div', { class: 'hr-list' }, d.rows.map(r => el('div', { class: 'card hr-row' }, el('div', { class: 'hr-who' }, el('b', {}, r.name), el('small', {}, r.code)),
         el('div', { class: 'hr-n' + (H.low(r.pct) ? ' is-low' : '') }, r.pct == null ? 'No marks' : r.pct + '%'), el('div', { class: 'hr-p' }, pos(r)),
         el('button', { class: 'btn btn--soft btn--sm', disabled: r.pct == null, onclick: () => printCards(r.id) }, icon('print'), 'Card')))),

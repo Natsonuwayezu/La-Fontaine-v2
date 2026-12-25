@@ -258,6 +258,7 @@
   ELF.pages.students = {
     async render(root){
       host = root; clearTimeout(timer);
+      if (ELF.handoff && ELF.handoff.q) { F.q = ELF.handoff.q; F.cls = ''; F.gender = ''; F.page = 0; F.status = 'All'; ELF.handoff = null; }   // opened from the dashboard search
       host.replaceChildren(ui.skeleton(6));
       try {
         await loadOptions(); drawPage(); await loadList();

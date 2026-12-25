@@ -10,34 +10,104 @@
     if (s < 86400 * 7) return Math.floor(s / 86400) + ' d ago'; return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   };
 
-  // Hero band: greeting, one line of context, and up to four headline figures.
-  D.hero = ({ eyebrow, sub, stats = [], actions = [] }) => {
-    const u = ELF.state.user;
-    return el('section', { class: 'dhero' },
+  // Hero band: greeting that fits the day, today's date, one sentence about what is going on, and the headline figures.
+  // refresh: a function that reloads the dashboard (shown top right). message: the sentence (falls back to the school line).
+  D.hero = ({ eyebrow, ic, message, sub, stats = [], actions = [], refresh }) => {
+    const u = ELF.state.user, G = ELF.greet, h = G.hello(u), line = message || sub || G.fallback();
+    const top = el('div', { class: 'dhero__top' },
+      eyebrow ? el('span', { class: 'dhero__eyebrow' }, icon(ic || 'shield-halved'), eyebrow) : el('span', {}),
+      refresh && ELF.uk ? ELF.uk.refreshButton({ label: 'Refresh', small: true, onClick: refresh }) : null);
+    return el('section', { class: 'dhero' + (h.occasion ? ' is-' + h.occasion : '') },
+      top,
       el('div', { class: 'dhero__main' },
-        eyebrow && el('span', { class: 'dhero__eyebrow' }, eyebrow),
-        el('h1', { class: 'dhero__title' }, greeting() + ', ', el('em', {}, firstName(u.name)), '.'),
-        el('p', { class: 'dhero__sub' }, sub || todayLong()),
+        el('h1', { class: 'dhero__title' }, h.text + ', ', el('em', {}, h.name), '.'),
+        el('p', { class: 'dhero__date' }, icon('calendar-day'), 'Today is ' + G.date()),
+        el('p', { class: 'dhero__sub' }, line),
         actions.length ? el('div', { class: 'dhero__actions' }, ...actions) : null),
       stats.length ? el('div', { class: 'dhero__stats' }, ...stats.map(s => el('div', { class: 'dstat' },
         el('b', { class: 'dstat__v' }, s.value == null ? '—' : s.value), el('span', { class: 'dstat__l' }, s.label)))) : null);
   };
 
-  // KPI card. value is shown as text; pass `count` (a number) and `fmt` to animate it.
-  D.kpi = ({ label, value, count, fmt, note, noteTone, ic, spark, href, tone, accent }) => {
+  // KPI card: compact at rest (icon, label, figure) with its own coloured border. Tap it and it opens to show the note, a graph and extra detail.
+  // detail: nodes shown when open. graph: an svg. The old `spark` is used as the graph.
+  const KC = ['#3b6fe0', '#14a37f', '#d98a1f', '#c2457a', '#7a54d6', '#0f9aa8'];
+  let kn = 0;
+  // Trend between this figure and the one before it: { dir: 'up'|'down'|'flat', good: true|false|null, text }. good = which direction is good news ('up' or 'down').
+  D.trend = (cur, prev, { good = 'up', unit = '%', digits = 0 } = {}) => {
+    if (cur == null || prev == null || isNaN(cur) || isNaN(prev)) return null;
+    const diff = unit === 'pts' ? cur - prev : (prev === 0 ? (cur === 0 ? 0 : null) : ((cur - prev) / Math.abs(prev)) * 100);
+    if (diff == null) return { dir: 'up', good: good === 'up', text: 'new' };
+    const dir = Math.abs(diff) < 0.05 ? 'flat' : diff > 0 ? 'up' : 'down';
+    return { dir, good: dir === 'flat' ? null : dir === good, text: dir === 'flat' ? 'steady' : Math.abs(diff).toFixed(digits) + (unit === 'pts' ? ' pts' : '%') };
+  };
+  D.kpi = ({ label, value, count, fmt, note, noteTone, ic, spark, graph, detail, href, tone, accent, trend }) => {
     const v = el('span', { class: 'dkpi__value' }, value != null ? value : '—');
     if (count != null) { v.textContent = '0'; requestAnimationFrame(() => V.countUp(v, count, { fmt })); }
-    // The trend is drawn as a faint graph behind the text, stretched to fill the card.
-    if (spark && spark.setAttribute && spark.tagName && spark.tagName.toLowerCase() === 'svg') {
-      spark.setAttribute('preserveAspectRatio', 'none');
-      spark.removeAttribute('width'); spark.removeAttribute('height');
-    }
-    const card = el(href ? 'a' : 'div', { class: 'dkpi' + (spark && spark.tagName && spark.tagName.toLowerCase() === 'svg' ? ' has-bg-spark' : '') + (tone ? ' tone-' + tone : ''), href: href || null, style: accent ? `--d-accent:${accent}` : null },
+    const g = graph || spark;
+    if (g && g.setAttribute && g.tagName && g.tagName.toLowerCase() === 'svg') { g.setAttribute('preserveAspectRatio', 'none'); g.removeAttribute('width'); g.removeAttribute('height'); }
+    const kc = accent || KC[kn++ % KC.length];
+    const more = (note || g || detail) ? el('div', { class: 'dkpi__more' }, el('div', { class: 'dkpi__moreinner' },
+      note ? el('p', { class: 'dkpi__note' + (noteTone ? ' is-' + noteTone : '') }, note) : null,
+      g ? el('div', { class: 'dkpi__graph' }, g) : null,
+      detail ? el('div', { class: 'dkpi__detail' }, ...[].concat(detail).filter(Boolean)) : null)) : null;
+    const card = el(href && !more ? 'a' : 'div', { class: 'dkpi' + (tone ? ' tone-' + tone : '') + (more ? ' is-expandable' : ''), href: href && !more ? href : null, style: `--kc:${kc}`,
+      role: more ? 'button' : null, tabindex: more ? 0 : null, 'aria-expanded': more ? 'false' : null },
       el('span', { class: 'dkpi__icon' }, icon(ic || 'circle')),
-      el('span', { class: 'dkpi__label' }, label), v,
-      note ? el('span', { class: 'dkpi__note' + (noteTone ? ' is-' + noteTone : '') }, note) : null,
-      spark ? el('span', { class: 'dkpi__spark' }, spark) : null);
+      el('span', { class: 'dkpi__label' }, label),
+      el('span', { class: 'dkpi__vt' }, v, trend ? el('span', { class: 'dkpi__trend is-' + trend.dir + (trend.good === true ? ' is-good' : trend.good === false ? ' is-bad' : ''), title: trend.title || null }, icon(trend.dir === 'up' ? 'arrow-up' : trend.dir === 'down' ? 'arrow-down' : 'minus'), trend.text) : null),
+      more ? el('span', { class: 'dkpi__chev', 'aria-hidden': 'true' }, icon('chevron-down')) : null, more);
+    if (more) {
+      const flip = () => { const on = card.classList.toggle('is-open'); card.setAttribute('aria-expanded', on); if (on) card.querySelectorAll('.spark').forEach(n => { n.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('in'))); }); };
+      card.addEventListener('click', e => { if (e.target.closest('a,button')) return; flip(); });
+      card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    }
     return card;
+  };
+
+  // Grade key: a single wrapping row of coloured chips, sized to the card.
+  D.gradeKey = parts => el('ul', { class: 'dgkey' }, ...parts.map(p => el('li', { style: `--c:${p.color}` }, el('i', {}), el('b', {}, p.label), el('span', {}, String(p.value)))));
+
+  // Birthdays: today first, then the coming days. rows: [{ name, class, age, days, girl }]
+  D.birthdays = (rows, { days = 14 } = {}) => {
+    if (!rows || !rows.length) return D.empty(`No birthdays in the next ${days} days.`, 'cake-candles');
+    const when = d => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : 'In ' + d + ' days';
+    return el('ul', { class: 'dbday' }, ...rows.slice(0, 8).map(r => el('li', { class: r.days === 0 ? 'is-today' : '' },
+      el('span', { class: 'dbday__ic' }, icon(r.days === 0 ? 'cake-candles' : 'gift')),
+      el('span', { class: 'dbday__who' }, el('b', {}, r.name), el('small', {}, (r.class || 'No class') + ' · turns ' + r.age)),
+      el('span', { class: 'dbday__when' }, when(r.days)))));
+  };
+
+  // Search: one box for the whole school, with a funnel to choose what to search in. Results are grouped; picking one opens its page.
+  const KINDS = [['learner', 'Learners', 'user-graduate'], ['guardian', 'Parents and phones', 'phone'], ['family', 'Families', 'people-roof'], ['class', 'Classes', 'school'], ['teacher', 'Teachers', 'chalkboard-user'],
+    ['subject', 'Subjects', 'book'], ['assessment', 'Assessments', 'clipboard-list'], ['fee', 'Fees', 'coins'], ['receipt', 'Payments and receipts', 'receipt']];
+  D.search = ({ kinds } = {}) => {
+    const list = KINDS.filter(k => !kinds || kinds.includes(k[0]));
+    let on = new Set(list.map(k => k[0])), seq = 0, timer = null;
+    const panel = el('div', { class: 'dsearch__panel', hidden: true }), filt = el('div', { class: 'dsearch__filter', hidden: true });
+    const WORD = { learner: 'learner', guardian: 'parent or phone number', family: 'family', class: 'class', teacher: 'teacher', subject: 'subject', assessment: 'assessment', fee: 'fee', receipt: 'payment or receipt' };
+    const words = list.map(k => WORD[k[0]]);
+    const hint = el('p', { class: 'dsearch__hint' }, 'Or search for anything: a ' + (words.length > 1 ? words.slice(0, -1).join(', ') + ' or ' + words[words.length - 1] : words[0]) + '.');
+    const close = () => { panel.hidden = true; };
+    const go = it => { ELF.handoff = it.q ? { q: it.q, kind: it.kind } : null; close(); location.hash = it.link; };
+    const draw = (rows, q) => {
+      if (!rows.length) { panel.replaceChildren(el('div', { class: 'dsearch__none' }, icon('magnifying-glass'), el('b', {}, 'Nothing found for "' + q + '"'), el('span', {}, 'Check the spelling, or use fewer letters.'))); panel.hidden = false; return; }
+      const by = {}; rows.forEach(r => (by[r.kind] = by[r.kind] || []).push(r));
+      const sec = k => { const m = KINDS.find(x => x[0] === k) || [k, k, 'circle']; return el('section', {}, el('h4', {}, icon(m[2]), m[1]),
+        ...by[k].map(it => el('a', { class: 'dsearch__item', href: it.link, onclick: e => { e.preventDefault(); go(it); } }, el('span', { class: 'dsearch__t' }, el('b', {}, it.title), el('small', {}, it.sub || '')), it.badge ? el('em', {}, it.badge) : null, icon('arrow-right')))); };
+      panel.replaceChildren(...KINDS.map(k => k[0]).filter(k => by[k]).map(sec)); if (by.receipt && !by.payment) { /* receipts and payments share one group */ } panel.hidden = false;
+    };
+    const run = async q => {
+      const my = ++seq; if (q.trim().length < 2) { close(); return; }
+      panel.replaceChildren(el('div', { class: 'dsearch__load' }, icon('circle-notch'), 'Searching…')); panel.hidden = false;
+      try { const rows = await ELF.api.rpc('_search_all', { p_q: q.trim(), p_kinds: on.size === list.length ? null : [...on] }); if (my === seq) draw(rows || [], q.trim()); }
+      catch (e) { if (my === seq) { panel.replaceChildren(el('div', { class: 'dsearch__none' }, icon('triangle-exclamation'), el('b', {}, 'The search did not work'), el('span', {}, ELF.ui.errText ? ELF.ui.errText(e) : 'Try again.'))); } }
+    };
+    const bar = ELF.uk.searchBar({ placeholder: 'What are you looking for?', onFilter: () => { filt.hidden = !filt.hidden; }, onInput: v => { clearTimeout(timer); timer = setTimeout(() => run(v), 260); }, onEnter: v => { clearTimeout(timer); run(v); } });
+    filt.append(el('div', { class: 'dsearch__ft' }, 'Search in'), el('div', { class: 'dsearch__fl' }, ...list.map(k => ELF.uk.neonCheckbox({ checked: true, label: k[1], onChange: c => { c ? on.add(k[0]) : on.delete(k[0]); if (!on.size) { on = new Set(list.map(x => x[0])); } run(bar.input.value); } }))));
+    const root = el('section', { class: 'dsearch' }, bar, filt, panel, hint);
+    document.addEventListener('click', e => { if (!root.isConnected) return; if (!root.contains(e.target)) { close(); filt.hidden = true; } });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); filt.hidden = true; } });
+    return root;
   };
 
   // Panel with a heading, optional right-hand control and a body. span: 1..3 columns on wide screens.

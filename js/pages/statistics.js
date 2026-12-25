@@ -62,6 +62,17 @@
           { label: `Girls (${g.length})`, value: K.mean(g.map(l => l.pct)), tip: 'Average percentage' },
           { label: `Boys (${b.length})`, value: K.mean(b.map(l => l.pct)), tip: 'Average percentage' }], { max: 100, thresholds: [70, 50] }) });
 
+        // learners to watch: everyone under the pass mark, lowest first
+        const risk = all.filter(l => Number(l.pct) < pass).sort((a, b) => Number(a.pct) - Number(b.pct));
+        const level = v => v < 30 ? ['Critical', 'bad'] : v < 40 ? ['High', 'warn'] : ['Watch', 'info'];
+        const riskRow = l => { const [t, k] = level(Number(l.pct)); return el('tr', {}, el('td', { class: 'name' }, l.name), el('td', {}, l.class_name), el('td', { class: 'num rk-bad' }, K.p1(l.pct)),
+          el('td', { class: 'num' }, K.pos(l.rank, l.size, l.lang)), el('td', {}, el('span', { class: 'rk-chip rk-chip--' + k }, t))); };
+        const riskBody = el('tbody', {}, risk.slice(0, 12).map(riskRow));
+        const riskMore = risk.length > 12 ? el('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: e => { riskBody.replaceChildren(...risk.map(riskRow)); e.currentTarget.remove(); } }, `Show all ${risk.length}`) : null;
+        const riskPanel = D.panel({ title: 'Learners to watch', sub: risk.length ? `${risk.length} under ${pass}%, lowest first.` : null, span: 3,
+          body: !risk.length ? D.empty(`Everyone with marks reached ${pass}%.`, 'circle-check') : el('div', {}, el('div', { class: 'dscroll' }, el('table', { class: 'dtable' },
+            el('thead', {}, el('tr', {}, ...['Learner', 'Class', 'Score', 'Position', 'Level'].map((h, i) => el('th', { class: i === 2 || i === 3 ? 'num' : '' }, h)))), riskBody)), riskMore) });
+
         // marks completion by teacher
         const comp = compRaw || [];
         const withWork = comp.filter(t => t.assessments > 0);
@@ -78,7 +89,7 @@
           body: al.length ? el('ul', { class: 'rk-alerts' }, al.slice(0, 40).map(([t, m]) => el('li', { class: 'rk-alert rk-alert--' + t }, icon(t === 'bad' ? 'circle-exclamation' : t === 'warn' ? 'triangle-exclamation' : 'circle-info'), el('span', {}, m)))) : D.empty('Nothing stands out for this selection.', 'circle-check') });
 
         return [kpis, el('div', { class: 'dgrid dgrid--2' }, gradePanel, classPanel), heatPanel,
-          el('div', { class: 'dgrid dgrid--3' }, trendPanel, pfPanel), el('div', { class: 'dgrid dgrid--3' }, compPanel, gender), alerts];
+          el('div', { class: 'dgrid dgrid--3' }, trendPanel, pfPanel), el('div', { class: 'dgrid dgrid--3' }, compPanel, gender), riskPanel, alerts];
       }
     });
   };

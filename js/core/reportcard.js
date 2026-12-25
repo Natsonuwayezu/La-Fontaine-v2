@@ -430,6 +430,9 @@
       });
       d.report = { subjects: subs, terms: termInfo };
       d.summary = { total_marks: L.total, max_marks: L.max, average: L.pct, grade: L.grade, rank: L.rank, class_size: L.class_size, rank_text: position(L.rank, L.class_size, lang) };
+      // the two decision boxes: filled from the promotion rules and the second sitting
+      const dc = (ctx.decisions || {})[L.code];
+      if (dc) { if (dc.first) d.first_decision = dc.first; if (dc.final) d.final_decision = dc.final; }
       return d;
     }
     if (kind === 'term') {

@@ -3,7 +3,7 @@
 // cleaned and sent to the printer (Save as PDF) or saved as a CSV file. Nothing is stored.
 (function(){
   const { el, icon } = ELF.utils;
-  const PAGES = ['class-register', 'rankings', 'statistics', 'marks-database', 'attendance-reports', 'balances', 'holidays-database', 'holidays-register'];
+  const PAGES = ['class-register', 'rankings', 'statistics', 'marks-database', 'attendance-reports', 'balances', 'holidays-database', 'holidays-register', 'second-sitting-database', 'second-sitting-register'];
 
   const txt = n => String(n.innerText || n.textContent || '').replace(/\s+/g, ' ').trim();
   const isNum = s => /^[-+]?[\d\s.,]+%?$/.test(s) && /\d/.test(s);
@@ -70,9 +70,9 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.ex-h{font-weight:80
   function buttons(){
     const id = (location.hash || '').replace(/^#\//, '').split(/[?\/]/)[0];
     if (PAGES.indexOf(id) < 0) return null;
-    return el('div', { class: 'row ex-btns' },
-      el('button', { class: 'btn btn--ghost', type: 'button', onclick: printNow, title: 'Print, or choose Save as PDF in the print window' }, icon('print'), 'Print / PDF'),
-      el('button', { class: 'btn btn--ghost', type: 'button', onclick: csvNow, title: 'Save the table as a CSV file for Excel' }, icon('file-csv'), 'CSV'));
+    return ELF.tb.exportButton([
+      { icon: 'print', label: 'Print or save as PDF', sub: 'Opens the print window. Choose "Save as PDF" there to keep a file.', run: printNow },
+      { icon: 'file-csv', label: 'CSV file', sub: 'Opens in Excel or Google Sheets.', run: csvNow }]);
   }
   ELF.exporter = { buttons, PAGES, read };
 })();

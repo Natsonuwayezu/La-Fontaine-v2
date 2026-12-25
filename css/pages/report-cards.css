@@ -11,6 +11,6 @@
 .rcp-stage .rc-frame{margin:0 auto;position:relative;overflow:hidden;box-shadow:var(--shadow-2);background:#fff}
 .rcp-stage .rc-sheet{width:max-content}
 @media (max-width:560px){
-  .rcp-actions{width:100%}.rcp-actions .btn{flex:1}
+  .rcp-actions{width:100%}.rcp-actions .btn{width:100%}
   .rcp-stage{padding:6px;margin:0 -4px}
 }

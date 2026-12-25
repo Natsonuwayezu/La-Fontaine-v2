@@ -1,12 +1,34 @@
-/* Marks database (the table itself comes from components/gridkit.css) */
-.md-lock{position:absolute;top:-2px;right:-2px;color:#b45309;font-size:.75rem}
-.md-cell{min-width:54px;padding:6px 10px;border:1px solid transparent;border-radius:10px;background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
-.md-cell:hover{background:var(--accent-soft);border-color:var(--blue-400)}
-.md-cell:focus-visible{outline:2px solid var(--blue-500);outline-offset:1px}
-.md-cell.is-low{color:#dc2626}
-.md-cell.is-none{color:var(--text-faint,#8a93a6);font-weight:400}
-.md-cell.is-off{color:var(--text-faint,#8a93a6);font-weight:500;font-size:.82rem}
-.md-cell.is-wait{border-color:#d97706;background:rgba(217,119,6,.1)}
-.md-cell i{font-size:.7rem;color:#b45309}
-.md-who{display:grid;gap:2px}
-@media (max-width:760px){.md-cell{min-width:44px;padding:5px 6px}}
+/* Marks database (the table itself comes from components/gridkit.css). Read-only: marks are coloured by grade, never edited here. */
+.md-table .md-sticky{min-width:150px;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-cell{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-width:46px;padding:5px 9px;border-radius:9px;font-weight:600;border:1px solid transparent}
+.md-cell.is-none{color:var(--text-faint,#8a93a6);font-weight:400;background:none}
+.md-cell.is-off{color:var(--text-faint,#8a93a6);font-weight:500;font-size:.8rem;background:var(--surface-2,rgba(120,130,160,.12))}
+.md-cell.is-low{color:#dc2626!important}
+.md-cell.is-wait{border-color:#d97706}
+.md-cell i{font-size:.68rem;color:#b45309}
+.md-avg{font-weight:700}
+.md-avg.gk{border-radius:0}
+.md-tot{min-width:78px}
+.md-sum{white-space:nowrap}.md-sum small{color:var(--text-faint,#8a93a6)}
+.md-rank{font-weight:700;white-space:nowrap}
+.md-rank i{margin-right:4px;font-size:.82rem}
+.md-rank.is-gold i{color:#d4a017}.md-rank.is-silver i{color:#94a3b8}.md-rank.is-bronze i{color:#b4713b}
+/* a column heading opens its assessment in Marks entry */
+button.md-h{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 6px;border-radius:10px;width:100%}
+button.md-h:hover,button.md-h:focus-visible{background:var(--accent-soft);outline:none}
+.md-h b i{margin-left:5px;font-size:.72rem;color:#b45309}
+.md-open__go{font-size:.7rem;color:var(--accent);opacity:.7}
+.md-sort.is-on b{color:var(--accent)}
+.md-sort b i{margin-left:5px;font-size:.72rem;opacity:.7}
+.md-legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 2px 0}
+.md-lg{padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700}
+.md-lg.is-low{color:#dc2626;background:rgba(220,38,38,.1)}
+@media (max-width:760px){
+  .md-table .md-sticky{min-width:128px;max-width:150px}
+  .md-cell{min-width:40px;padding:4px 6px}
+}
+.md-stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 10px;font-size:.86rem}
+.md-stats>div{display:inline-flex;align-items:baseline;gap:6px}
+.md-stats b{font-size:1.05rem;font-weight:700}
+.md-stats span{color:var(--text-faint,#8a93a6)}

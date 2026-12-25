@@ -1,0 +1,9 @@
+.se-class{margin-top:18px}
+.se-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem;flex-wrap:wrap;margin-bottom:.5rem}
+.se-name{margin:0;font-size:1.05rem}
+.se-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.se-table td,.se-table th{white-space:nowrap}
+.se-none{padding:.6rem .2rem}
+@media (max-width:700px){.se-head{align-items:flex-start}}
+.ss-top{display:flex;gap:12px;margin:6px 0 10px}.ss-top .field{min-width:200px}
+@media (max-width:640px){.ss-top .field{min-width:0;flex:1}}

@@ -205,12 +205,13 @@
     set('currentTime', String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'));
   }
 
+  const ROLE_NOTE = { super_admin: 'Full control of the school system', admin: 'Supervises academics, people and fees', teacher: 'Marks and registers for your classes', accountant: 'Fees, payments and receipts' };
   // ───────────── the person's menu (top right) ─────────────
   Sh.fillMenu = function(){
     const dd = $('#userDropdown'); if (!dd) return; const u = ELF.state.user, dark = Sh.theme() === 'dark';
     const item = (ic, label, fn, cls) => el('button', { class: 'dropdown-item' + (cls ? ' ' + cls : ''), type: 'button', onclick: e => { e.stopPropagation(); closeDrops(); fn(); } }, el('span', { class: 'icon' }, icon(ic)), el('span', { class: 'label' }, label));
     const kids = [
-      el('div', { class: 'dropdown-header' }, el('div', { class: 'user-avatar' }, initials(u.name)), el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role) + (u.username ? ' · ' + u.username : '')))),
+      el('div', { class: 'dropdown-header' }, el('div', { class: 'user-avatar' }, initials(u.name)), el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role) + (u.username ? ' · ' + u.username : '')), el('span', { class: 'role-note' }, ROLE_NOTE[u.role] || ''))),
       el('div', { class: 'dropdown-divider' }),
       item('key', 'Change password', () => Sh.changePassword()),
       item(dark ? 'sun' : 'moon', dark ? 'Light mode' : 'Dark mode', () => Sh.setTheme(dark ? 'light' : 'dark')),
@@ -254,7 +255,8 @@
       el('div', { class: 'topbar-row1' },
         el('div', { class: 'topbar-left' },
           el('button', { class: 'hamburger-btn', id: 'hamburgerBtn', type: 'button', 'aria-label': 'Open the menu', onclick: openSide }, icon('bars')),
-          el('div', { class: 'page-title-group' }, el('div', { class: 'page-title', id: 'pageTitle' }, el('span', { class: 'highlight' }, 'Dashboard')), el('div', { class: 'page-subtitle', id: 'pageSubtitle' }, S.schoolName()))),
+          el('button', { class: 'jump-btn', id: 'jumpBtn', type: 'button', 'aria-label': 'Jump to a page', title: 'Jump to a page (Ctrl+K)', onclick: () => Sh.jump() },
+            icon('magnifying-glass'), el('span', { class: 'jump-btn__tx' }, 'Jump to a page…'), el('kbd', { class: 'jump-btn__k' }, 'Ctrl K'))),
         el('div', { class: 'topbar-center' },
           null,
           el('div', { class: 'date-display' }, el('span', { class: 'date-icon' }, el('i', { class: 'fa-regular fa-calendar' })),
@@ -262,7 +264,7 @@
             el('span', { class: 'divider' }), el('span', { class: 'time-text', id: 'currentTime' }))),
         el('div', { class: 'topbar-right' },
           el('button', { class: 'install-btn', id: 'installBtn', type: 'button', onclick: installApp }, icon('download'), 'Install'),
-          el('button', { class: 'icon-btn', id: 'btn-bell', type: 'button', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => { location.hash = '#/notifications'; } }, icon('bell'), el('span', { class: 'notif-count', id: 'bell-badge', hidden: true }, '0')),
+          el('button', { class: 'icon-btn', id: 'btn-bell', type: 'button', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => ELF.bell.open() }, icon('bell'), el('span', { class: 'notif-count', id: 'bell-badge', hidden: true }, '0')),
           el('div', { class: 'user-menu', id: 'userMenu', role: 'button', tabindex: '0', 'aria-haspopup': 'menu', onclick: e => { if (e.target.closest('#userDropdown')) return; const d = $('#userDropdown'), was = d.classList.contains('open'); closeDrops(); if (!was) { Sh.fillMenu(); d.classList.add('open'); $('#userMenu').classList.add('open'); } }, onkeydown: e => { if (e.key === 'Enter') e.currentTarget.click(); } },
             el('div', { class: 'user-avatar' }, initials(u.name)),
             el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name.split(' ').slice(0, 2).join(' ')), el('span', { class: 'role' }, roleLabel(u.role))),
@@ -322,26 +324,82 @@
     closeSide();
   };
 
-  Sh.pageHead = ({ title, sub, actions }) => {
-    const ex = ELF.exporter ? ELF.exporter.buttons() : null;   // Print / PDF and CSV on the table pages
-    const all = [actions, ex].filter(Boolean);
+  Sh.pageHead = ({ title, sub, actions, refresh }) => {
+    const ex = ELF.exporter ? ELF.exporter.buttons() : null;   // one Export button on the table pages
+    const id = (location.hash || '').replace(/^#\//, '').split(/[?\/]/)[0];
+    const auto = !!(ELF.exporter && ELF.exporter.PAGES.indexOf(id) >= 0);
+    const rf = refresh === false ? null : (refresh || auto) ? ELF.tb.refreshButton(typeof refresh === 'function' ? refresh : null) : null;
+    const all = [actions, ex, rf].filter(Boolean);
     return el('div', { class: 'page__head' },
       el('div', {}, el('h1', { class: 'page__title' }, title), sub ? el('p', { class: 'page__sub' }, sub) : null),
       all.length ? el('div', { class: 'page__actions' }, ...all) : null);
   };
 
+  // Jump to a page: type a few letters, press Enter. Lists only the pages this person can open.
+  Sh.jump = function(){
+    const pages = [];
+    for (const g of ELF.registry.menuFor(Sh.menuRole(), ELF.state.inHoliday())) for (const pg of visiblePages(g)) if (pg.status !== 'soon') pages.push({ id: pg.id, title: pg.title, group: g.title, icon: pg.icon || g.icon });
+    const list = el('div', { class: 'jump-list', role: 'listbox' });
+    const input = el('input', { class: 'input', type: 'search', placeholder: 'Type a page name…', autocomplete: 'off', 'aria-label': 'Page name' });
+    let shown = [], at = 0, api = null;
+    const go = pg => { if (!pg) return; api.close(); location.hash = '#/' + pg.id; };
+    const paint = () => {
+      const q = input.value.trim().toLowerCase();
+      shown = pages.filter(p => !q || (p.title + ' ' + p.group).toLowerCase().includes(q)).slice(0, 30); at = Math.min(at, Math.max(0, shown.length - 1));
+      list.replaceChildren(...(shown.length ? shown.map((p, i) => el('button', { type: 'button', class: 'jump-item' + (i === at ? ' is-on' : ''), role: 'option', onclick: () => go(p), onmouseenter: () => { at = i; list.querySelectorAll('.jump-item').forEach((n, j) => n.classList.toggle('is-on', j === i)); } },
+        icon(p.icon), el('b', {}, p.title), el('small', {}, p.group))) : [el('p', { class: 'jump-none' }, 'No page matches "' + input.value + '".')]));
+    };
+    input.addEventListener('input', () => { at = 0; paint(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); at = Math.min(shown.length - 1, at + 1); paint(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at - 1); paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); go(shown[at]); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = list.querySelector('.is-on'); if (n) n.scrollIntoView({ block: 'nearest' }); }
+    });
+    api = ELF.ui.modal({ title: 'Jump to a page', body: el('div', { class: 'jump' }, input, list) });
+    paint(); input.focus();
+  };
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.getElementById('jumpBtn')) { e.preventDefault(); if (!document.querySelector('.jump')) Sh.jump(); } });
+
+  // A password box with an eye to show what was typed.
+  function pwField(id, label, auto){
+    const input = el('input', { class: 'input', type: 'password', autocomplete: auto, id });
+    const eye = el('button', { type: 'button', class: 'pw-eye', 'aria-label': 'Show password', title: 'Show or hide', onclick: () => {
+      const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+      eye.replaceChildren(icon(show ? 'eye-slash' : 'eye')); eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); input.focus(); } }, icon('eye'));
+    return { input, wrap: el('div', { class: 'field' }, el('label', { for: id }, label), el('div', { class: 'pw-box' }, input, eye)) };
+  }
+  const PW_RULES = [['len', 'At least 8 characters', v => v.length >= 8], ['up', 'A capital letter', v => /[A-Z]/.test(v)], ['lo', 'A small letter', v => /[a-z]/.test(v)],
+    ['no', 'A number', v => /[0-9]/.test(v)], ['sy', 'A sign such as ! @ # $', v => /[^A-Za-z0-9]/.test(v)]];
+
   Sh.changePassword = function(){
-    const cur = el('input', { class: 'input', type: 'password', autocomplete: 'current-password', id: 'pw-cur' });
-    const n1 = el('input', { class: 'input', type: 'password', autocomplete: 'new-password', id: 'pw-new' });
-    const n2 = el('input', { class: 'input', type: 'password', autocomplete: 'new-password', id: 'pw-new2' });
+    const f1 = pwField('pw-cur', 'Current password', 'current-password'), f2 = pwField('pw-new', 'New password', 'new-password'), f3 = pwField('pw-new2', 'Repeat new password', 'new-password');
+    const cur = f1.input, n1 = f2.input, n2 = f3.input;
     const msg = el('div', { class: 'field__error', id: 'pw-msg' });
-    const body = el('div', {}, el('div', { class: 'field' }, el('label', { for: 'pw-cur' }, 'Current password'), cur),
-      el('div', { class: 'field' }, el('label', { for: 'pw-new' }, 'New password'), n1, el('span', { class: 'field__hint' }, 'At least 8 characters.')),
-      el('div', { class: 'field' }, el('label', { for: 'pw-new2' }, 'Repeat new password'), n2), msg);
+    const bars = el('div', { class: 'pw-bars' }, [0, 1, 2, 3, 4].map(() => el('i')));
+    const word = el('b', { class: 'pw-word' }, '');
+    const items = PW_RULES.map(([k, t]) => el('li', { 'data-k': k }, icon('circle'), t));
+    const meter = el('div', { class: 'pw-meter' }, el('div', { class: 'pw-top' }, bars, word), el('ul', { class: 'pw-rules' }, items));
+    const same = el('small', { class: 'pw-same' }, '');
+    function check(){
+      const v = n1.value; let ok = 0;
+      PW_RULES.forEach(([k, , test], i) => { const pass = test(v); if (pass) ok++; const li = items[i]; li.classList.toggle('is-ok', pass); li.firstChild.replaceWith(icon(pass ? 'circle-check' : 'circle')); });
+      bars.dataset.level = v ? String(ok) : '0';
+      [...bars.children].forEach((b, i) => b.classList.toggle('on', i < ok));
+      word.textContent = !v ? '' : ok <= 2 ? 'Weak' : ok <= 4 ? 'Fair' : 'Strong';
+      word.dataset.l = !v ? '' : ok <= 2 ? 'weak' : ok <= 4 ? 'fair' : 'strong';
+      const w = n2.value;
+      n2.classList.toggle('is-bad', !!w && w !== v); n2.classList.toggle('is-good', !!w && w === v && v.length > 0);
+      same.textContent = !w ? '' : w === v ? 'The two passwords match.' : 'The two passwords do not match yet.'; same.dataset.s = !w ? '' : w === v ? 'ok' : 'bad';
+      return ok === PW_RULES.length;
+    }
+    n1.addEventListener('input', check); n2.addEventListener('input', check);
+    const body = el('div', { class: 'pw-form' }, f1.wrap, f2.wrap, meter, f3.wrap, same, msg);
     ELF.ui.modal({ title: 'Change password', body, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save password', close: false, onclick: async (e, m) => {
       msg.textContent = '';
-      if (n1.value.length < 8) { msg.textContent = 'The new password needs at least 8 characters.'; return false; }
-      if (n1.value !== n2.value) { msg.textContent = 'The two new passwords do not match.'; return false; }
+      if (!cur.value) { msg.textContent = 'Type your current password first.'; cur.focus(); return false; }
+      if (!check()) { msg.textContent = 'Please meet every point in the list below the new password.'; n1.focus(); return false; }
+      if (n1.value !== n2.value) { msg.textContent = 'The two new passwords do not match.'; n2.focus(); return false; }
       try { const r = await ELF.ui.busy(e.currentTarget, () => ELF.auth.changePassword(cur.value, n1.value));
         if (!r.ok) { msg.textContent = r.error || 'That did not work.'; return false; }
         m.close(); ELF.ui.toast('Your password was changed.', 'ok'); } catch (x) { msg.textContent = x.message; return false; }

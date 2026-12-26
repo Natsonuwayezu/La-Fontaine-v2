@@ -1,5 +1,5 @@
-.hd-wrap{max-height:calc(100vh - 300px);overflow:auto}
+.hd-wrap{overflow-x:auto;overflow-y:visible}
 .hd-table th.hd-sub{text-align:center;border-left:2px solid var(--line)}
 .hd-table th.hd-as{font-weight:600;font-size:.76rem;min-width:70px;text-align:center;white-space:nowrap}.hd-table th.hd-as small{display:block;font-weight:400;color:var(--text-muted)}
 .hd-table td.md-col{text-align:center;font-variant-numeric:tabular-nums}.hd-table .is-low{color:var(--bad);font-weight:700}.hd-abs{color:var(--text-muted)}
-@media (max-width:700px){.hd-wrap{max-height:calc(100vh - 260px)}}
+@media (max-width:700px){}

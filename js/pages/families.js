@@ -26,7 +26,7 @@
     const total = data.totals.families;
     put(listHost, rows.length ? el('div', { class: 'fm-grid' }, rows.map(card)) : ui.empty({ icon: 'people-roof', title: 'No family found', text: 'Change the search or the filter above.' }),
       el('div', { class: 'fb-foot' }, el('span', { class: 'faint small' }, rows.length ? `Showing ${rows.length} of ${total}` : ''),
-        rows.length < total ? el('button', { class: 'btn btn--soft', onclick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawRows(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }, 'Show more') : null));
+        rows.length < total ? ELF.uk.nextButton({ small: true, label: 'Show more', onClick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawRows(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }) : null));
   }
   function drawList(){
     const t = data.totals;

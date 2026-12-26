@@ -65,7 +65,7 @@
             --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
-.sidebar { width: var(--sidebar-w, 272px); min-width: var(--sidebar-w, 272px); background: var(--sidebar-bg); display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative; z-index: 100; box-shadow: 4px 0 40px rgba(0, 0, 0, 0.35); transition: background var(--transition), border-color var(--transition); }
+.sidebar { width: var(--sidebar-w, 272px); min-width: var(--sidebar-w, 272px); background: var(--sidebar-bg); display: flex; flex-direction: column; height: 100vh; overflow: hidden; position: relative; z-index: 100; box-shadow: 1px 0 0 var(--sidebar-border, rgba(128,128,128,.18)); transition: background var(--transition), border-color var(--transition); }
 .sidebar::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent 0%, rgba(59, 130, 246, 0.4) 30%, rgba(139, 92, 246, 0.4) 60%, transparent 100%); animation: borderGlow 4s ease-in-out infinite alternate; }
 @keyframes borderGlow { 0% { opacity: 0.3; }  100% { opacity: 0.8; } }
 .sidebar-header { padding: 16px 16px 12px; flex-shrink: 0; border-bottom: 1px solid var(--sidebar-border); transition: border-color var(--transition); }

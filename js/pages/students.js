@@ -24,7 +24,6 @@
   /* ───── loading ───── */
   async function loadOptions(){
     opt = await rpc('_students_options', { p_year: F.year });
-    if (F.year == null && opt.year) F.year = opt.year.id;
   }
   async function loadList(){
     const my = ++token;
@@ -42,17 +41,18 @@
       title: 'Students',
       sub: opt.view === 'teacher' ? 'The learners in your classes.' : opt.view === 'finance' ? 'Learners with their contact person, for fees.' : 'Everyone enrolled at the school.',
       actions: canEdit() ? el('button', { class: 'btn', onclick: () => editModal(null) }, icon('user-plus'), 'Add student') : null });
-    const years = el('select', { class: 'select', 'aria-label': 'Year', onchange: async e => { F.year = Number(e.target.value); F.cls = ''; F.page = 0; await loadOptions(); drawPage(); reload(); } },
-      (opt.years || []).map(y => el('option', { value: y.id, selected: y.id === F.year }, y.name + (y.active ? ' · now' : ''))));
-    const cls = el('select', { class: 'select', 'aria-label': 'Class', onchange: e => { F.cls = e.target.value; F.page = 0; reload(); } },
-      el('option', { value: '' }, 'All classes'), (opt.classes || []).map(c => el('option', { value: c.id, selected: String(c.id) === String(F.cls) }, c.name)));
-    const gen = el('select', { class: 'select', 'aria-label': 'Gender', onchange: e => { F.gender = e.target.value; F.page = 0; reload(); } },
-      [['', 'Girls and boys'], ['F', 'Girls'], ['M', 'Boys']].map(([v, l]) => el('option', { value: v, selected: v === F.gender }, l)));
-    const sort = el('select', { class: 'select', 'aria-label': 'Sort', onchange: e => { F.sort = e.target.value; F.page = 0; reload(); } },
-      [['name', 'Sort: name'], ['class', 'Sort: class'], ['code', 'Sort: code'], ['newest', 'Sort: newest']].map(([v, l]) => el('option', { value: v, selected: v === F.sort }, l)));
-    const search = el('input', { class: 'input', type: 'search', placeholder: opt.view === 'teacher' ? 'Search name or code' : 'Search name, code or phone', value: F.q, autocomplete: 'off', 'aria-label': 'Search',
-      oninput: e => { clearTimeout(timer); const v = e.target.value; timer = setTimeout(() => { F.q = v.trim(); F.page = 0; reload(); }, 300); } });
-    const filters = el('div', { class: 'stu-filters' }, el('div', { class: 'stu-search' }, icon('magnifying-glass'), search), years, cls, opt.view === 'finance' ? null : gen, sort);
+    // One search bar with a funnel; class, gender and sort live behind the funnel (the year is the one chosen in the sidebar).
+    const openFilters = () => {
+      const cls = ui.field({ label: 'Class', type: 'select', value: F.cls, options: [{ value: '', label: 'All classes' }, ...(opt.classes || []).map(c => ({ value: String(c.id), label: c.name }))] });
+      const gen = ui.field({ label: 'Girls or boys', type: 'select', value: F.gender, options: [{ value: '', label: 'Girls and boys' }, { value: 'F', label: 'Girls' }, { value: 'M', label: 'Boys' }] });
+      const sort = ui.field({ label: 'Sort by', type: 'select', value: F.sort, options: [{ value: 'name', label: 'Name' }, { value: 'class', label: 'Class' }, { value: 'code', label: 'Code' }, { value: 'newest', label: 'Newest first' }] });
+      ui.modal({ title: 'Filters', body: el('div', { class: 'stack' }, cls.wrap, opt.view === 'finance' ? null : gen.wrap, sort.wrap),
+        actions: [{ label: 'Clear', kind: 'ghost', onclick: () => { F.cls = ''; F.gender = ''; F.sort = 'name'; F.page = 0; drawPage(); reload(); } },
+          { label: 'Show learners', kind: 'primary', onclick: () => { F.cls = cls.value(); F.gender = opt.view === 'finance' ? '' : gen.value(); F.sort = sort.value(); F.page = 0; drawPage(); reload(); } }] });
+    };
+    const search = ELF.uk.searchBar({ placeholder: opt.view === 'teacher' ? 'Search name or code' : 'Search name, code or phone', value: F.q, onFilter: openFilters,
+      onInput: v => { clearTimeout(timer); timer = setTimeout(() => { F.q = v.trim(); F.page = 0; reload(); }, 300); } });
+    const filters = el('div', { class: 'stu-filters' }, el('div', { class: 'stu-search' }, search));
     const chips = el('div', { class: 'stu-chips', id: 'stu-chips' });
     listBox = el('div', { class: 'stu-list' }, ui.skeleton(5));
     host.replaceChildren(head, el('div', { class: 'card' }, el('div', { class: 'card__body stu-top' }, filters, chips), listBox));
@@ -61,9 +61,13 @@
   function drawList(){
     const chips = host.querySelector('#stu-chips'); if (!chips) return;
     const c = res.counts || {};
-    chips.replaceChildren(...STATUS.map(([id, label]) => el('button', { type: 'button', class: 'chip' + (F.status === id ? ' is-on' : ''), onclick: () => { F.status = id; F.page = 0; reload(); } },
+    const active = [];
+    if (F.cls) { const k = (opt.classes || []).find(x => String(x.id) === String(F.cls)); if (k) active.push(k.name); }
+    if (F.gender) active.push(F.gender === 'F' ? 'Girls' : 'Boys');
+    chips.replaceChildren(...[...STATUS.map(([id, label]) => el('button', { type: 'button', class: 'chip' + (F.status === id ? ' is-on' : ''), onclick: () => { F.status = id; F.page = 0; reload(); } },
       label, el('span', { class: 'chip__n' }, String(c[id] ?? 0)))),
-      opt.view !== 'finance' && F.status === 'Active' ? el('span', { class: 'stu-split faint small' }, `${c.girls || 0} ${c.girls === 1 ? 'girl' : 'girls'} · ${c.boys || 0} ${c.boys === 1 ? 'boy' : 'boys'}`) : null);
+      opt.view !== 'finance' && F.status === 'Active' ? el('span', { class: 'stu-split faint small' }, `${c.girls || 0} ${c.girls === 1 ? 'girl' : 'girls'} · ${c.boys || 0} ${c.boys === 1 ? 'boy' : 'boys'}`) : null,
+      active.length ? el('span', { class: 'stu-split small' }, icon('filter'), ' ' + active.join(' · ')) : null].filter(Boolean));
 
     const rows = res.rows || [];
     if (!rows.length) {
@@ -86,8 +90,8 @@
     const total = res.total || 0, from = F.page * SIZE + 1, to = Math.min(total, (F.page + 1) * SIZE);
     const pager = el('div', { class: 'stu-pager' }, el('span', { class: 'faint small' }, total ? `Showing ${from}–${to} of ${total}` : ''),
       el('div', { class: 'row' },
-        el('button', { class: 'btn btn--sm btn--ghost', disabled: F.page === 0, onclick: () => { F.page--; reload(); } }, icon('chevron-left'), 'Previous'),
-        el('button', { class: 'btn btn--sm btn--ghost', disabled: to >= total, onclick: () => { F.page++; reload(); } }, 'Next', icon('chevron-right'))));
+        ELF.uk.nextButton({ back: true, small: true, label: 'Back', disabled: F.page === 0, onClick: () => { F.page--; reload(); } }),
+        ELF.uk.nextButton({ small: true, label: 'Next', disabled: to >= total, onClick: () => { F.page++; reload(); } })));
     listBox.replaceChildren(el('div', { class: 'table-wrap' }, table), pager);
     void full;
   }
@@ -237,7 +241,7 @@
 
     async function save(btn, force){
       guards.forEach(g => g._sync && g._sync());
-      const p = { year_id: F.year, class_id: yearLocked() ? null : (cls.value() ? Number(cls.value()) : null), link_student_id: linkTo ? linkTo.id : null, force_duplicate: !!force,
+      const p = { year_id: (opt.year && opt.year.id) || null, class_id: yearLocked() ? null : (cls.value() ? Number(cls.value()) : null), link_student_id: linkTo ? linkTo.id : null, force_duplicate: !!force,
         guardians: guards.map(g => ({ id: g.id || null, relation: g.relation, first_name: g.first_name, last_name: g.last_name, national_id: g.national_id, phone: g.phone, email: g.email, occupation: g.occupation, is_primary: !!g.is_primary })) };
       [first, last, gender, dob, birthplace, nat, sdms, ins, prev, enr, prov, dist, sect, cell, vill, addr, notes].forEach(f => { p[f.key] = f.value(); });
       try {

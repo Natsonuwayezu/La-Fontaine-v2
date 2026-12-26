@@ -123,7 +123,7 @@
 
   /* ── next / back button for pagination: o: { label, back, large, disabled, onClick } ── */
   uk.nextButton = (o = {}) => {
-    const b = html('<button type="button" class="uk-nx' + (o.back ? ' uk-nx--back' : '') + (o.large ? ' uk-nx--lg' : '') + '"><span></span>' + SVG.next + '</button>');
+    const b = html('<button type="button" class="uk-nx' + (o.back ? ' uk-nx--back' : '') + (o.large ? ' uk-nx--lg' : '') + (o.small ? ' uk-nx--sm' : '') + '"><span></span>' + SVG.next + '</button>');
     b.querySelector('span').textContent = o.label || (o.back ? 'BACK' : 'NEXT'); b.disabled = !!o.disabled;
     if (o.color) { b.style.setProperty('--color-background', o.color); b.style.setProperty('--color-background-hover', o.colorHover || o.color); }
     b.onclick = e => { if (!b.disabled && o.onClick) o.onClick(e); }; return b;

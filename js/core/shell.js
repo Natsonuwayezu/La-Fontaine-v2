@@ -205,13 +205,12 @@
     set('currentTime', String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'));
   }
 
-  const ROLE_NOTE = { super_admin: 'Full control of the school system', admin: 'Supervises academics, people and fees', teacher: 'Marks and registers for your classes', accountant: 'Fees, payments and receipts' };
   // ───────────── the person's menu (top right) ─────────────
   Sh.fillMenu = function(){
     const dd = $('#userDropdown'); if (!dd) return; const u = ELF.state.user, dark = Sh.theme() === 'dark';
     const item = (ic, label, fn, cls) => el('button', { class: 'dropdown-item' + (cls ? ' ' + cls : ''), type: 'button', onclick: e => { e.stopPropagation(); closeDrops(); fn(); } }, el('span', { class: 'icon' }, icon(ic)), el('span', { class: 'label' }, label));
     const kids = [
-      el('div', { class: 'dropdown-header' }, el('div', { class: 'user-avatar' }, initials(u.name)), el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role) + (u.username ? ' · ' + u.username : '')), el('span', { class: 'role-note' }, ROLE_NOTE[u.role] || ''))),
+      el('div', { class: 'dropdown-header' }, el('div', { class: 'user-avatar' }, initials(u.name)), el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role) + (u.username ? ' · ' + u.username : '')))),
       el('div', { class: 'dropdown-divider' }),
       item('key', 'Change password', () => Sh.changePassword()),
       item(dark ? 'sun' : 'moon', dark ? 'Light mode' : 'Dark mode', () => Sh.setTheme(dark ? 'light' : 'dark')),
@@ -255,8 +254,7 @@
       el('div', { class: 'topbar-row1' },
         el('div', { class: 'topbar-left' },
           el('button', { class: 'hamburger-btn', id: 'hamburgerBtn', type: 'button', 'aria-label': 'Open the menu', onclick: openSide }, icon('bars')),
-          el('button', { class: 'jump-btn', id: 'jumpBtn', type: 'button', 'aria-label': 'Jump to a page', title: 'Jump to a page (Ctrl+K)', onclick: () => Sh.jump() },
-            icon('magnifying-glass'), el('span', { class: 'jump-btn__tx' }, 'Jump to a page…'), el('kbd', { class: 'jump-btn__k' }, 'Ctrl K'))),
+          el('div', { class: 'nav-hist', id: 'navHist' })),
         el('div', { class: 'topbar-center' },
           null,
           el('div', { class: 'date-display' }, el('span', { class: 'date-icon' }, el('i', { class: 'fa-regular fa-calendar' })),
@@ -267,7 +265,7 @@
           el('button', { class: 'icon-btn', id: 'btn-bell', type: 'button', 'aria-label': 'Notifications', title: 'Notifications', onclick: () => ELF.bell.open() }, icon('bell'), el('span', { class: 'notif-count', id: 'bell-badge', hidden: true }, '0')),
           el('div', { class: 'user-menu', id: 'userMenu', role: 'button', tabindex: '0', 'aria-haspopup': 'menu', onclick: e => { if (e.target.closest('#userDropdown')) return; const d = $('#userDropdown'), was = d.classList.contains('open'); closeDrops(); if (!was) { Sh.fillMenu(); d.classList.add('open'); $('#userMenu').classList.add('open'); } }, onkeydown: e => { if (e.key === 'Enter') e.currentTarget.click(); } },
             el('div', { class: 'user-avatar' }, initials(u.name)),
-            el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name.split(' ').slice(0, 2).join(' ')), el('span', { class: 'role' }, roleLabel(u.role))),
+            el('div', { class: 'user-info' }, el('span', { class: 'name' }, u.name), el('span', { class: 'role' }, roleLabel(u.role))),
             el('span', { class: 'chevron' }, el('i', { class: 'fa-solid fa-chevron-down' })),
             el('div', { class: 'dropdown', id: 'userDropdown' })))),
       el('div', { class: 'topbar-row2' },
@@ -335,31 +333,28 @@
       all.length ? el('div', { class: 'page__actions' }, ...all) : null);
   };
 
-  // Jump to a page: type a few letters, press Enter. Lists only the pages this person can open.
-  Sh.jump = function(){
-    const pages = [];
-    for (const g of ELF.registry.menuFor(Sh.menuRole(), ELF.state.inHoliday())) for (const pg of visiblePages(g)) if (pg.status !== 'soon') pages.push({ id: pg.id, title: pg.title, group: g.title, icon: pg.icon || g.icon });
-    const list = el('div', { class: 'jump-list', role: 'listbox' });
-    const input = el('input', { class: 'input', type: 'search', placeholder: 'Type a page name…', autocomplete: 'off', 'aria-label': 'Page name' });
-    let shown = [], at = 0, api = null;
-    const go = pg => { if (!pg) return; api.close(); location.hash = '#/' + pg.id; };
-    const paint = () => {
-      const q = input.value.trim().toLowerCase();
-      shown = pages.filter(p => !q || (p.title + ' ' + p.group).toLowerCase().includes(q)).slice(0, 30); at = Math.min(at, Math.max(0, shown.length - 1));
-      list.replaceChildren(...(shown.length ? shown.map((p, i) => el('button', { type: 'button', class: 'jump-item' + (i === at ? ' is-on' : ''), role: 'option', onclick: () => go(p), onmouseenter: () => { at = i; list.querySelectorAll('.jump-item').forEach((n, j) => n.classList.toggle('is-on', j === i)); } },
-        icon(p.icon), el('b', {}, p.title), el('small', {}, p.group))) : [el('p', { class: 'jump-none' }, 'No page matches "' + input.value + '".')]));
-    };
-    input.addEventListener('input', () => { at = 0; paint(); });
-    input.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); at = Math.min(shown.length - 1, at + 1); paint(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at - 1); paint(); }
-      else if (e.key === 'Enter') { e.preventDefault(); go(shown[at]); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const n = list.querySelector('.is-on'); if (n) n.scrollIntoView({ block: 'nearest' }); }
-    });
-    api = ELF.ui.modal({ title: 'Jump to a page', body: el('div', { class: 'jump' }, input, list) });
-    paint(); input.focus();
-  };
-  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.getElementById('jumpBtn')) { e.preventDefault(); if (!document.querySelector('.jump')) Sh.jump(); } });
+  // Back and Forward in the top bar. Back goes to the page you were on; after going back, Forward takes you where you were before.
+  const Hist = { stack: [], i: -1 };
+  function histTrack(){
+    const h = location.hash || '#/';
+    if (Hist.stack[Hist.i] === h) return;
+    if (Hist.i > 0 && Hist.stack[Hist.i - 1] === h) Hist.i--;
+    else if (Hist.i < Hist.stack.length - 1 && Hist.stack[Hist.i + 1] === h) Hist.i++;
+    else { Hist.stack = Hist.stack.slice(0, Hist.i + 1); Hist.stack.push(h); Hist.i = Hist.stack.length - 1; if (Hist.stack.length > 60) { Hist.stack.shift(); Hist.i--; } }
+    histPaint();
+  }
+  function histPaint(){
+    const box = document.getElementById('navHist'); if (!box) return;
+    const mk = (back, label, on) => { const o = { back, label, small: true, onClick: () => { on ? history.back() : history.forward(); } };
+      return ELF.uk && ELF.uk.nextButton ? ELF.uk.nextButton(o) : el('button', { type: 'button', class: 'btn btn--soft btn--sm', onclick: o.onClick }, label); };
+    const nodes = [];
+    if (Hist.i > 0) nodes.push(mk(true, 'Back', true));
+    if (Hist.i < Hist.stack.length - 1) nodes.push(mk(false, 'Next', false));
+    box.replaceChildren(...nodes);
+  }
+  Sh.histPaint = histPaint;
+  window.addEventListener('hashchange', histTrack);
+  setTimeout(histTrack, 0);
 
   // A password box with an eye to show what was typed.
   function pwField(id, label, auto){

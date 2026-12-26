@@ -54,3 +54,15 @@
   U.b64uToBytes = s => { const t = String(s).replace(/-/g, '+').replace(/_/g, '/'); const p = atob(t + '='.repeat((4 - t.length % 4) % 4)); return Uint8Array.from(p, c => c.charCodeAt(0)); };
   U.bytesToB64u = b => { let s = ''; new Uint8Array(b).forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 })();
+
+// A page that passes null or false to append / replaceChildren would show the word "null" or "false" on screen.
+// These two methods now skip empty values, so a conditional piece of a page can simply be null.
+(function(){
+  ['append', 'prepend', 'replaceChildren'].forEach(fn => {
+    [Element.prototype, DocumentFragment.prototype].forEach(proto => {
+      const orig = proto[fn]; if (!orig || orig.__safe) return;
+      const safe = function(...nodes){ return orig.apply(this, nodes.filter(n => n !== null && n !== undefined && n !== false)); };
+      safe.__safe = true; proto[fn] = safe;
+    });
+  });
+})();

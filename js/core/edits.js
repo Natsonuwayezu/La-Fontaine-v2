@@ -24,7 +24,7 @@
         ui.alert('warn', 'This record is locked', (opts.lockedWhy ? opts.lockedWhy + ' ' : '') + 'Nothing is changed now. The super administrator will see your request and decide.'),
         el('div', { class: 'table-wrap' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, el('th', {}, 'Field'), el('th', {}, 'Now'), el('th', {}, 'You want'))), el('tbody', {}, ...rows))),
         reason.wrap),
-      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Send for approval', onclick: async e => {
+      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Send for approval', kit: 'send', onclick: async e => {
         const r = await ui.act(e.currentTarget, () => E.send(opts.table, opts.id, opts.changes, reason.value()), 'Sent. The super administrator will review it.');
         if (!r) return false; if (opts.onSent) opts.onSent(r); } }] });
   };

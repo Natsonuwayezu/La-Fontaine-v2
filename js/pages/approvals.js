@@ -49,16 +49,29 @@
           !isSuper() && !mine ? el('span', { class: 'muted small' }, 'Only the super administrator can decide.') : null)));
   }
 
+  // Put an approved change back. The server checks the value is still the one that was written.
+  function reverse(r){
+    const note = ui.field({ label: 'Why are you reversing this?', type: 'textarea', placeholder: 'For example: entered by mistake' });
+    ui.modal({ title: 'Reverse this change?', body: el('div', { class: 'stack' }, el('p', { class: 'muted' }, r.target_label),
+        el('p', { class: 'small' }, Object.keys(r.changes).map(k => `${E.fieldLabel(k)}: ${E.show(r.changes[k].to)} → ${E.show(r.changes[k].from)}`).join('; ')), note.wrap),
+      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Reverse', kind: 'danger', close: false, onclick: async (e, api) => {
+        const res = await ui.act(e.currentTarget, () => ELF.api.rpc('_edit_reverse', { p_id: r.id, p_note: note.value() }), 'Reversed. The old value is back.');
+        if (res) { api.close(); refresh(); } return false; } }] });
+  }
+
   function historyTable(list){
-    if (!list.length) return ui.empty({ icon: 'clock-rotate-left', title: 'Nothing decided yet', text: 'Approved, refused and withdrawn requests appear here.' });
-    const tone = { approved: 'ok', rejected: 'bad', withdrawn: '', stale: 'warn' }; const label = { approved: 'Approved', rejected: 'Refused', withdrawn: 'Withdrawn', stale: 'Out of date' };
+    if (!list.length) return ui.empty({ icon: 'clock-rotate-left', title: 'Nothing decided yet', text: 'Approved, refused and withdrawn requests, and changes made directly by the super administrator, appear here.' });
+    const tone = { approved: 'ok', rejected: 'bad', withdrawn: '', stale: 'warn', reversed: 'warn' }; const label = { approved: 'Approved', rejected: 'Refused', withdrawn: 'Withdrawn', stale: 'Out of date', reversed: 'Reversed' };
     return el('div', { class: 'card' }, el('div', { class: 'table-wrap' }, el('table', { class: 'table' },
-      el('thead', {}, el('tr', {}, ...['When', 'What', 'Change', 'Asked by', 'Decision', 'Decided by', 'Note'].map(h => el('th', {}, h)))),
+      el('thead', {}, el('tr', {}, ...['When', 'What', 'Change', 'Asked by', 'Decision', 'Decided by', 'Note', ''].map(h => el('th', {}, h)))),
       el('tbody', {}, ...list.map(r => el('tr', {},
         el('td', { class: 'nowrap' }, when(r.decided_at || r.created_at)), el('td', {}, r.target_label),
         el('td', { class: 'small' }, Object.keys(r.changes).map(k => `${E.fieldLabel(k)}: ${E.show(r.changes[k].from)} → ${E.show(r.changes[k].to)}`).join('; ')),
-        el('td', {}, who(r.requested_by)), el('td', {}, ui.badge(label[r.status] || r.status, tone[r.status])),
-        el('td', {}, r.decided_by ? who(r.decided_by) : '—'), el('td', { class: 'small muted' }, r.decision_note || '—')))))));
+        el('td', {}, who(r.requested_by)),
+        el('td', {}, ui.badge(r.auto && r.status === 'approved' ? 'Done directly' : (label[r.status] || r.status), tone[r.status])),
+        el('td', {}, r.decided_by ? who(r.decided_by) : '—'),
+        el('td', { class: 'small muted' }, r.status === 'reversed' ? `Reversed by ${who(r.reversed_by)}: ${r.reverse_note || ''}` : (r.reason && r.auto ? r.reason : r.decision_note) || '—'),
+        el('td', {}, isSuper() && r.status === 'approved' ? el('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => reverse(r) }, icon('rotate-left'), ' Reverse') : null)))))));
   }
 
   function draw(){

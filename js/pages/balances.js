@@ -80,7 +80,7 @@
   function drawList(){
     const total = data.total_rows;
     listHost.replaceChildren(table(), el('div', { class: 'fb-foot' }, el('span', { class: 'faint small' }, rows.length ? `Showing ${rows.length} of ${total}` : ''),
-      rows.length < total ? el('button', { class: 'btn btn--soft', onclick: e => more(e.currentTarget) }, 'Show more') : null));
+      rows.length < total ? ELF.uk.nextButton({ small: true, label: 'Show more', onClick: e => more(e.currentTarget) }) : null));
   }
 
   function draw(){

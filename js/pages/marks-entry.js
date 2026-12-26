@@ -258,7 +258,8 @@
 
   function drawSheet(){
     closePop(); cur.o = { title: cur.title, max: cur.max, date: cur.date };
-    const mkSave = () => el('button', { type: 'button', class: 'btn btn--primary mkx-save', onclick: onSave }, icon('floppy-disk'), el('span', {}, cur.corr ? (cur.role === 'super_admin' ? 'Correct marks' : 'Send for approval') : 'Save marks'));
+    const saveLabel = cur.corr ? (cur.role === 'super_admin' ? 'Correct marks' : 'Send for approval') : 'Save marks';
+    const mkSave = () => { const b = ELF.uk.sendButton({ label: saveLabel, small: true, resetAfter: 700, onClick: () => onSave() }); b.classList.add('mkx-save'); return b; };
     const saves = [mkSave(), mkSave()];
     const fill = el('span', {}), sum = el('div', { class: 'mkx-sum' });
     cur.ui = { fill, sum, saves };
@@ -312,7 +313,7 @@
     if (cur.corr) return saveCorrection();
     if (!cur.rows.some(r => r.status !== 'present' || r.score !== '') && cur.isNew) { ui.toast('Type at least one mark first.', 'warn'); return; }
     if (!anyChange()) { ui.toast('Nothing has changed since the last save.', 'info'); return; }
-    ui.modal({ title: 'Check before saving', body: summaryBody(), wide: true, actions: [{ label: 'Back to the marks', kind: 'ghost' }, { label: 'Save marks', kind: 'primary', onclick: async e => {
+    ui.modal({ title: 'Check before saving', body: summaryBody(), wide: true, actions: [{ label: 'Back to the marks', kind: 'ghost' }, { label: 'Save marks', kind: 'primary', kit: 'send', onclick: async e => {
       const rows = cur.rows.filter(r => cur.isNew ? (r.status !== 'present' || r.score !== '') : changed(r))
         .map(r => ({ student_id: r.sid, status: r.status, score: r.status === 'present' && r.score !== '' ? r.score.replace(',', '.') : null }));
       const p = { term_id: F.term, class_id: Number(F.cls), subject_id: Number(F.subject), type_id: Number(cur.typeId), title: cur.title, max_score: cur.max, held_on: cur.date || null };
@@ -331,7 +332,7 @@
     const show = r => r.status === 'present' ? (r.score === '' ? 'no mark' : r.score) : (r.status === 'absent' ? 'absent' : 'excused');
     const body = el('div', { class: 'stack' }, el('div', { class: 'faint' }, `${cur.title} · ${cur.className} · ${cur.subjectName}`),
       el('div', { class: 'mkx-changes' }, list.map(r => el('div', {}, el('b', {}, r.name), el('span', {}, show(r.o), ' → ', el('b', {}, show(r)))))), why.wrap);
-    ui.modal({ title: cur.role === 'super_admin' ? 'Correct these marks' : 'Send for approval', body, actions: [{ label: 'Back', kind: 'ghost' }, { label: cur.role === 'super_admin' ? 'Correct now' : 'Send ' + list.length + ' request' + (list.length > 1 ? 's' : ''), kind: 'primary', onclick: async e => {
+    ui.modal({ title: cur.role === 'super_admin' ? 'Correct these marks' : 'Send for approval', body, actions: [{ label: 'Back', kind: 'ghost' }, { label: cur.role === 'super_admin' ? 'Correct now' : 'Send ' + list.length + ' request' + (list.length > 1 ? 's' : ''), kind: 'primary', kit: 'send', onclick: async e => {
       const reason = why.value().trim(); if (reason.length < 5) { ui.toast('Write the reason (at least 5 characters).', 'warn'); return false; }
       const fn = cur.role === 'super_admin' ? '_marks_correct' : '_marks_ask_change'; let ok = 0; const bad = [];
       const res = await ui.act(e.currentTarget, async () => {

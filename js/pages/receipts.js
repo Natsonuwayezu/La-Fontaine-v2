@@ -41,7 +41,7 @@
   function drawList(){
     const total = data.total_rows;
     listHost.replaceChildren(table(), el('div', { class: 'fb-foot' }, el('span', { class: 'faint small' }, rows.length ? `Showing ${rows.length} of ${total}` : ''),
-      rows.length < total ? el('button', { class: 'btn btn--soft', onclick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawList(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }, 'Show more') : null));
+      rows.length < total ? ELF.uk.nextButton({ small: true, label: 'Show more', onClick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawList(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }) : null));
   }
 
   function draw(){

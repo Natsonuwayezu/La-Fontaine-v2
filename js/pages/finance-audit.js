@@ -42,7 +42,7 @@
       el('tbody', {}, rows.map(r => el('tr', {}, el('td', { class: 'md-sticky md-name' }, when(r.at)), el('td', {}, r.who || 'System', el('small', {}, r.role || '')), el('td', { class: 'fa-say' }, says(r)))))));
   }
   function drawList(){ put(listHost, table(), el('div', { class: 'fb-foot' }, el('span', { class: 'faint small' }, rows.length ? `Showing ${rows.length} of ${data.total}` : ''),
-    rows.length < data.total ? el('button', { class: 'btn btn--soft', onclick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawList(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }, 'Show more') : null)); }
+    rows.length < data.total ? ELF.uk.nextButton({ small: true, label: 'Show more', onClick: async e => { e.currentTarget.disabled = true; try { const d = await call(rows.length); rows = rows.concat(d.rows); drawList(); } catch (x) { ui.toast(ui.errText(x), 'bad'); } } }) : null)); }
   function draw(){
     const ranges = el('div', { class: 'fb-chips stu-chips', role: 'group', 'aria-label': 'Period' }, [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['all', 'All']].map(([k, l]) => el('button', { type: 'button', class: 'chip' + (F.range === k ? ' is-on' : ''), onclick: () => { setRange(k); load(); } }, l)));
     const ent = D.select({ label: 'Show', value: F.entity, options: ENT.map(([value, label]) => ({ value, label })), onChange: v => { F.entity = v; load(); } });

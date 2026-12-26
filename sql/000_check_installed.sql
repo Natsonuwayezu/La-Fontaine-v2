@@ -252,7 +252,10 @@ with expected(file, name, kind) as (values
   ('045_report_locks_notices.sql','_hs_lock_state','function'),
   ('045_report_locks_notices.sql','_hs_confirm','function'),
   ('045_report_locks_notices.sql','_hs_reopen','function'),
-  ('046_card_decisions.sql','_report_card_extras','function')
+  ('046_card_decisions.sql','_report_card_extras','function'),
+  ('050_term_rosters.sql','_roster_ok','function'),
+  ('051_admin_trail.sql','_edit_record_auto','function'),
+  ('051_admin_trail.sql','_edit_reverse','function')
 )
 select e.file as run_this_file, e.kind, e.name as missing
   from expected e

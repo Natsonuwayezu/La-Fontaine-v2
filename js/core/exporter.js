@@ -52,13 +52,22 @@
     const tr = (r, tag) => '<tr>' + r.cells.map(c => `<${tag}${c.span > 1 ? ' colspan="' + c.span + '"' : ''} class="${c.num ? 'n' : ''}${c.red ? ' bad' : ''}">${esc(c.t)}</${tag}>`).join('') + '</tr>';
     return (t.title ? `<div class="ex-h">${esc(t.title)}</div>` : '') + `<table class="ex"><thead>${head.map(r => tr(r, 'th')).join('')}</thead><tbody>${body.map(r => tr(r, 'td')).join('')}</tbody></table>`;
   }
-  function printNow(){
-    const tables = read(); if (!tables.length) { ELF.ui.toast('There is nothing to print yet. Pick a class or term first.', 'warn'); return; }
+  // The same page is used for printing and for the PDF file: [html, css, landscape, name, title] or null when there is nothing to show.
+  function prepare(verb){
+    const tables = read(); if (!tables.length) { ELF.ui.toast('There is nothing to ' + verb + ' yet. Pick a class or term first.', 'warn'); return null; }
     const c = context(), cols = widest(tables), size = Math.max(6.2, Math.min(10.5, 11 - Math.max(0, cols - 7) * 0.42));
-    const css = `table.ex{font-size:${size}px;margin-bottom:12px}table.ex th{font-size:${size}px;text-align:center;vertical-align:bottom}table.ex td,table.ex th{padding:${size > 8 ? 3 : 2}px ${size > 8 ? 5 : 3}px;border:1px solid #cfd6df}table.ex tbody tr:nth-child(even){background:#f4f7fa}
+    const css = `table.ex{font-size:${size}px;margin-bottom:12px}table.ex th{font-size:${size}px;text-align:center;vertical-align:bottom}table.ex td,table.ex th{padding:${size > 8 ? 3 : 2}px ${size > 8 ? 5 : 3}px;border:1px solid #cfd6df}table.ex td{vertical-align:middle}
 thead{display:table-header-group}tr{page-break-inside:avoid}.ex-h{font-weight:800;color:#1a3a5c;margin:10px 0 4px;font-size:${Math.max(size + 1, 9)}px}.n{text-align:right}.bad{color:#b91c1c;font-weight:700}`;
     const html = ELF.printkit.header(c.title, c.sub) + tables.map(tableHtml).join('') + `<div class="pk-f">Printed on ${ELF.printkit.esc(c.day)}${c.who ? ' by ' + ELF.printkit.esc(c.who) : ''}</div>`;
-    ELF.printkit.print(html, css, cols > 7);
+    const name = (c.title + ' ' + c.sub).replace(/[^\w\u00C0-\u024F]+/g, ' ').trim().slice(0, 70).replace(/\s+/g, '-');
+    return [html, css, cols > 7, name, c.title];
+  }
+  function printNow(){ const p = prepare('print'); if (p) ELF.printkit.print(p[0], p[1], p[2]); }
+  async function pdfNow(){
+    const p = prepare('download'); if (!p) return;
+    ELF.ui.toast('Preparing the PDF…', 'info');
+    const r = await ELF.printkit.pdf(p[0], p[1], p[2], p[3], p[4]);
+    ELF.ui.toast('Saved ' + r.name + ' (' + r.pages + (r.pages === 1 ? ' page)' : ' pages)'), 'ok');
   }
   function csvNow(){
     const tables = read(); if (!tables.length) { ELF.ui.toast('There is nothing to save yet. Pick a class or term first.', 'warn'); return; }
@@ -71,7 +80,8 @@ thead{display:table-header-group}tr{page-break-inside:avoid}.ex-h{font-weight:80
     const id = (location.hash || '').replace(/^#\//, '').split(/[?\/]/)[0];
     if (PAGES.indexOf(id) < 0) return null;
     return ELF.tb.exportButton([
-      { icon: 'print', label: 'Print or save as PDF', sub: 'Opens the print window. Choose "Save as PDF" there to keep a file.', run: printNow },
+      { icon: 'print', label: 'Print', sub: 'Opens the print window.', run: printNow },
+      { icon: 'file-pdf', label: 'Download PDF', sub: 'Saves a PDF file with the school header.', run: pdfNow },
       { icon: 'file-csv', label: 'CSV file', sub: 'Opens in Excel or Google Sheets.', run: csvNow }]);
   }
   ELF.exporter = { buttons, PAGES, read };

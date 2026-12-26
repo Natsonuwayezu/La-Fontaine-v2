@@ -40,5 +40,71 @@ table{width:100%;border-collapse:collapse}th{background:#1a3a5c;color:#fff;paddi
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' })); a.download = filename;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   }
-  ELF.printkit = { esc, header, print, csv, save };
+
+  // ── Save a list as a PDF file (not the print window) ──
+  // The list is drawn with the same header and CSS used for printing, photographed, and cut into A4 pages at row boundaries.
+  const H2C_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  function loadScript(key, src, test){
+    loadScript.m = loadScript.m || {};
+    if (test()) return Promise.resolve(true);
+    if (loadScript.m[key]) return loadScript.m[key];
+    return (loadScript.m[key] = new Promise(res => {
+      const sc = document.createElement('script'); sc.src = src; sc.async = true;
+      sc.onload = () => res(test()); sc.onerror = () => { delete loadScript.m[key]; res(false); };
+      document.head.appendChild(sc);
+    }));
+  }
+  const fileSafe = t => String(t || 'List').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+  async function pdf(html, extraCss, landscape, fileName, title){
+    const okPdf = await loadScript('pdflib', 'js/vendor/pdf-lib.min.js', () => !!window.PDFLib);
+    if (!okPdf) throw new Error('The PDF tool could not be loaded. Check that js/vendor/pdf-lib.min.js is uploaded.');
+    const okH2c = await loadScript('h2c', H2C_URL, () => typeof window.html2canvas === 'function');
+    if (!okH2c) throw new Error('The picture tool could not be loaded. Check the internet connection, or use Print and choose Save as PDF.');
+    const PX_W = Math.ceil((landscape ? 297 : 210) * 96 / 25.4), PX_H = Math.ceil((landscape ? 210 : 297) * 96 / 25.4);
+    const PT_W = landscape ? 841.89 : 595.28, PT_H = landscape ? 595.28 : 841.89;
+    const M = Math.round(12 * 96 / 25.4);                       // page margin in px (12 mm)
+    const fr = document.createElement('iframe');
+    fr.setAttribute('aria-hidden', 'true');
+    fr.style.cssText = 'position:fixed;left:-10000px;top:0;border:0;width:' + PX_W + 'px;height:' + PX_H + 'px;background:#fff';
+    try {
+      const css = BASE.replace(/@page\{[^}]*\}/, '') + (extraCss || '') + 'html,body{background:#fff}body{width:' + PX_W + 'px;padding:' + M + 'px;margin:0}';
+      await new Promise((resolve, reject) => { fr.onload = resolve; fr.onerror = reject; fr.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + html + '</body></html>'; document.body.appendChild(fr); });
+      const doc = fr.contentDocument, body = doc.body;
+      await Promise.all(Array.from(doc.images).map(im => im.complete ? 1 : new Promise(x => { im.onload = im.onerror = x; })));
+      try { if (doc.fonts && doc.fonts.ready) await doc.fonts.ready; } catch (e) { /* fonts are optional */ }
+      const total = Math.ceil(body.scrollHeight), SC = 2;
+      // Places where a page may end: under the header, under every table row, under every table heading line.
+      const cuts = [0];
+      Array.from(doc.querySelectorAll('.pk-h, .pk-t, .ex-h, tr, .pk-f')).forEach(n => { const r = n.getBoundingClientRect(); cuts.push(Math.round(r.bottom + (doc.defaultView.scrollY || 0))); });
+      cuts.sort((a, b) => a - b);
+      const full = await window.html2canvas(body, { scale: SC, useCORS: true, backgroundColor: '#ffffff', logging: false, width: PX_W, height: total, windowWidth: PX_W, windowHeight: total, scrollX: 0, scrollY: 0 });
+      const { PDFDocument } = window.PDFLib, out = await PDFDocument.create();
+      out.setTitle(title || fileName || 'List'); out.setAuthor('Ecole La Fontaine'); out.setProducer('La Fontaine school system'); out.setCreationDate(new Date());
+      const usable = PX_H - M;                                  // page height minus the bottom margin
+      let start = 0, pages = 0;
+      while (start < total - 2) {
+        const room = pages === 0 ? PX_H - M : PX_H - 2 * M;      // later pages get a top margin from the slice offset below
+        let end = Math.min(total, start + room);
+        if (end < total) { const ok = cuts.filter(c => c > start + room * 0.35 && c <= end); if (ok.length) end = ok[ok.length - 1]; }
+        const hpx = Math.max(1, end - start);
+        const top = pages === 0 ? 0 : M;
+        const pc = document.createElement('canvas'); pc.width = PX_W * SC; pc.height = PX_H * SC;
+        const ctx = pc.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pc.width, pc.height);
+        ctx.drawImage(full, 0, start * SC, PX_W * SC, hpx * SC, 0, top * SC, PX_W * SC, hpx * SC);
+        const jpg = await new Promise(res => pc.toBlob(res, 'image/jpeg', 0.92));
+        const img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+        out.addPage([PT_W, PT_H]).drawImage(img, { x: 0, y: 0, width: PT_W, height: PT_H });
+        pc.width = pc.height = 0; pages++; start = end;
+        if (pages > 80) break;
+      }
+      full.width = full.height = 0;
+      const bytes = await out.save();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = fileSafe(fileName || title) + '.pdf';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      return { pages, name: a.download };
+    } finally { fr.remove(); }
+  }
+  ELF.printkit = { esc, header, print, pdf, csv, save };
 })();

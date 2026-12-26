@@ -46,23 +46,58 @@
     const g = graph || spark;
     if (g && g.setAttribute && g.tagName && g.tagName.toLowerCase() === 'svg') { g.setAttribute('preserveAspectRatio', 'none'); g.removeAttribute('width'); g.removeAttribute('height'); }
     const kc = accent || KC[kn++ % KC.length];
-    const more = (note || g || detail) ? el('div', { class: 'dkpi__more' }, el('div', { class: 'dkpi__moreinner' },
+    const more = (g || detail) ? el('div', { class: 'dkpi__more' }, el('div', { class: 'dkpi__moreinner' },   // only a card with a graph or detail opens; a lone note is shown as a tooltip
       note ? el('p', { class: 'dkpi__note' + (noteTone ? ' is-' + noteTone : '') }, note) : null,
       g ? el('div', { class: 'dkpi__graph' }, g) : null,
       detail ? el('div', { class: 'dkpi__detail' }, ...[].concat(detail).filter(Boolean)) : null)) : null;
-    const card = el(href && !more ? 'a' : 'div', { class: 'dkpi' + (tone ? ' tone-' + tone : '') + (more ? ' is-expandable' : ''), href: href && !more ? href : null, style: `--kc:${kc}`,
+    const card = el(href && !more ? 'a' : 'div', { class: 'dkpi' + (tone ? ' tone-' + tone : '') + (more ? ' is-expandable' : ''), href: href && !more ? href : null, title: !more && note ? note : null, style: `--kc:${kc}`,
       role: more ? 'button' : null, tabindex: more ? 0 : null, 'aria-expanded': more ? 'false' : null },
       el('span', { class: 'dkpi__icon' }, icon(ic || 'circle')),
       el('span', { class: 'dkpi__label' }, label),
       el('span', { class: 'dkpi__vt' }, v, trend ? el('span', { class: 'dkpi__trend is-' + trend.dir + (trend.good === true ? ' is-good' : trend.good === false ? ' is-bad' : ''), title: trend.title || null }, icon(trend.dir === 'up' ? 'arrow-up' : trend.dir === 'down' ? 'arrow-down' : 'minus'), trend.text) : null),
       more ? el('span', { class: 'dkpi__chev', 'aria-hidden': 'true' }, icon('chevron-down')) : null, more);
     if (more) {
-      const flip = () => { const on = card.classList.toggle('is-open'); card.setAttribute('aria-expanded', on); if (on) card.querySelectorAll('.spark').forEach(n => { n.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('in'))); }); };
+      // The detail opens as a glass panel over the page. The card keeps its size and place, so nothing else moves.
+      const flip = () => { if (D._pop && D._pop.card === card) { D.closePop(); return; } D.openPop(card, label, v.textContent, ic, more.firstChild); };
       card.addEventListener('click', e => { if (e.target.closest('a,button')) return; flip(); });
       card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
     }
     return card;
   };
+
+  // ── glass detail panel for a KPI card ──
+  D.closePop = () => {
+    const o = D._pop; if (!o) return; D._pop = null;
+    o.pop.classList.remove('is-in'); o.card.classList.remove('is-open'); o.card.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', o.esc); window.removeEventListener('resize', D.closePop);
+    setTimeout(() => { o.mount.appendChild(o.inner); o.pop.remove(); o.scrim.remove(); }, 230);
+  };
+  D.openPop = (card, label, value, ic, inner) => {
+    if (D._pop) D.closePop();
+    const mount = inner.parentNode;
+    const scrim = el('div', { class: 'dkpop-scrim', onclick: () => D.closePop() });
+    const pop = el('div', { class: 'dkpop', role: 'dialog', 'aria-label': label, style: card.getAttribute('style') || '' },
+      el('div', { class: 'dkpop__head' }, el('span', { class: 'dkpop__ic' }, icon(ic || 'circle')), el('div', { class: 'dkpop__ht' }, el('span', { class: 'dkpop__lb' }, label), el('b', { class: 'dkpop__val' }, value)),
+        el('button', { type: 'button', class: 'dkpop__x', 'aria-label': 'Close', onclick: () => D.closePop() }, icon('xmark'))),
+      el('div', { class: 'dkpop__body' }, inner));
+    document.body.append(scrim, pop);
+    const phone = window.innerWidth <= 640;
+    if (!phone) {
+      const r = card.getBoundingClientRect(), w = Math.min(390, window.innerWidth - 16), h = pop.offsetHeight;
+      pop.style.width = w + 'px'; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+      if (h <= below || below >= above) { pop.style.top = (r.bottom + 8) + 'px'; pop.style.maxHeight = Math.max(160, below) + 'px'; pop.classList.add('is-down'); }
+      else { pop.style.bottom = (window.innerHeight - r.top + 8) + 'px'; pop.style.maxHeight = Math.max(160, above) + 'px'; pop.classList.add('is-up'); }
+    } else pop.classList.add('is-sheet');
+    const esc = e => { if (e.key === 'Escape') D.closePop(); };
+    document.addEventListener('keydown', esc); window.addEventListener('resize', D.closePop);
+    card.classList.add('is-open'); card.setAttribute('aria-expanded', 'true');
+    D._pop = { card, pop, scrim, inner, mount, esc };
+    pop.querySelectorAll('.spark').forEach(n => n.classList.remove('in'));
+    requestAnimationFrame(() => requestAnimationFrame(() => { pop.classList.add('is-in'); pop.querySelectorAll('.spark').forEach(n => n.classList.add('in')); }));
+  };
+  // a page that is left must not leave a panel behind
+  window.addEventListener('hashchange', () => D.closePop && D.closePop());
 
   // Grade key: a single wrapping row of coloured chips, sized to the card.
   D.gradeKey = parts => el('ul', { class: 'dgkey' }, ...parts.map(p => el('li', { style: `--c:${p.color}` }, el('i', {}), el('b', {}, p.label), el('span', {}, String(p.value)))));

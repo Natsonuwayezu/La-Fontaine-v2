@@ -26,9 +26,21 @@
     const api = ELF.ui.modal({ title, body });
     return api;
   };
-  TB.exportButton = (items, title) => el('button', { class: 'btn btn--soft btn--sm tb-export', type: 'button', title: 'Print, save as PDF or CSV', onclick: e => TB.exportModal(title || 'Export', items, e.currentTarget) },
-    icon('download'), el('span', { class: 'dl-label' }, ' Export'));
+  // The kit's Download button. It opens the list of what can be done (print, PDF file, CSV).
+  TB.exportButton = (items, title) => {
+    let b;
+    const open = () => { TB.exportModal(title || 'Download', items, b); };
+    b = ELF.uk ? ELF.uk.downloadButton({ small: true, label: 'Download', onClick: open })
+      : el('button', { class: 'btn btn--soft btn--sm', type: 'button', onclick: open }, icon('download'), ' Download');
+    b.classList.add('tb-export'); b.title = 'Print, download a PDF or CSV'; return b;
+  };
 
-  TB.refreshButton = fn => el('button', { class: 'btn btn--ghost btn--icon btn--sm tb-refresh', type: 'button', title: 'Refresh this page', 'aria-label': 'Refresh this page',
-    onclick: e => { const b = e.currentTarget; b.classList.add('is-spin'); setTimeout(() => b.classList.remove('is-spin'), 700); if (fn) fn(); else ELF.router.reload(true); } }, icon('rotate'));
+  // The kit's Refresh button, small and without a word, for the top right corner of a page.
+  TB.refreshButton = fn => {
+    const run = () => { if (fn) return fn(); return ELF.router.reload(true); };
+    if (!ELF.uk) return el('button', { class: 'btn btn--ghost btn--icon btn--sm tb-refresh', type: 'button', 'aria-label': 'Refresh this page', onclick: run }, icon('rotate'));
+    const b = ELF.uk.refreshButton({ small: true, onClick: run });
+    const t = Array.from(b.childNodes).filter(n => n.nodeType === 3); t.forEach(n => n.textContent = '');
+    b.classList.add('tb-refresh', 'uk-rf--ic'); b.title = 'Refresh this page'; b.setAttribute('aria-label', 'Refresh this page'); return b;
+  };
 })();

@@ -106,13 +106,14 @@
     const tok = extras.tokens || {}, withQr = L.filter(l => tok[l.code]).length;
     const pick = el('select', { class: 'select rcp-pick', 'aria-label': 'Learner', onchange: e => { F.idx = Number(e.target.value); drawBody(); } },
       L.map((l, i) => el('option', { value: i, selected: i === F.idx }, `${l.name}${l.rank != null ? ' · ' + RC().ordinal(l.rank, m.lang) : ''}`)));
-    const prev = el('button', { type: 'button', class: 'btn btn--soft btn--icon', 'aria-label': 'Previous learner', disabled: F.idx === 0, onclick: () => { F.idx--; drawBody(); } }, icon('chevron-left'));
-    const next = el('button', { type: 'button', class: 'btn btn--soft btn--icon', 'aria-label': 'Next learner', disabled: F.idx >= L.length - 1, onclick: () => { F.idx++; drawBody(); } }, icon('chevron-right'));
+    const nb = (back, off, dis) => (ELF.uk ? ELF.uk.nextButton({ back, small: true, label: back ? 'Back' : 'Next', disabled: dis, onClick: () => { F.idx += off; drawBody(); } })
+      : el('button', { type: 'button', class: 'btn btn--soft btn--icon', disabled: dis, onclick: () => { F.idx += off; drawBody(); } }, icon(back ? 'chevron-left' : 'chevron-right')));
+    const prev = nb(true, -1, F.idx === 0), next = nb(false, 1, F.idx >= L.length - 1);
     const exp = ELF.tb.exportButton([
       { icon: 'print', label: 'Print this card', sub: L[F.idx].name, run: btn => printList([L[F.idx]], 'one', btn) },
       { icon: 'print', label: `Print all ${L.length} cards`, sub: 'One A4 page for each learner', run: btn => printList(L, 'class', btn) },
       { icon: 'file-pdf', label: 'Download this card as PDF', sub: L[F.idx].name, run: btn => downloadList([L[F.idx]], 'one', btn) },
-      { icon: 'file-arrow-down', label: `Download all ${L.length} cards as PDF`, sub: 'One PDF file for the whole class', run: btn => downloadList(L, 'class', btn) }], 'Export report cards');
+      { icon: 'file-arrow-down', label: `Download all ${L.length} cards as PDF`, sub: 'One PDF file for the whole class', run: btn => downloadList(L, 'class', btn) }], 'Report cards');
     qrNote = el('div', { class: 'rcp-note' });
     stage = el('div', { class: 'rcp-stage' });
     const notes = [];

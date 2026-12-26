@@ -87,31 +87,34 @@
     }
     const thead = el('thead', {}, top1, sub.length ? el('tr', { class: 'cr-sub' }, ...sub) : null);
 
-    const cellTd = (txt, bad, extra) => el('td', { class: 'cr-c' + (bad ? ' is-low' : '') + (extra ? ' ' + extra : '') }, txt);
+    const scale = ELF.gradekit.prepare(reg.meta.scale);
+    // p = the cell's percentage of its own maximum; the cell takes that grade's colour (green best, red lowest)
+    const cellTd = (txt, bad, extra, p) => { const td = el('td', { class: 'cr-c' + (bad ? ' is-low' : '') + (extra ? ' ' + extra : '') }, txt); if (p != null && !isNaN(p)) ELF.gradekit.tint(td, ELF.gradekit.of(p, scale)); return td; };
+    const pc = (v, max) => (v == null || !(Number(max) > 0) ? null : Number(v) / Number(max) * 100);
     const rows = L.map(l => {
       const tr = el('tr', { class: l.status && l.status !== 'Active' ? 'is-off' : '' },
         el('td', { class: 'md-sticky cr-name' }, el('div', { class: 'md-name', title: l.name + ' · ' + l.code }, el('b', {}, l.name), el('span', { class: 'faint small' }, l.code + (l.status && l.status !== 'Active' ? ' · ' + l.status : '')))));
       S.forEach(s => {
         const c = l.cells[s.id];
-        if (kind === 'midterm' || kind === 'welcoming') tr.append(cellTd(c ? num(c.mark) : '–', c && low(c.mark, c.max), c ? '' : 'is-none'));
+        if (kind === 'midterm' || kind === 'welcoming') tr.append(cellTd(c ? num(c.mark) : '–', c && low(c.mark, c.max), c ? '' : 'is-none', c ? pc(c.mark, c.max) : null));
         else if (kind === 'term') {
           if (!c) { tr.append(cellTd('–', false, 'is-none'), cellTd('–', false, 'is-none'), cellTd('–', false, 'is-none')); return; }
-          tr.append(cellTd(c.test == null ? '–' : num(c.test) + (c.star ? '★' : ''), low(c.test, s.test_max), c.test == null ? 'is-none' : ''), cellTd(c.exam == null ? '–' : num(c.exam), low(c.exam, s.exam_max), c.exam == null ? 'is-none' : ''), cellTd(num(c.total), low(c.total, c.max), 'cr-tot'));
+          tr.append(cellTd(c.test == null ? '–' : num(c.test) + (c.star ? '★' : ''), low(c.test, s.test_max), c.test == null ? 'is-none' : '', pc(c.test, s.test_max)), cellTd(c.exam == null ? '–' : num(c.exam), low(c.exam, s.exam_max), c.exam == null ? 'is-none' : '', pc(c.exam, s.exam_max)), cellTd(num(c.total), low(c.total, c.max), 'cr-tot', pc(c.total, c.max)));
         } else {
           const c2 = c || { t: {}, annual: null };
-          T.forEach(n => { const t = c2.t[String(n)]; tr.append(cellTd(t ? num(t.total) + (t.star ? '★' : '') : '–', t && low(t.total, t.max), t ? '' : 'is-none')); });
-          tr.append(cellTd(c2.annual ? num(c2.annual.total) : '–', c2.annual && low(c2.annual.total, c2.annual.max), 'cr-tot'));
+          T.forEach(n => { const t = c2.t[String(n)]; tr.append(cellTd(t ? num(t.total) + (t.star ? '★' : '') : '–', t && low(t.total, t.max), t ? '' : 'is-none', t ? pc(t.total, t.max) : null)); });
+          tr.append(cellTd(c2.annual ? num(c2.annual.total) : '–', c2.annual && low(c2.annual.total, c2.annual.max), 'cr-tot', c2.annual ? pc(c2.annual.total, c2.annual.max) : null));
         }
       });
       if (kind === 'annual') {
         T.forEach(n => { const t = l.terms[String(n)]; tr.append(el('td', { class: 'cr-c' + (t && Number(t.pct) < 50 ? ' is-low' : '') }, t ? [el('b', {}, pctTxt(t.pct)), el('span', { class: 'faint small' }, position(t.rank, t.size, lang))] : '–')); });
-        tr.append(cellTd(num(l.total) + ' / ' + num(l.max), false, 'cr-sumc'), cellTd(pctTxt(l.pct), l.pct != null && Number(l.pct) < 50, 'cr-sumc'), cellTd(l.grade, false, 'cr-sumc'), el('td', { class: 'cr-c cr-pos' + (l.rank && l.rank <= 3 ? ' is-top' : '') }, position(l.rank, l.class_size, lang)));
+        tr.append(cellTd(num(l.total) + ' / ' + num(l.max), false, 'cr-sumc'), cellTd(pctTxt(l.pct), l.pct != null && Number(l.pct) < 50, 'cr-sumc', l.pct), cellTd(l.grade, false, 'cr-sumc', l.pct), el('td', { class: 'cr-c cr-pos' + (l.rank && l.rank <= 3 ? ' is-top' : '') }, position(l.rank, l.class_size, lang)));
       } else {
-        tr.append(cellTd(num(l.total) + ' / ' + num(l.max), false, 'cr-sumc'), cellTd(pctTxt(l.pct), l.pct != null && Number(l.pct) < 50, 'cr-sumc'), cellTd(l.grade, false, 'cr-sumc'), el('td', { class: 'cr-c cr-pos' + (l.rank && l.rank <= 3 ? ' is-top' : '') }, position(l.rank, reg.class_size, lang)));
+        tr.append(cellTd(num(l.total) + ' / ' + num(l.max), false, 'cr-sumc'), cellTd(pctTxt(l.pct), l.pct != null && Number(l.pct) < 50, 'cr-sumc', l.pct), cellTd(l.grade, false, 'cr-sumc', l.pct), el('td', { class: 'cr-c cr-pos' + (l.rank && l.rank <= 3 ? ' is-top' : '') }, position(l.rank, reg.class_size, lang)));
       }
       return tr;
     });
-    const notes = ['Averages and totals use only saved marks. A missing mark is never counted as zero.', 'Red means under 50% of that cell’s own maximum.'];
+    const notes = ['Averages and totals use only saved marks. A missing mark is never counted as zero.', 'Colours follow the grading scale, green for the best grades to red for the lowest. Red figures are under 50% of that cell’s own maximum.'];
     if (kind === 'term' || kind === 'annual') notes.push('★ = a non-core subject with an exam mark and no test mark: the exam mark is copied into the test column.');
     if (kind === 'midterm' || kind === 'welcoming') notes.push('Only core subjects are shown, each out of the midterm maximum of the year’s report profile.');
     if (kind === 'annual') notes.push('A term counts for a learner only if he has marks in it. The annual position is among the learners who sat the last term.');

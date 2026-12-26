@@ -29,7 +29,7 @@
     const pe = ui.field({ label: 'Person', type: 'select', value: '', options: [{ value: '', label: 'Choose a person' }, ...people.map(p => ({ value: String(p.id), label: p.name }))] });
     const b = ui.field({ label: 'Message', type: 'textarea', value: '', placeholder: 'Write the message' });
     const sync = () => { pe.wrap.style.display = au.value() === 'user' ? '' : 'none'; }; au.input.onchange = sync; sync();
-    ui.modal({ title: 'New announcement', body: el('div', { class: 'stack' }, t.wrap, au.wrap, pe.wrap, b.wrap), actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Send', kind: 'primary', close: false, onclick: async (e, api) => {
+    ui.modal({ title: 'New announcement', body: el('div', { class: 'stack' }, t.wrap, au.wrap, pe.wrap, b.wrap), actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Send', kind: 'primary', kit: 'send', close: false, onclick: async (e, api) => {
       const r = await ui.act(e.currentTarget, () => rpc('_ann_send', { p_title: t.value(), p_body: b.value(), p_audience: au.value(), p_user: au.value() === 'user' ? Number(pe.value()) || null : null }), null);
       if (r != null) { api.close(); ui.toast(`Sent to ${r} ${r === 1 ? 'person' : 'people'}.`, 'ok'); ELF.bell && ELF.bell.refresh(); load(); } return false; } }] });
   }

@@ -123,7 +123,7 @@
       el('div', { class: 'field' }, el('label', {}, 'Subjects whose marks feed this row'), el('div', { style: { maxHeight: '170px', overflow: 'auto', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 12px' } }, boxes),
         el('span', { class: 'field__hint' }, 'Tick more than one to merge subjects into one printed row.')),
       el('div', { class: 'grid grid--3' }, test.wrap, exam.wrap, mid.wrap), core.wrap, why && why.wrap),
-      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: ask ? 'Send for approval' : 'Save row', onclick: async e => {
+      actions: [{ label: 'Cancel', kind: 'ghost' }, { label: ask ? 'Send for approval' : 'Save row', kit: 'send', onclick: async e => {
         const ids = boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
         const row = { display_name: name.value().trim(), source_subject_ids: ids, test_max: num(test.value()), exam_max: num(exam.value()), midterm_max: num(mid.value()), is_core: core.value() };
         if (!row.display_name) { ui.toast('Give the row a printed name.', 'warn'); return false; }

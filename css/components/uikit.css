@@ -334,3 +334,6 @@
 @keyframes uk-pp{from,to{transform:rotate(-90deg) translate(49px,-30px)}50%{transform:rotate(-225deg) translate(49px,-30px)}}
 @keyframes uk-pr{from{transform:translate(100px,100px) rotate(0)}to{transform:translate(100px,100px) rotate(720deg)}}
 @keyframes uk-ps{from{stroke-dashoffset:439.82;transform:translate(100px,100px) rotate(-113deg)}50%{stroke-dashoffset:164.93;transform:translate(100px,100px) rotate(-113deg)}75%,to{stroke-dashoffset:439.82;transform:translate(100px,100px) rotate(112deg)}}
+
+.uk-nx--sm{--main-size:.8rem}.uk-nx--sm:not(.uk-nx--back){padding:.3em 0 .3em .7em}@media(max-width:520px){.uk-nx--sm{--main-size:.72rem}}
+.uk-nx[disabled]{opacity:.45;cursor:default;animation:none}.uk-nx[disabled]:hover{animation:none;box-shadow:none}

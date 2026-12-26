@@ -21,10 +21,12 @@
     const prevFocus = document.activeElement;
     function close(){ back.remove(); document.removeEventListener('keydown', esc); if (prevFocus && prevFocus.focus) prevFocus.focus(); if (onClose) onClose(); }
     const esc = e => { if (e.key === 'Escape') close(); };
-    const foot = el('div', { class: 'modal__foot' }, actions.map(a => el('button', { class: `btn ${a.kind ? 'btn--' + a.kind : ''}`, onclick: async e => {
-      if (a.onclick) { const keep = await a.onclick(e, api); if (keep === false) return; }
-      if (a.close !== false) close();
-    } }, a.label)));
+    // An action with kit: 'send' is drawn with the paper-plane Send button from the UI kit (used for Save, Send, Submit).
+    const foot = el('div', { class: 'modal__foot' }, actions.map(a => {
+      const run = async e => { if (a.onclick) { const keep = await a.onclick(e, api); if (keep === false) return false; } if (a.close !== false) close(); return true; };
+      if (a.kit === 'send' && ELF.uk) return ELF.uk.sendButton({ label: a.label, small: true, resetAfter: 900, onClick: () => run({ currentTarget: null, target: null, preventDefault(){} }) });
+      return el('button', { class: `btn ${a.kind ? 'btn--' + a.kind : ''}`, onclick: run }, a.label);
+    }));
     const box = el('div', { class: 'modal' + (wide ? ' modal--wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       el('div', { class: 'modal__head' }, el('h3', { class: 'modal__title' }, title), el('button', { class: 'btn btn--ghost btn--icon btn--sm', 'aria-label': 'Close', onclick: close }, icon('xmark'))),
       el('div', { class: 'modal__body' }, body), actions.length ? foot : null);
